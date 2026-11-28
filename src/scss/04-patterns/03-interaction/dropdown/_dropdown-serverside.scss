@@ -541,7 +541,7 @@ $balloonMobileTopMargin: 5vh;
 				.osui-dropdown-serverside__balloon-container {
 					margin-block-start: $balloonMobileTopMargin;
 					// Same fallback pair as `html` in 02-layout/_layout.scss: `100vh` lets the balloon run
-					// under the iOS browser toolbar, `100dvh` follows the visible area (ROU-13244).
+					// under the mobile browser toolbar, `100dvh` follows the visible area (ROU-13244).
 					max-height: calc(var(--viewport-height, 100vh) - $balloonMobileTopMargin - var(--header-size));
 					max-height: calc(var(--viewport-height, 100dvh) - $balloonMobileTopMargin - var(--header-size));
 				}

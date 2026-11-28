@@ -42,7 +42,7 @@ const specs = {
     "version": "3.1.0",
     "name": "OutSystems UI",
     "description": "",
-    "url": "Website:\n • https://www.outsystems.com/outsystems-ui",
+    "url": "Website:\n • https://outsystems-ui.outsystems.com",
     "gitHub": "GitHub:\n • https://github.com/OutSystems/outsystems-ui",
 }
 
