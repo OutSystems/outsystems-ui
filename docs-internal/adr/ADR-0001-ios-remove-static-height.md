@@ -179,11 +179,16 @@ which tracks the visible area, so the problem did not exist. ROU-11511 (PR 1300)
 `max-height: var(--viewport-height, 100vh)` grid to every native layout, not only `.ios-bounce`,
 which widened the exposure.
 
+The same holds in Chrome on Android, where `100vh` is also the viewport with the URL bar hidden, so
+the change below applies there too: in the Android browser the layout now fits the area below the
+URL bar. It was first reported on iOS only, and the PR 1371 / 1372 descriptions wrongly said
+Android was unaffected.
+
 Decision: keep `100vh` as the fallback and add `100dvh` as a second declaration on the four
 viewport-sized rules (`html`, `.layout { min-height }`, the native-layout `.main` grid
 `max-height`, and the second `--viewport-height` consumer above, the phone Dropdown Server Side
-balloon without search, whose `max-height` let the balloon run under the toolbar). `100dvh` follows the visible area in browsers and equals `100vh` where there is no
-toolbar, so native shells keep the behaviour this ADR introduced. Browsers without dynamic
+balloon without search, whose `max-height` let the balloon run under the toolbar). `100dvh`
+follows the visible area in browsers and equals `100vh` where there is no toolbar, so native shells keep the behaviour this ADR introduced. Browsers without dynamic
 viewport units (Safari < 15.4, Chrome < 108) keep the `100vh` line. The "dynamic viewport unit"
 option above was rejected on the browser-free assumption; that assumption is withdrawn.
 
