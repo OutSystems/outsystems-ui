@@ -456,9 +456,10 @@ $balloonMobileTopMargin: 5vh;
 				);
 			}
 
-			// `--at-content` adds no inset to its margin, so do not subtract it here either
+			// `--at-content` uses its own margin (`--ballon-top-margin-value`, no 5vh and no inset), so
+			// subtract that margin instead: the container then ends at `100vw - header` like the others
 			&.osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container {
-				max-height: calc(100vw - $balloonMobileTopMargin - var(--header-size));
+				max-height: calc(100vw - var(--ballon-top-margin-value) - var(--header-size));
 			}
 		}
 	}
