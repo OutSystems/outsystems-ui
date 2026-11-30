@@ -447,7 +447,9 @@ $balloonMobileTopMargin: 5vh;
 		}
 	}
 
-	&.ios {
+	// Portrait only: in landscape `100vw` is the long side, so a cap built on it is taller than the
+	// screen. Landscape keeps the `50vh` cap below.
+	&.ios.portrait {
 		.osui-dropdown-serverside__search-input--is-focused {
 			.osui-dropdown-serverside__balloon-container {
 				// 100vw because ios split in half the vertical height when keyboard is open!

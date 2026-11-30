@@ -13504,10 +13504,10 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 .phone.android .osui-dropdown-serverside__balloon-container{
   max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
-.phone.ios .osui-dropdown-serverside__search-input--is-focused .osui-dropdown-serverside__balloon-container{
+.phone.ios.portrait .osui-dropdown-serverside__search-input--is-focused .osui-dropdown-serverside__balloon-container{
   max-height:calc(100vw - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
-.phone.ios .osui-dropdown-serverside__search-input--is-focused.osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
+.phone.ios.portrait .osui-dropdown-serverside__search-input--is-focused.osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
   max-height:calc(100vw - var(--ballon-top-margin-value) - var(--header-size));
 }
 .phone.portrait .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
