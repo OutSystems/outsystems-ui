@@ -111,6 +111,15 @@ bottom edge where it was, and gives apps a single override point.
     taller than the screen (about 746px on an 844×390 screen) and overrode the landscape `50vh` cap. Landscape
     now uses that `50vh` cap.
 
+### Dev merge (commits `a46a3fa51` and `6175bc66f`)
+
+-   `dev` moved to v3.1.1 while the PR was open. Its version bump left the version header of the generated
+    entry files `src/scss/O11.OutSystemsUI.scss` and `ODC.OutSystemsUI.scss` at 3.1.0, so the "Check generated
+    files are fresh" job (`npm run docs:check`) failed on every PR into `dev`, this one included.
+-   `dev` was merged into the branch (`a46a3fa51`). The merge was clean and brought in only the version bump.
+-   The entry files were regenerated with `npm run build` (`6175bc66f`), never edited by hand. The only change
+    is the header line, 3.1.0 → 3.1.1. Nothing in this fix changed.
+
 ### Checked and not changed
 
 -   Review claim: the `--at-content` caps (portrait `85vh - header`, Android landscape and no-search landscape
@@ -186,7 +195,8 @@ Browser emulation, done on a test page with the built CSS:
 
 Automated checks: no new tests. The PR pipeline derives the DropdownServerSide E2E tags from the changed path
 (`src/scss/04-patterns`) and runs the existing suite, which passed on O11 and ODC in all four browsers.
-Chromatic reports visual changes that still need review.
+After the dev merge, all 28 PR checks pass, including "Check generated files are fresh". Chromatic reports
+visual changes that still need review.
 
 ## Links
 
