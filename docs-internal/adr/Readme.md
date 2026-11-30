@@ -45,6 +45,7 @@ Each ADR should follow the template in `ADR-0000-Title-of-ADR.md`.
 | ADR-0021   | Pinned-tokens builds, the `dev-latest` dev build and the generated-files drift gate   | Accepted                           | 2026-11-05 |
 | ADR-0022   | Strict parsing and a visible invalid state for typed dates in the Date/Time pickers   | Accepted                           | 2026-11-13 |
 | ADR-0023   | Release workflows publish a validated tag                                             | Accepted                           | 2026-11-12 |
+| ADR-0024   | Dropdown Server Side phone balloon clears the top safe area                           | Proposed                           | 2026-11-30 |
 
 > The **"Make Great UI"** initiative (epic ROU-12776) also kept a phase-by-phase decision
 > history (`D-n` numbers) in its `specs/` working notes. That folder was removed once the

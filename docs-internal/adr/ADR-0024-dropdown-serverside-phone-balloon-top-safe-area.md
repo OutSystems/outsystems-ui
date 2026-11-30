@@ -1,0 +1,202 @@
+# ADR-0024: Dropdown Server Side phone balloon clears the top safe area
+
+## Status
+
+Proposed (becomes Accepted when PR #1375 merges into `dev`)
+
+## Context
+
+On phones, Dropdown Server Side opens as a full-screen balloon (`.phone .osui-dropdown-serverside__balloon`,
+`position: fixed`, `top: 0`, `min-height: 100vh` when opened). Its container sat `5vh` below the top of the
+screen (`$balloonMobileTopMargin`) and was capped at `90vh - 5vh - var(--header-size)`.
+
+ROU-13249 reported that in native apps on iPhones with a Dynamic Island the top of the balloon, including the
+search input, was cut off by the island. The cause is that neither the margin nor the caps accounted for the
+device's top safe-area inset. The island's inset is 59px and `5vh` is only about 42.6px on an 852px-tall
+screen, so the container started under the island. Any top inset larger than 5vh has the same gap, for
+example notched iPhones and Android apps that draw under the status bar.
+
+This is not a 3.x regression. The `5vh` margin dates from ROU-3469 (2022), and nothing had ever added the
+inset. Dynamic Island devices made it visible.
+
+The constraints that shaped the fix:
+
+-   The safe-area insets come from different sources per platform. iOS uses `env(safe-area-inset-top)` and the
+    injected `--safe-area-inset-top`, read through `--os-safe-area-top` (`safe-area(top)` in
+    `00-abstract/_mixins.scss`). Android uses `--status-bar-height` and `--safe-area-inset-top`
+    (`android-safe-area-top()`).
+-   When the Dropdown is inside a Bottom Sheet, Notification or Sidebar, the balloon is moved out of
+    `.osui-dropdown-serverside` into the screen's `.content` and gets `osui-dropdown-serverside--at-content`
+    (ROU-11549). That variant has its own margin, `--ballon-top-margin-value` (header + header-content + 5vw
+    in portrait, 10px in landscape), and is positioned under the header, so it has no inset to clear.
+-   Several height caps override each other by specificity: base, Android, Android landscape, landscape (50vh),
+    landscape with no search (90vh), no search (`--viewport-height` with the `100vh`/`100dvh` pair from
+    ROU-13244), and the iOS focused-search cap built on `100vw`.
+-   `.claude/rules/scss.md` §15 makes `margin-block-start` the default. It also says every declaration that
+    reads a `--os-safe-area-*` value stays physical, and that component CSS API names carry the axis, not the
+    side.
+-   The classic-theme snapshots (`classic-theme/*.css`) must receive the same rules by hand, without tokens.
+
+## Decision Drivers
+
+-   The container must start below the top inset on every phone, iOS and Android, native and browser.
+-   The bottom edge of the balloon must not move. Whatever is added to the top margin is taken off the cap.
+-   Apps must be able to override the inset per app without touching component rules (the theme invariant).
+-   The `--at-content` balloon must keep its current position, because it never had the problem.
+-   No JavaScript and no runtime platform branches: platform differences stay in CSS scopes (`.ios`, `.android`).
+
+## Considered Options
+
+-   Option 1: write `var(--os-safe-area-top)` straight into each margin and cap
+    -   Pros: smallest diff.
+    -   Cons: wrong on Android, which needs `android-safe-area-top()`, so every declaration would need an
+        Android copy. Nothing for an app to override.
+-   Option 2: compute the offset in TypeScript and set it inline when the balloon opens
+    -   Pros: could measure the real header and inset.
+    -   Cons: a runtime change for a styling problem. It duplicates what the safe-area variables already
+        provide and adds work to the open path. The same platform split is still needed.
+-   Option 3: a component CSS API variable for the inset, with a default per platform (chosen)
+    -   Pros: one knob that every margin and cap reads. The platform difference lives in one override. Apps can
+        override it.
+    -   Cons: one more public variable, and its default must be declared where the moved balloon can still
+        inherit it.
+-   Option 4: pad the balloon instead of the container
+    -   Pros: one declaration.
+    -   Cons: the balloon is the full-screen backdrop, so padding it shifts the vertical centring and the
+        `--at-content` layout. Every cap would still need the inset.
+
+## Decision Outcome
+
+Chosen option: "Option 3", because it is the only one that covers both platforms with one value, keeps the
+bottom edge where it was, and gives apps a single override point.
+
+### The fix (commit `9c049825b`)
+
+-   New component CSS API variable `--osui-dropdown-ss-balloon-safe-area-top`:
+    -   `var(--os-safe-area-top)` on `.phone .osui-dropdown-serverside__balloon`.
+    -   `max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px))` on
+        `.phone.android .osui-dropdown-serverside__balloon`, the same expression as `android-safe-area-top()`.
+    -   It is declared on the balloon, not the component root. The balloon is moved out of
+        `.osui-dropdown-serverside` inside a Bottom Sheet, Notification or Sidebar, so a root default would not
+        reach it.
+-   The container's `margin-top` becomes `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))` on the
+    base and no-search containers.
+-   Every phone cap that subtracted the 5vh also subtracts the inset: base, Android, iOS focused search, and both
+    no-search `100vh`/`100dvh` lines. The bottom edge therefore stays where it was.
+-   The margins are written as physical `margin-top`, which §15 requires for declarations that read a
+    safe-area inset.
+-   Ported to both classic-theme bundles, with an entry under "Hand-applied ports" in `classic-theme/README.md`.
+    Agent docs (`docs-ai/`) and the Storybook CSS API manifest were regenerated.
+
+### First review (commit `115d867b1`)
+
+-   The `--at-content` container uses physical `margin-top` too. A logical `margin-block-start` next to the
+    sibling `margin-top` rules would only win by source order.
+-   The portrait `--at-content` container gets its own cap without the inset, `calc(90vh - 5vh - header)`.
+    It is portrait only, so the landscape `50vh` cap still applies.
+-   Both landscape `90vh` caps (Android, and no search) subtract the inset.
+-   The no-search container gets `-servicestudio-margin-top: initial`, so the Service Studio phone preview
+    shows no top margin.
+-   The Android value is written out as plain CSS instead of calling the SCSS function, so the CSS API
+    manifest records a CSS value. A comment says to keep it in sync with `android-safe-area-top()`.
+-   A comment explains why the default is declared on the balloon.
+
+### Second review (commits `0bb30cf3f` and `be1716cc5`)
+
+-   iOS focused search inside a Bottom Sheet, Notification or Sidebar: the cap subtracts the variant's own
+    margin, `calc(100vw - var(--ballon-top-margin-value) - var(--header-size))`, instead of 5vh. The list
+    now ends at `100vw - header`, like every other balloon.
+-   Both iOS focused-search caps are scoped to `.phone.ios.portrait`. The `100vw` cap stands in for the space
+    above the keyboard, which only works in portrait. In landscape `100vw` is the long side, so the cap was
+    taller than the screen (about 746px on an 844×390 screen) and overrode the landscape `50vh` cap. Landscape
+    now uses that `50vh` cap.
+
+### Checked and not changed
+
+-   Review claim: the `--at-content` caps (portrait `85vh - header`, Android landscape and no-search landscape
+    `90vh - inset`) are taller than the balloon's `max-height: 60vh`, so the end of the list would be cut off.
+    Measured on a test page built from `dist/`, this does not happen. The opened balloon's `min-height: 100vh`
+    overrides the `60vh` `max-height` (CSS gives `min-height` precedence), so the balloon fills the screen. The
+    footer stayed on screen on iOS and Android, in portrait and landscape, with and without search.
+
+### Tried and reverted, or kept as is
+
+-   Renaming the variable to `--osui-dropdown-ss-balloon-safe-area-block-start` (§15: names carry the axis):
+    kept as `-top`. The value is a physical `env()` inset, and §15 keeps safe-area declarations physical.
+    This is a deliberate exception to the naming rule.
+-   Leading `margin-top: 5vh` and inset-free `max-height` declarations as fallbacks for browsers without
+    `env()`: tried during review and not kept. Every browser OutSystems UI supports has `env()`.
+-   Excluding `--at-content` from the landscape caps with `:not(.osui-dropdown-serverside--at-content)`:
+    reverted. The 60vh clipping it guarded against does not happen (see above).
+-   Teaching `scripts/generate-css-api-reference.mjs` to resolve nested selector chains, so the manifest would
+    list `.phone.android .osui-dropdown-serverside__balloon` separately: tried during review and rolled back,
+    so the generator is unchanged by this fix.
+
+Positive consequences:
+
+-   The search input and list start below the Dynamic Island, notch or status bar on every phone. The bottom
+    edge and the `--at-content` position are unchanged.
+-   One public knob, `--osui-dropdown-ss-balloon-safe-area-top`, lets an app change the inset, for example to
+    `0px` in a web app that draws no system bars.
+-   iOS focused search in landscape now stays on screen, a pre-existing problem found in review.
+-   CSS only: no runtime cost and no TypeScript change.
+
+Negative consequences:
+
+-   The Android expression duplicates `android-safe-area-top()`. If the function changes, this copy must
+    change too.
+-   The Storybook CSS API page gives the Android expression as the variable's default. The generator keeps
+    the first declaration per root selector, and the `.phone.android` override comes before the generic one.
+    The real default on iOS and other phones is `var(--os-safe-area-top)`.
+-   The new no-search `-servicestudio-margin-top: initial` may repeat the base container's declaration for the
+    same element. It is harmless, but a Service Studio check could show it is unnecessary.
+-   The variable name breaks the §15 naming rule, as accepted above.
+-   The phone caps are still a set of overrides that depend on specificity and source order. A new cap must
+    also subtract the inset, except for `--at-content`.
+
+### Test cases
+
+Device and Service Studio checks, which still need to be run:
+
+-   iPhone with Dynamic Island, native build, Dropdown Server Side with search: the search input starts below
+    the island and the list keeps its bottom margin.
+-   Same device, Dropdown Server Side without search: same result.
+-   Android, MABS 12+ edge-to-edge and an older MABS that reports `--status-bar-height`: the balloon starts
+    below the status bar.
+-   Dropdown Server Side inside a Bottom Sheet on a phone, portrait and landscape: the balloon is still below
+    the header. In landscape the list is capped at 50vh.
+-   iPhone with Dynamic Island, Dropdown Server Side with search inside a Bottom Sheet, search focused: the
+    list is not shortened by the island inset while the keyboard is open.
+-   iPhone in landscape, Dropdown Server Side with search, search focused, on the screen and inside a Bottom
+    Sheet: the list is capped at half the screen height and stays on screen.
+-   Android phone in landscape, Dropdown Server Side with and without search: the balloon fits the screen
+    below the status bar.
+-   Service Studio phone preview: Dropdown Server Side with and without search both preview with no top margin.
+
+Browser emulation, done on a test page with the built CSS:
+
+-   With a 59px top inset on an 852px-tall screen, the container top moved from 42.6px to 101.6px on both the
+    `.ios` and `.android` classes, and the bottom edge stayed at 710.8px. With only a 24px Android status bar,
+    the top was 66.6px.
+-   iOS focused search at 390×844 portrait: the normal cap is unchanged at 291.8px. Inside a Bottom Sheet the
+    cap is 258.5px and the container ends at 334px (`100vw - header`).
+-   iOS focused search at 844×390 landscape: both are capped at 195px (50vh), down from about 746px.
+-   Inside a Bottom Sheet, Notification or Sidebar, iOS and Android, portrait and landscape, with and without
+    search: the opened balloon is the full screen height and the footer stays on screen.
+
+Automated checks: no new tests. The PR pipeline derives the DropdownServerSide E2E tags from the changed path
+(`src/scss/04-patterns`) and runs the existing suite, which passed on O11 and ODC in all four browsers.
+Chromatic reports visual changes that still need review.
+
+## Links
+
+-   ROU-13249 (this decision) and PR #1375.
+-   ROU-3469 (origin of the 5vh margin), ROU-11549 (balloon moved to `.content` inside Bottom Sheet,
+    Notification and Sidebar).
+-   ROU-13244 and ADR-0001's 2026-11-27 amendment (`100vh`/`100dvh` viewport pair on the no-search cap).
+-   `.claude/rules/scss.md` §3 (component CSS API), §12 (safe-area indirection), §15 (logical box model).
+-   `classic-theme/README.md`, "Hand-applied ports", 2026-11-30 entry.
+
+## Date
+
+2026-11-30
