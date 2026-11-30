@@ -123,6 +123,8 @@ Procedure: `/port-to-classic` (see `.claude/skills/osui-classic-theme/SKILL.md`)
   Pre-existing since at least 2.27.0 (not a 3.0 regression). Mapping: none (no token values).
   Approximations: none. Not visually compared against a running build; verify in Service Studio phone view.
 
+- **2026-11-30 — ROU-13249 "Dropdown Server Side balloon cut by the Dynamic Island"** — added `--osui-dropdown-ss-balloon-safe-area-top` on `.phone .osui-dropdown-serverside__balloon` (`var(--os-safe-area-top)`) and on `.phone.android .osui-dropdown-serverside__balloon` (`max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px))`, the `android-safe-area-top()` expression); `margin-top:5vh` became `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))` and the inset is subtracted from every phone `max-height` that already subtracted the 5vh (`.phone`, `.phone.android`, `.phone.ios` focused search, `--has-not-search`, both `100vh`/`100dvh` lines), in both bundles. Mapping: none needed — safe-area and layout variables are spelled the same in both themes. Approximations: none.
+
 ### Refresh log
 
 - **2026-10-20 — ROU-13098 ODC-only removal of the "6.8 Deprecated Patterns" section (working tree)** —

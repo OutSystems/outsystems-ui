@@ -13498,11 +13498,14 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 .phone.android.landscape .osui-dropdown-serverside__balloon-container{
   max-height:90vh;
 }
+.phone.android .osui-dropdown-serverside__balloon{
+  --osui-dropdown-ss-balloon-safe-area-top:max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
+}
 .phone.android .osui-dropdown-serverside__balloon-container{
-  max-height:calc(85vh - var(--header-size));
+  max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
 .phone.ios .osui-dropdown-serverside__search-input--is-focused .osui-dropdown-serverside__balloon-container{
-  max-height:calc(100vw - 5vh - var(--header-size));
+  max-height:calc(100vw - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
 .phone.portrait .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
   --ballon-top-margin-value:calc(var(--header-size) + var(--header-size-content) + 5vw);
@@ -13517,6 +13520,7 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
   --ballon-top-margin-value:10px;
 }
 .phone .osui-dropdown-serverside__balloon{
+  --osui-dropdown-ss-balloon-safe-area-top:var(--os-safe-area-top);
   -webkit-box-align:center;
       -ms-flex-align:center;
           align-items:center;
@@ -13556,8 +13560,8 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
       -ms-flex-direction:column;
           flex-direction:column;
   height:auto;
-  margin-top:5vh;
-  max-height:calc(85vh - var(--header-size));
+  margin-top:calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top));
+  max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
   overflow:hidden;
   width:85vw;
 }
@@ -13572,9 +13576,9 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
   max-height:unset;
 }
 .phone .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{
-  margin-top:5vh;
-  max-height:calc(var(--viewport-height, 100vh) - 5vh - var(--header-size));
-  max-height:calc(var(--viewport-height, 100dvh) - 5vh - var(--header-size));
+  margin-top:calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top));
+  max-height:calc(var(--viewport-height, 100vh) - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
+  max-height:calc(var(--viewport-height, 100dvh) - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
 .phone .osui-dropdown-serverside--is-opened.osui-dropdown-serverside__balloon{
   min-height:100vh;

@@ -431,8 +431,14 @@ $balloonMobileTopMargin: 5vh;
 			}
 		}
 
+		.osui-dropdown-serverside__balloon {
+			--osui-dropdown-ss-balloon-safe-area-top: #{android-safe-area-top()};
+		}
+
 		.osui-dropdown-serverside__balloon-container {
-			max-height: calc(90vh - $balloonMobileTopMargin - var(--header-size));
+			max-height: calc(
+				90vh - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+			);
 		}
 	}
 
@@ -440,7 +446,9 @@ $balloonMobileTopMargin: 5vh;
 		.osui-dropdown-serverside__search-input--is-focused {
 			.osui-dropdown-serverside__balloon-container {
 				// 100vw because ios split in half the vertical height when keyboard is open!
-				max-height: calc(100vw - $balloonMobileTopMargin - var(--header-size));
+				max-height: calc(
+					100vw - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+				);
 			}
 		}
 	}
@@ -483,6 +491,10 @@ $balloonMobileTopMargin: 5vh;
 	.osui-dropdown-serverside {
 		// Balloon section
 		&__balloon {
+			// Top inset the balloon container must clear: status bar, notch or Dynamic Island (ROU-13249).
+			// `.phone.android` overrides it with `android-safe-area-top()` above.
+			--osui-dropdown-ss-balloon-safe-area-top: var(--os-safe-area-top);
+
 			align-items: center;
 			background-color: variables.$token-backdrop;
 			border: none;
@@ -516,9 +528,12 @@ $balloonMobileTopMargin: 5vh;
 				display: flex;
 				flex-direction: column;
 				height: auto;
-				margin-block-start: $balloonMobileTopMargin;
-				// 90vh - maxHeight in order to create a margin top/bottom with 5vh
-				max-height: calc(90vh - $balloonMobileTopMargin - var(--header-size));
+				// physical: reads a safe-area inset (`env()`), which never mirrors - see .claude/rules/scss.md §15
+				margin-top: calc(#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top));
+				// 90vh - maxHeight in order to create a margin top/bottom with 5vh, plus the top inset
+				max-height: calc(
+					90vh - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+				);
 				overflow: hidden;
 				width: 85vw;
 
@@ -539,11 +554,18 @@ $balloonMobileTopMargin: 5vh;
 			// If do not exist a input search inside balloon
 			&--has-not-search {
 				.osui-dropdown-serverside__balloon-container {
-					margin-block-start: $balloonMobileTopMargin;
+					// physical: reads a safe-area inset (`env()`), which never mirrors - see .claude/rules/scss.md §15
+					margin-top: calc(#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top));
 					// Same fallback pair as `html` in 02-layout/_layout.scss: `100vh` lets the balloon run
 					// under the mobile browser toolbar, `100dvh` follows the visible area (ROU-13244).
-					max-height: calc(var(--viewport-height, 100vh) - $balloonMobileTopMargin - var(--header-size));
-					max-height: calc(var(--viewport-height, 100dvh) - $balloonMobileTopMargin - var(--header-size));
+					max-height: calc(
+						var(--viewport-height, 100vh) -
+							$balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+					);
+					max-height: calc(
+						var(--viewport-height, 100dvh) -
+							$balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+					);
 				}
 			}
 		}
