@@ -143,6 +143,20 @@ balloon sat on the lower half of the native header (56px + 59px inset). Its marg
 -   The entry files were regenerated with `npm run build` (`6175bc66f`), never edited by hand. The only change
     is the header line, 3.1.0 → 3.1.1. Nothing in this fix changed.
 
+### Third review (after the unification)
+
+A `/code-review` at medium effort over the PR diff found no correctness issue. Seven notes, none applied:
+
+-   New: inside a Bottom Sheet, Notification or Sidebar the balloon now overlaps the header on screens whose
+    `.header-top-content` has a real height, where it used to sit below it. This is the trade-off of one
+    offset for every container (see the negative consequences) and still needs a device check.
+-   New: the at-content offset has no automated coverage; the E2E suite never opens the dropdown inside a
+    Bottom Sheet on a phone. A scenario for it would live in `outsystems-ui-tests`.
+-   Pre-existing: with search, landscape is capped at `50vh` on iOS but `90vh - inset` on Android
+    (`.phone.android.landscape` outranks `.phone.landscape`). This fix only added the inset to the Android cap.
+-   Already noted and skipped in earlier reviews: the manifest default, the duplicated Android expression, the
+    repeated `-servicestudio-margin-top: initial`, and the `-top` name (all listed below).
+
 ### Checked and not changed
 
 -   Review claim: the `--at-content` caps (portrait `85vh - header`, Android landscape and no-search landscape
@@ -190,6 +204,8 @@ Negative consequences:
     also subtract the inset.
 -   Inside a Bottom Sheet, Notification or Sidebar the balloon no longer clears the header on screens where
     `--header-size-content` was measured above 0; it overlaps it like the page balloon does.
+-   The landscape cap with search differs per platform: `50vh` on iOS, `90vh - inset` on Android. Pre-existing
+    and left as is.
 
 ### Test cases
 
@@ -227,7 +243,8 @@ Browser emulation, done on a test page with the built CSS:
 Automated checks: no new tests. The PR pipeline derives the DropdownServerSide E2E tags from the changed path
 (`src/scss/04-patterns`) and runs the existing suite, which passed on O11 and ODC in all four browsers.
 After the dev merge, all 28 PR checks pass, including "Check generated files are fresh". Chromatic reports
-visual changes that still need review.
+visual changes that still need review. Nothing in the suite opens the dropdown inside a Bottom Sheet,
+Notification or Sidebar on a phone, so the unified offset is covered only by the browser emulation above.
 
 ## Links
 
