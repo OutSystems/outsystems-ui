@@ -457,25 +457,6 @@ $balloonMobileTopMargin: 5vh;
 					100vw - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
 				);
 			}
-
-			// `--at-content` uses its own margin (`--ballon-top-margin-value`, no 5vh and no inset), so
-			// subtract that margin instead: the container then ends at `100vw - header` like the others
-			&.osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container {
-				max-height: calc(100vw - var(--ballon-top-margin-value) - var(--header-size));
-			}
-		}
-	}
-
-	&.portrait {
-		.osui-dropdown-serverside {
-			&--at-content {
-				.osui-dropdown-serverside__balloon-container {
-					--ballon-top-margin-value: calc(var(--header-size) + var(--header-size-content) + 5vw);
-					// This margin carries no safe-area inset, so neither does its cap. Portrait only: in
-					// landscape the `50vh` cap below must keep applying.
-					max-height: calc(90vh - $balloonMobileTopMargin - var(--header-size));
-				}
-			}
 		}
 	}
 
@@ -493,12 +474,6 @@ $balloonMobileTopMargin: 5vh;
 					.osui-dropdown-serverside__balloon-container {
 						max-height: calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 					}
-				}
-			}
-
-			&--at-content {
-				.osui-dropdown-serverside__balloon-container {
-					--ballon-top-margin-value: 10px;
 				}
 			}
 		}
@@ -615,6 +590,13 @@ $balloonMobileTopMargin: 5vh;
 			}
 
 			.osui-dropdown-serverside__balloon-container {
+				// Same offset as the balloon that stays in the pattern: the moved balloon is still fixed to
+				// the viewport (`.content` has no transform), so one rule places every container alike -
+				// Bottom Sheet, Notification and Sidebar no longer sit under the header via
+				// `--header-size-content`, which is 0 in layouts with an empty `.header-top-content`.
+				--ballon-top-margin-value: calc(
+					#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top)
+				);
 				// physical: the sibling rules above use `margin-top` for the safe-area inset; a logical
 				// declaration here would only win by source order - see .claude/rules/scss.md §15
 				margin-top: var(--ballon-top-margin-value);
