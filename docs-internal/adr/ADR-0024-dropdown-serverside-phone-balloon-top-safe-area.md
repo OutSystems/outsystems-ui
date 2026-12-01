@@ -27,8 +27,9 @@ The constraints that shaped the fix:
     (`android-safe-area-top()`).
 -   When the Dropdown is inside a Bottom Sheet, Notification or Sidebar, the balloon is moved out of
     `.osui-dropdown-serverside` into the screen's `.content` and gets `osui-dropdown-serverside--at-content`
-    (ROU-11549). That variant has its own margin, `--ballon-top-margin-value` (header + header-content + 5vw
-    in portrait, 10px in landscape), and is positioned under the header, so it has no inset to clear.
+    (ROU-11549). That variant had its own margin, `--ballon-top-margin-value` (header + header-content + 5vw
+    in portrait, 10px in landscape), meant to place it under the header. The moved balloon is still fixed to
+    the viewport (`.content` has no transform), so it is subject to the same inset as the page balloon.
 -   Several height caps override each other by specificity: base, Android, Android landscape, landscape (50vh),
     landscape with no search (90vh), no search (`--viewport-height` with the `100vh`/`100dvh` pair from
     ROU-13244), and the iOS focused-search cap built on `100vw`.
@@ -42,7 +43,7 @@ The constraints that shaped the fix:
 -   The container must start below the top inset on every phone, iOS and Android, native and browser.
 -   The bottom edge of the balloon must not move. Whatever is added to the top margin is taken off the cap.
 -   Apps must be able to override the inset per app without touching component rules (the theme invariant).
--   The `--at-content` balloon must keep its current position, because it never had the problem.
+-   Every container (page, Popup, Tabs, Bottom Sheet, Notification, Sidebar) places the balloon the same way.
 -   No JavaScript and no runtime platform branches: platform differences stay in CSS scopes (`.ios`, `.android`).
 
 ## Considered Options
@@ -111,6 +112,28 @@ bottom edge where it was, and gives apps a single override point.
     taller than the screen (about 746px on an 844×390 screen) and overrode the landscape `50vh` cap. Landscape
     now uses that `50vh` cap.
 
+### One offset for every container (commit `216fa653c`)
+
+Device screenshots after the second review showed three different balloon tops on the same phone: about
+102pt on a page and inside a Popup (`5vh + inset`), about 135pt inside a Bottom Sheet on a screen whose
+`.header-top-content` has content, and about 75pt inside a Bottom Sheet on the runtime's Home screen. The last
+two are the `--at-content` margin: `--header-size-content` is written by `LayoutPrivateBodyCssVars` from the
+measured height of `.header-top-content`, which is `0px` on the Home screen (confirmed on the runtime), so the
+balloon sat on the lower half of the native header (56px + 59px inset). Its margin had no inset at all.
+
+-   `--ballon-top-margin-value` is now declared once, on
+    `.phone .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container`, as
+    `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))`: the same offset as the page balloon, in
+    both orientations.
+-   Removed: the portrait `--at-content` margin (header + header-content + 5vw) and its `85vh - header` cap,
+    the landscape `--at-content` margin (`10px`), and the iOS focused-search `--at-content` cap variant. With
+    the same margin, the page caps are right for the moved balloon too.
+-   The moved balloon's `align-items: flex-start`, open animation (`translateY(0.5 * margin)`) and
+    `100vh - 2 * margin` content cap are unchanged; they read the same variable.
+-   No TypeScript change: the move into `.content` (ROU-11549) still happens, only the styling of the moved
+    balloon changed. Popup and Tabs were never moved and already used the page rule.
+-   Ported to both classic-theme bundles; `classic-theme/README.md` updated.
+
 ### Dev merge (commits `a46a3fa51` and `6175bc66f`)
 
 -   `dev` moved to v3.1.1 while the PR was open. Its version bump left the version header of the generated
@@ -137,14 +160,17 @@ bottom edge where it was, and gives apps a single override point.
     `env()`: tried during review and not kept. Every browser OutSystems UI supports has `env()`.
 -   Excluding `--at-content` from the landscape caps with `:not(.osui-dropdown-serverside--at-content)`:
     reverted. The 60vh clipping it guarded against does not happen (see above).
+-   Keeping the `--at-content` balloon under the header and moving the page balloon there too (header +
+    header-content + 5vw everywhere): not chosen. It changes every plain-page dropdown in every app and keeps
+    the dependency on a measured `--header-size-content`.
 -   Teaching `scripts/generate-css-api-reference.mjs` to resolve nested selector chains, so the manifest would
     list `.phone.android .osui-dropdown-serverside__balloon` separately: tried during review and rolled back,
     so the generator is unchanged by this fix.
 
 Positive consequences:
 
--   The search input and list start below the Dynamic Island, notch or status bar on every phone. The bottom
-    edge and the `--at-content` position are unchanged.
+-   The search input and list start below the Dynamic Island, notch or status bar on every phone, and at the
+    same place in every container: page, Popup, Tabs, Bottom Sheet, Notification and Sidebar.
 -   One public knob, `--osui-dropdown-ss-balloon-safe-area-top`, lets an app change the inset, for example to
     `0px` in a web app that draws no system bars.
 -   iOS focused search in landscape now stays on screen, a pre-existing problem found in review.
@@ -161,7 +187,9 @@ Negative consequences:
     same element. It is harmless, but a Service Studio check could show it is unnecessary.
 -   The variable name breaks the §15 naming rule, as accepted above.
 -   The phone caps are still a set of overrides that depend on specificity and source order. A new cap must
-    also subtract the inset, except for `--at-content`.
+    also subtract the inset.
+-   Inside a Bottom Sheet, Notification or Sidebar the balloon no longer clears the header on screens where
+    `--header-size-content` was measured above 0; it overlaps it like the page balloon does.
 
 ### Test cases
 
@@ -172,8 +200,9 @@ Device and Service Studio checks, which still need to be run:
 -   Same device, Dropdown Server Side without search: same result.
 -   Android, MABS 12+ edge-to-edge and an older MABS that reports `--status-bar-height`: the balloon starts
     below the status bar.
--   Dropdown Server Side inside a Bottom Sheet on a phone, portrait and landscape: the balloon is still below
-    the header. In landscape the list is capped at 50vh.
+-   Dropdown Server Side inside a Bottom Sheet, Notification, Sidebar, Popup and Tabs on a phone, portrait and
+    landscape: the balloon top is at the same place as on a plain page. In landscape the list is capped at
+    50vh.
 -   iPhone with Dynamic Island, Dropdown Server Side with search inside a Bottom Sheet, search focused: the
     list is not shortened by the island inset while the keyboard is open.
 -   iPhone in landscape, Dropdown Server Side with search, search focused, on the screen and inside a Bottom
@@ -187,8 +216,10 @@ Browser emulation, done on a test page with the built CSS:
 -   With a 59px top inset on an 852px-tall screen, the container top moved from 42.6px to 101.6px on both the
     `.ios` and `.android` classes, and the bottom edge stayed at 710.8px. With only a 24px Android status bar,
     the top was 66.6px.
--   iOS focused search at 390×844 portrait: the normal cap is unchanged at 291.8px. Inside a Bottom Sheet the
-    cap is 258.5px and the container ends at 334px (`100vw - header`).
+-   iOS focused search at 390×844 portrait: the normal cap is unchanged at 291.8px.
+-   After the unification, on a 393×852 viewport with a 59px inset, the container top is 101.6px for the page
+    balloon and the moved balloon alike, on iOS and Android, portrait and landscape, with a long and a short
+    list; the bottoms match too (710.8px portrait, 527.6px iOS landscape, 809.4px Android landscape).
 -   iOS focused search at 844×390 landscape: both are capped at 195px (50vh), down from about 746px.
 -   Inside a Bottom Sheet, Notification or Sidebar, iOS and Android, portrait and landscape, with and without
     search: the opened balloon is the full screen height and the footer stays on screen.
