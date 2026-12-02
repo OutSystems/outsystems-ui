@@ -60,7 +60,8 @@ The constraints that shaped the fix:
     -   Pros: one knob that every margin and cap reads. The platform difference lives in one override. Apps can
         override it.
     -   Cons: one more public variable, and its default must be declared where the moved balloon can still
-        inherit it.
+        inherit it. Because the default sits on the balloon, an app overrides it with a selector on the
+        balloon (`.phone.android .osui-dropdown-serverside__balloon` or stronger), not from `:root`.
 -   Option 4: pad the balloon instead of the container
     -   Pros: one declaration.
     -   Cons: the balloon is the full-screen backdrop, so padding it shifts the vertical centring and the
@@ -69,7 +70,10 @@ The constraints that shaped the fix:
 ## Decision Outcome
 
 Chosen option: "Option 3", because it is the only one that covers both platforms with one value, keeps the
-bottom edge where it was, and gives apps a single override point.
+bottom edge where it was, and gives apps a single override point. That point is the balloon element: like
+every `--osui-*` variable (`.claude/rules/scss.md` §3), the default is declared on the component root, so an
+app sets it with a selector on `.osui-dropdown-serverside__balloon` of at least `(0,3,0)` on Android, and the
+value must be a length (`0px`, not `0`), because every phone margin and cap reads it inside a `calc()`.
 
 ### The fix (commit `9c049825b`)
 
@@ -199,7 +203,12 @@ Negative consequences:
     The real default on iOS and other phones is `var(--os-safe-area-top)`.
 -   The new no-search `-servicestudio-margin-top: initial` may repeat the base container's declaration for the
     same element. It is harmless, but a Service Studio check could show it is unnecessary.
--   The variable name breaks the §15 naming rule, as accepted above.
+-   The variable name breaks the §15 naming rule, as accepted above. Both this and the balloon-level
+    declaration are recorded as exceptions in `.claude/rules/scss.md`.
+-   A value set on `:root`, on `.osui-dropdown-serverside` or on a Bottom Sheet does not reach the balloon:
+    the balloon's own declaration wins. A unitless `0` makes every phone margin and cap invalid. Both are
+    documented at the declaration and in this ADR; the API was not changed to an undeclared variable with a
+    fallback, which would break the repository's CSS API convention and the generated CSS API manifest.
 -   The phone caps are still a set of overrides that depend on specificity and source order. A new cap must
     also subtract the inset.
 -   Inside a Bottom Sheet, Notification or Sidebar the balloon no longer clears the header on screens where

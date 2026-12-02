@@ -486,6 +486,11 @@ $balloonMobileTopMargin: 5vh;
 			// Declared here, not in the root CSS API block, because the balloon is moved out of
 			// `.osui-dropdown-serverside` into `.content` inside Bottom Sheet, Notification and Sidebar.
 			// `.phone.android` overrides it with the status-bar expression above.
+			// To override it from an app, target the balloon itself with at least the specificity of
+			// that Android rule, e.g. `.phone.android .osui-dropdown-serverside__balloon` or
+			// `html .phone .osui-dropdown-serverside__balloon`; a value set on `:root` or on the
+			// pattern root is shadowed by this declaration. The value must be a length (`0px`, not
+			// `0`): every phone margin and cap is a `calc()` that reads it.
 			--osui-dropdown-ss-balloon-safe-area-top: var(--os-safe-area-top);
 
 			align-items: center;

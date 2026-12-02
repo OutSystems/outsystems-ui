@@ -54,6 +54,7 @@ Rules:
 - Naming: `--osui-{component}-{property}` (decision D11).
 - Property declarations **must** go through the `--osui-*` var, not directly through `$token-*`, so consumers can override per-instance without touching tokens.
 - Defaults live on the component root. Themes (e.g. `.os-dark-theme`) only override variables — never touch component rules.
+- A consequence: an app overrides a `--osui-*` variable with a selector on that root (or stronger), not from `:root`, since the root's own declaration shadows an inherited value. For an element the pattern moves out of its root (the Dropdown Server Side phone balloon, portaled into `.content`), the default is declared on the moved element itself, so the override selector targets that element: `--osui-dropdown-ss-balloon-safe-area-top` on `.osui-dropdown-serverside__balloon` (ADR-0024).
 
 ## 4. Helper functions — deprecated, don't reintroduce
 
@@ -196,6 +197,9 @@ Corollaries:
 
 - **Component CSS API names carry the axis, never the side** — `--osui-x-padding-inline`,
   `--osui-x-padding-block`, `--osui-x-padding-inline-start`. No `-x` / `-y` / `-left` / `-right`.
+  Exception: a variable that holds a safe-area inset keeps the physical side in its name
+  (`--osui-dropdown-ss-balloon-safe-area-top`), because its value is a physical `env()` that never
+  mirrors — see "Still physical, on purpose" below and ADR-0024.
 - **Never put a multi-value box shorthand in a custom property.** It cannot mirror without
   restating the whole value. Split it into `…-block` + `…-inline-start` + `…-inline-end`.
 - **Convert whole rules.** Logical and physical longhands that resolve to the same side have
