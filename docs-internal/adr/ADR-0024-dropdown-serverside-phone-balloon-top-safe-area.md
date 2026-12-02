@@ -279,6 +279,20 @@ After the dev merge, all 28 PR checks pass, including "Check generated files are
 visual changes that still need review. Nothing in the suite opens the dropdown inside a Bottom Sheet,
 Notification or Sidebar on a phone, so the unified offset is covered only by the browser emulation above.
 
+### Release notes
+
+As published on ROU-13249 for OutSystems UI 3.1.1 (O11 and ODC):
+
+> Fixed an issue that caused the Dropdown Server Side balloon to be cut off by the Dynamic Island on native
+> mobile apps.
+> This occurred when the dropdown was opened on a phone whose top safe area is taller than the balloon's top
+> margin, such as iPhones with a Dynamic Island. The balloon now clears the device's top inset on both iOS and
+> Android, and it opens at the same position in every container: on a screen and inside a Popup, Tabs, Bottom
+> Sheet, Notification or Sidebar. Inside a Bottom Sheet, Notification or Sidebar the balloon therefore no
+> longer starts below the application header. The inset is exposed as the CSS variable
+> `--osui-dropdown-ss-balloon-safe-area-top`, which can be overridden with a selector on
+> `.osui-dropdown-serverside__balloon` using a length value.
+
 ## Links
 
 -   ROU-13249 (this decision) and PR #1375.
