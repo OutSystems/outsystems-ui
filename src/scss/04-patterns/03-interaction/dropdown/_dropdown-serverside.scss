@@ -632,14 +632,11 @@ $balloonMobileTopMargin: 5vh;
 	// manifest records a CSS value rather than the SCSS call; keep both in sync. Declared after the
 	// generic `.phone` default on purpose: the manifest keeps the first declaration it meets under
 	// `.phone`, so this order makes it document `var(--os-safe-area-top)` as the default. The cascade
-	// does not depend on the order, `.phone.android` is the more specific selector.
-	&.android {
-		.osui-dropdown-serverside__balloon {
-			--osui-dropdown-ss-balloon-safe-area-top: max(
-				var(--status-bar-height, 0px),
-				var(--safe-area-inset-top, 0px)
-			);
-		}
+	// does not depend on the order, `.phone.android` is the more specific selector. Written as one
+	// selector rather than a second `&.android { }` block, which SonarCloud flags as a duplicate of the
+	// one above (css:S4666); merging it there would put it back before the generic default.
+	&.android .osui-dropdown-serverside__balloon {
+		--osui-dropdown-ss-balloon-safe-area-top: max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
 	}
 }
 
