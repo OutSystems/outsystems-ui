@@ -161,7 +161,7 @@ A `/code-review` at medium effort over the PR diff found no correctness issue. S
 -   Already noted and skipped in earlier reviews: the manifest default, the duplicated Android expression, the
     repeated `-servicestudio-margin-top: initial`, and the `-top` name (all listed below).
 
-### Fourth review (commits `975fa2c87` and the one that marks this ADR Accepted)
+### Fourth review (commits `975fa2c87`, `420c26a70` and `57c92b782`)
 
 A reviewer confirmed the fix and raised one main point: the variable's default is declared on the balloon,
 so a value set on `:root`, on the pattern root or on a Bottom Sheet never reaches it. The alternative offered
@@ -174,6 +174,11 @@ was an undeclared public variable read through a private one with a per-platform
 -   Moved the `.phone.android` declaration after the generic one so the Storybook CSS API page shows the
     real default. Same cascade: `.phone.android` is the more specific selector. Ported to both classic
     bundles.
+-   SonarCloud then reported the second `&.android { }` block under `.phone` as a duplicate selector
+    (css:S4666; the Quality Gate still passed). Merging it into the first block would put the Android
+    declaration back before the generic one, so it is written as one nested selector,
+    `&.android .osui-dropdown-serverside__balloon { }`. The compiled CSS is the same declaration on one
+    line; the browser check confirmed Android reads `--status-bar-height` and iOS does not.
 -   Status set to Accepted in the PR itself, so the index is right once it merges.
 -   Not changed: the Android expression keeps the `android-safe-area-top()` form (no `env()` read; an
     edge-to-edge Android browser without an injected inset variable gets 0), matching the native layouts.
