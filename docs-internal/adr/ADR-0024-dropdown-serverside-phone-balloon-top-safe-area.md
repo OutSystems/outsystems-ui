@@ -285,13 +285,12 @@ As published on ROU-13249 for OutSystems UI 3.1.1 (O11 and ODC):
 
 > Fixed an issue that caused the Dropdown Server Side balloon to be cut off by the Dynamic Island on native
 > mobile apps.
-> This occurred when the dropdown was opened on a phone whose top safe area is taller than the balloon's top
-> margin, such as iPhones with a Dynamic Island. The balloon now clears the device's top inset on both iOS and
-> Android, and it opens at the same position in every container: on a screen and inside a Popup, Tabs, Bottom
-> Sheet, Notification or Sidebar. Inside a Bottom Sheet, Notification or Sidebar the balloon therefore no
-> longer starts below the application header. The inset is exposed as the CSS variable
-> `--osui-dropdown-ss-balloon-safe-area-top`, which can be overridden with a selector on
-> `.osui-dropdown-serverside__balloon` using a length value.
+> This occurred on phones whose top safe area is taller than the balloon's top margin, such as iPhones with a
+> Dynamic Island. The balloon now starts below the device's top inset on iOS and Android, at the same position
+> on a screen and inside a Popup, Tabs, Bottom Sheet, Notification or Sidebar; inside the last three it no
+> longer sits below the application header. The inset can be adjusted with the CSS variable
+> `--osui-dropdown-ss-balloon-safe-area-top`, set with a selector on `.osui-dropdown-serverside__balloon` and
+> a length value.
 
 ## Links
 
