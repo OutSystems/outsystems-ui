@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (becomes Accepted when PR #1375 merges into `dev`)
+Accepted (implemented in PR #1375)
 
 ## Context
 
@@ -161,6 +161,25 @@ A `/code-review` at medium effort over the PR diff found no correctness issue. S
 -   Already noted and skipped in earlier reviews: the manifest default, the duplicated Android expression, the
     repeated `-servicestudio-margin-top: initial`, and the `-top` name (all listed below).
 
+### Fourth review (commits `975fa2c87` and the one that marks this ADR Accepted)
+
+A reviewer confirmed the fix and raised one main point: the variable's default is declared on the balloon,
+so a value set on `:root`, on the pattern root or on a Bottom Sheet never reaches it. The alternative offered
+was an undeclared public variable read through a private one with a per-platform fallback.
+
+-   Kept the declaration on the balloon, as every `--osui-*` variable does (`.claude/rules/scss.md` §3);
+    the alternative would also drop the variable from the generated CSS API manifest, which only finds
+    `--osui-*:` declarations. Documented the override selector and the length requirement at the
+    declaration, here, and in the rules, which now record this variable's two exceptions.
+-   Moved the `.phone.android` declaration after the generic one so the Storybook CSS API page shows the
+    real default. Same cascade: `.phone.android` is the more specific selector. Ported to both classic
+    bundles.
+-   Status set to Accepted in the PR itself, so the index is right once it merges.
+-   Not changed: the Android expression keeps the `android-safe-area-top()` form (no `env()` read; an
+    edge-to-edge Android browser without an injected inset variable gets 0), matching the native layouts.
+    The header overlap inside Bottom Sheet, Notification and Sidebar stays the accepted trade-off and still
+    needs a physical-device check on a screen with a non-empty `.header-top-content`.
+
 ### Checked and not changed
 
 -   Review claim: the `--at-content` caps (portrait `85vh - header`, Android landscape and no-search landscape
@@ -198,9 +217,9 @@ Negative consequences:
 
 -   The Android expression duplicates `android-safe-area-top()`. If the function changes, this copy must
     change too.
--   The Storybook CSS API page gives the Android expression as the variable's default. The generator keeps
-    the first declaration per root selector, and the `.phone.android` override comes before the generic one.
-    The real default on iOS and other phones is `var(--os-safe-area-top)`.
+-   The Storybook CSS API page documents only the generic default, `var(--os-safe-area-top)`: the generator
+    keeps the first declaration per outermost selector (`.phone`), so the Android override is not listed.
+    Until the fourth review the Android rule came first and the page showed the Android expression instead.
 -   The new no-search `-servicestudio-margin-top: initial` may repeat the base container's declaration for the
     same element. It is harmless, but a Service Studio check could show it is unnecessary.
 -   The variable name breaks the §15 naming rule, as accepted above. Both this and the balloon-level

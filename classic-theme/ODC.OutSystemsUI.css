@@ -13498,9 +13498,6 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 .phone.android.landscape .osui-dropdown-serverside__balloon-container{
   max-height:calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 }
-.phone.android .osui-dropdown-serverside__balloon{
-  --osui-dropdown-ss-balloon-safe-area-top:max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
-}
 .phone.android .osui-dropdown-serverside__balloon-container{
   max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
@@ -13624,6 +13621,9 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 }
 .phone .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-content::-webkit-scrollbar-thumb:hover{
   background-color:var(--background-color-neutral-8, var(--color-neutral-8));
+}
+.phone.android .osui-dropdown-serverside__balloon{
+  --osui-dropdown-ss-balloon-safe-area-top:max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
 }
 /*! 6.7.2. Dropdown ServerSide Item */
 .osui-dropdown-serverside-item{

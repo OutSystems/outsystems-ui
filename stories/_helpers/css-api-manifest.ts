@@ -3462,10 +3462,10 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 							properties: [
 							{
 								name: '--osui-dropdown-ss-balloon-safe-area-top',
-								default: 'max( var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px) )',
+								default: 'var(--os-safe-area-top)',
 								kind: 'other',
-								chain: 'other',
-								hint: 'max( var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px) )',
+								chain: 'theme-role',
+								hint: 'var(--os-safe-area-top)',
 							},
 						],
 					},
