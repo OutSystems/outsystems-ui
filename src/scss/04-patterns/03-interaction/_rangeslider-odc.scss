@@ -2,3 +2,11 @@
 ////
 /// @group Patterns-Range_Slider
 /// Patterns - Interaction - Range Slider (ODC specific RTL fix)
+
+// IsRTL -------------------------------------------------------------------------
+///
+// physical on purpose: noUiSlider positions handles physically, so logical props would double-flip
+.is-rtl .osui-range-slider .noUi-horizontal .noUi-handle {
+	left: var(--range-slider-handle-sliding-position);
+	right: auto;
+}
