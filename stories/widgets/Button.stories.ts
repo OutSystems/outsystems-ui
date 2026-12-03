@@ -16,7 +16,11 @@ import { renderStatic } from '../_helpers/osui';
  *
  * CSS contract: `.btn` and its variants from src/scss/03-widgets/_btn.scss.
  */
-const meta: Meta = { title: 'Widgets/Button' };
+const meta: Meta = {
+	title: 'Widgets/Button',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

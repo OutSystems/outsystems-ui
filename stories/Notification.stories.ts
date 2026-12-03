@@ -39,6 +39,8 @@ const meta: Meta<NotificationArgs> = {
 		},
 	},
 	args: { position: 'top', width: '370px', interactToClose: true, closeAfterTime: 0 },
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 

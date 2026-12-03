@@ -15,7 +15,11 @@ import { renderStatic } from '../_helpers/osui';
  * CSS contract: `.form-control[data-input]` from
  * src/scss/03-widgets/_inputs-and-textareas.scss.
  */
-const meta: Meta = { title: 'Widgets/Input' };
+const meta: Meta = {
+	title: 'Widgets/Input',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

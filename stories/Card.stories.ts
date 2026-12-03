@@ -11,7 +11,11 @@ import { cls, extendedClassArgType, usePaddingArgType } from './_helpers/lowcode
  * Card Sectioned, Card Background and Card Item are separate blocks with their own
  * stories (CardSectioned / CardBackground / CardItem).
  */
-const meta: Meta = { title: 'Patterns/Content/Card' };
+const meta: Meta = {
+	title: 'Patterns/Content/Card',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type CardArgs = { usePadding: boolean; extendedClass: string };

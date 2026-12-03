@@ -18,7 +18,11 @@ import { renderStatic } from '../_helpers/osui';
  * exists to snapshot the `.mandatory` treatment, and Widgets/Form covers a label
  * genuinely bound to an input.
  */
-const meta: Meta = { title: 'Widgets/Label' };
+const meta: Meta = {
+	title: 'Widgets/Label',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

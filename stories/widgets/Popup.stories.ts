@@ -23,7 +23,11 @@ import { renderStatic } from '../_helpers/osui';
  * CSS contract: src/scss/03-widgets/_popup.scss — `[data-popup-backdrop]` z-index
  * and the `.popup-dialog` component CSS API (`--osui-popup-*`).
  */
-const meta: Meta = { title: 'Widgets/Popup' };
+const meta: Meta = {
+	title: 'Widgets/Popup',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

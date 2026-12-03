@@ -19,6 +19,8 @@ import { renderPattern, renderStatic } from '../_helpers/osui';
 const meta: Meta = {
 	title: 'Widgets/Button Group',
 	tags: ['!ui-pending', 'ui-reviewed'],
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -60,10 +62,6 @@ export const States: Story = {
 				${group(sixItems(2))}
 				${group(sixItems(5))}
 				${group(item('Only', true))}
-				${group(
-					item('Enabled', false) +
-						item('Selected disabled', true, true) +
-						item('Disabled', false, true),
-				)}
+				${group(item('Enabled', false) + item('Selected disabled', true, true) + item('Disabled', false, true))}
 			</div>`),
 };

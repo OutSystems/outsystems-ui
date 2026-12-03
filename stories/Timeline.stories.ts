@@ -16,7 +16,11 @@ import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
  *   Color    → `background-{value}` on `.timeline-icon-container`
  *              (matches the pattern's color API: background utility classes on the icon circle)
  */
-const meta: Meta = { title: 'Patterns/Navigation/Timeline' };
+const meta: Meta = {
+	title: 'Patterns/Navigation/Timeline',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 // ─── TimelineItem args ────────────────────────────────────────────────────────

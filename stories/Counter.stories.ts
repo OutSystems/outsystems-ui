@@ -13,7 +13,11 @@ import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
  *   ExtendedClass   → extra classes on the root
  * Class mappings from src/scss/04-patterns/05-numbers/_counter.scss.
  */
-const meta: Meta = { title: 'Patterns/Numbers/Counter' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Counter',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type CounterArgs = { backgroundColor: string; isVertical: boolean; height: number; extendedClass: string };

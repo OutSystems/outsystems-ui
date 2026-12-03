@@ -22,7 +22,11 @@ import { labeledBoard } from './_helpers/showcase';
  *   None→(no class)   BreakFirst→{device}-break-first   BreakLast→{device}-break-last
  *   BreakMiddle→{device}-break-middle   BreakAll→{device}-break-all
  */
-const meta: Meta = { title: 'Patterns/Adaptive/Columns' };
+const meta: Meta = {
+	title: 'Patterns/Adaptive/Columns',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 // ─── Shared enum options ───────────────────────────────────────────────────────

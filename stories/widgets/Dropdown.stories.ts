@@ -40,7 +40,11 @@ import { renderPattern, renderStatic } from '../_helpers/osui';
  *      It is invisible (the platform base layer gives it z-index and nothing
  *      else), but it is only added while expanded, exactly as the widget does it.
  */
-const meta: Meta = { title: 'Widgets/Dropdown' };
+const meta: Meta = {
+	title: 'Widgets/Dropdown',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

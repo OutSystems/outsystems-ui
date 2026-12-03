@@ -11,7 +11,11 @@ import { renderStatic } from '../_helpers/osui';
  * The plainest widget in the set: it exists in the Storybook so the base
  * typography the rest of the widgets inherit is snapshotted somewhere.
  */
-const meta: Meta = { title: 'Widgets/Text' };
+const meta: Meta = {
+	title: 'Widgets/Text',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

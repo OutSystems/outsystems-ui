@@ -23,7 +23,12 @@ import { renderStatic } from '../_helpers/osui';
  *
  * CSS contract: src/scss/03-widgets/_radio-button.scss.
  */
-const meta: Meta = { title: 'Widgets/Radio Group', tags: ['!ui-pending', 'ui-reviewed'] };
+const meta: Meta = {
+	title: 'Widgets/Radio Group',
+	tags: ['!ui-pending', 'ui-reviewed'],
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

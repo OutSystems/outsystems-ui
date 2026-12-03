@@ -15,7 +15,12 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
  * ancestor screens or plain text for the current one) and an Icon placeholder, which
  * is the separator drawn after the title — the last item simply leaves it empty.
  */
-const meta: Meta = { title: 'Patterns/Navigation/Breadcrumbs', tags: ['!ui-pending', 'ui-reviewed'] };
+const meta: Meta = {
+	title: 'Patterns/Navigation/Breadcrumbs',
+	tags: ['!ui-pending', 'ui-reviewed'],
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type BreadcrumbsArgs = { extendedClass: string };

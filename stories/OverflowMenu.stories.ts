@@ -71,6 +71,8 @@ const meta: Meta<OverflowMenuArgs> = {
 		},
 	},
 	args: { position: 'bottom-start', shape: 'soft', icon: 'ph-dots-three-vertical' },
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 

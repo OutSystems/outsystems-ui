@@ -35,7 +35,11 @@ import { renderStatic } from '../_helpers/osui';
  * the widget does not emit, so the sizes are not represented. If a future package
  * version starts emitting a size class, re-capture and extend this story.
  */
-const meta: Meta = { title: 'Widgets/Icon' };
+const meta: Meta = {
+	title: 'Widgets/Icon',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

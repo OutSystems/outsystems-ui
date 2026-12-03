@@ -93,7 +93,11 @@ const SEARCH_EMPTY = {
 
 type Story = StoryObj;
 
-const meta: Meta = { title: 'Patterns/Content/Blank Slate' };
+const meta: Meta = {
+	title: 'Patterns/Content/Blank Slate',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type BlankSlateArgs = { fullHeight: boolean; extendedClass: string };

@@ -13,7 +13,11 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
  *   ExtendedClass → extra classes on the `.list-item-content` root
  * Class mappings from src/scss/04-patterns/02-content/_list-item-content.scss.
  */
-const meta: Meta = { title: 'Patterns/Content/List Item Content' };
+const meta: Meta = {
+	title: 'Patterns/Content/List Item Content',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type ListItemContentArgs = { extendedClass: string };

@@ -14,7 +14,12 @@ import { renderStatic } from '../_helpers/osui';
  * repaints them (notably to OUI blue rather than the base layer's legacy green),
  * which is exactly the override this story is here to catch.
  */
-const meta: Meta = { title: 'Widgets/Switch', tags: ['!ui-pending', 'ui-reviewed'] };
+const meta: Meta = {
+	title: 'Widgets/Switch',
+	tags: ['!ui-pending', 'ui-reviewed'],
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

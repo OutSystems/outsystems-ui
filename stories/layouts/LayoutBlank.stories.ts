@@ -25,6 +25,8 @@ const meta: Meta<Args> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { device: 'desktop', enableAccessibilityFeatures: false, extendedClass: '' },
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 

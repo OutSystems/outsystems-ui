@@ -17,7 +17,11 @@ import { renderStatic } from '../_helpers/osui';
  * with pseudo-element `content`, and src/scss/03-widgets/_checkbox.scss then
  * recolours and resizes it. That is why the base layer must load first.
  */
-const meta: Meta = { title: 'Widgets/Checkbox' };
+const meta: Meta = {
+	title: 'Widgets/Checkbox',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

@@ -16,7 +16,11 @@ import { renderStatic } from '../_helpers/osui';
  * styles `[data-input]` but not `[data-textarea]`, so this control's look is
  * entirely OUI's.
  */
-const meta: Meta = { title: 'Widgets/Text Area' };
+const meta: Meta = {
+	title: 'Widgets/Text Area',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

@@ -19,7 +19,11 @@ import { renderStatic } from '../_helpers/osui';
  * CSS contract: src/scss/03-widgets/_upload.scss (plus the `.upload-file
  * span.validation-message` rule in _form.scss).
  */
-const meta: Meta = { title: 'Widgets/Upload' };
+const meta: Meta = {
+	title: 'Widgets/Upload',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

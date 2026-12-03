@@ -26,7 +26,11 @@ import { labeledBoard } from './_helpers/showcase';
  *  • UsePadding=False removes all padding, including the image's, regardless of
  *    ImagePadding's own value — enforced by `.card-sectioned.padding-none` in the SCSS.
  */
-const meta: Meta = { title: 'Patterns/Content/Card Sectioned' };
+const meta: Meta = {
+	title: 'Patterns/Content/Card Sectioned',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 // Static placeholder bundled under .storybook/assets (served via staticDirs at /assets/*):

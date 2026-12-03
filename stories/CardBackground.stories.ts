@@ -8,7 +8,11 @@ import { cls, COLOR_OPTIONS, extendedClassArgType } from './_helpers/lowcode';
  * the low-code input parameters of the `CardBackground` block (Color, MinHeight,
  * ExtendedClass); class mappings from src/scss/04-patterns/02-content/_card-background.scss.
  */
-const meta: Meta = { title: 'Patterns/Content/Card Background' };
+const meta: Meta = {
+	title: 'Patterns/Content/Card Background',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type BackgroundArgs = { color: string; minHeight: number; extendedClass: string };

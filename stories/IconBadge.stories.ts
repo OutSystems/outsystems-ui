@@ -11,7 +11,11 @@ import { colorBoard, labeledBoard } from './_helpers/showcase';
  *   Color    → background-{value} on the inner .badge (or background-{value}-lightest when IsLight=true)
  *   IsLight  → appends -lightest to the background class (`transparent` has no variant)
  */
-const meta: Meta = { title: 'Patterns/Numbers/Icon Badge' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Icon Badge',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type IconBadgeArgs = {

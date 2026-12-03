@@ -72,6 +72,8 @@ const meta: Meta<FloatingActionsArgs> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { isExpanded: false, isHover: false, extendedClass: '' },
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 

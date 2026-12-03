@@ -27,7 +27,11 @@ import { renderPattern, renderStatic } from '../_helpers/osui';
  * `_popover.scss` / `_popover-odc.scss` went untested even while this story
  * mounted the live widget.
  */
-const meta: Meta = { title: 'Widgets/Popover' };
+const meta: Meta = {
+	title: 'Widgets/Popover',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

@@ -17,7 +17,11 @@ import { labeledBoard } from './_helpers/showcase';
  * height via `--master-detail-height`; Height is a free-form CSS value wired here as
  * inline `height`.
  */
-const meta: Meta = { title: 'Patterns/Adaptive/Master Detail' };
+const meta: Meta = {
+	title: 'Patterns/Adaptive/Master Detail',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type MasterDetailArgs = {

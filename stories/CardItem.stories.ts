@@ -8,7 +8,11 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
  * input parameters of the `CardItem` block (ExtendedClass); class mappings from
  * src/scss/04-patterns/02-content/_card-item.scss.
  */
-const meta: Meta = { title: 'Patterns/Content/Card Item' };
+const meta: Meta = {
+	title: 'Patterns/Content/Card Item',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type ItemArgs = { extendedClass: string };

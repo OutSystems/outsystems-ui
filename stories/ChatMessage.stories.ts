@@ -17,7 +17,11 @@ import { labeledBoard } from './_helpers/showcase';
  *     Hidden   → `.chat-message-status.hidden` (display:none)
  *     (none)   → plain timestamp text node
  */
-const meta: Meta = { title: 'Patterns/Content/Chat Message' };
+const meta: Meta = {
+	title: 'Patterns/Content/Chat Message',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 // ─── Shared status markup ─────────────────────────────────────────────────────

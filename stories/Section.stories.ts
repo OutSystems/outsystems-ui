@@ -10,7 +10,11 @@ import { cls, extendedClassArgType, usePaddingArgType } from './_helpers/lowcode
  *   ExtendedClass → extra classes on `.section-group` root
  * Class mappings from src/scss/04-patterns/02-content/_section.scss.
  */
-const meta: Meta = { title: 'Patterns/Content/Section' };
+const meta: Meta = {
+	title: 'Patterns/Content/Section',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type SectionArgs = { usePadding: boolean; extendedClass: string };

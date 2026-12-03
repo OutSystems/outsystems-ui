@@ -22,7 +22,11 @@ import { renderPattern } from '../_helpers/osui';
  * `MemoryRouter` for exactly this reason). Swallowing the navigation is the
  * static equivalent of that interception, and it changes no attribute.
  */
-const meta: Meta = { title: 'Widgets/Link' };
+const meta: Meta = {
+	title: 'Widgets/Link',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

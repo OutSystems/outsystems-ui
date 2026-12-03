@@ -28,7 +28,12 @@ function alertMarkup(type: string, message: string, vivid = false, style = ''): 
 
 type Story = StoryObj;
 
-const meta: Meta = { title: 'Patterns/Content/Alert', tags: ['!ui-pending', 'ui-reviewed'] };
+const meta: Meta = {
+	title: 'Patterns/Content/Alert',
+	tags: ['!ui-pending', 'ui-reviewed'],
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 const ALERT_COPY: Record<string, string> = {

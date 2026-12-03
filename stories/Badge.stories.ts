@@ -13,7 +13,11 @@ import { colorBoard, labeledBoard } from './_helpers/showcase';
  *   Shape    → border-radius-none | border-radius-soft | border-radius-rounded | border-radius-circle
  *   IsLight  → appends -lightest to the background class (`transparent` has no variant)
  */
-const meta: Meta = { title: 'Patterns/Numbers/Badge' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Badge',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 
 type BadgeArgs = {

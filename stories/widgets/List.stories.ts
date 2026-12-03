@@ -21,7 +21,11 @@ import { renderStatic } from '../_helpers/osui';
  * Hover, pressed and selected styling key off the `.desktop` body class set by
  * the Storybook preview decorator.
  */
-const meta: Meta = { title: 'Widgets/List' };
+const meta: Meta = {
+	title: 'Widgets/List',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

@@ -3,7 +3,11 @@ import { renderStatic } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 
 /** Table — shipped: `table.table` (role=grid) > thead > `tr.table-header` > `th.sortable` (+ `.sortable-icon`); tbody > `tr.table-row` > `td[data-header]`. */
-const meta: Meta = { title: 'Patterns/Content/Table' };
+const meta: Meta = {
+	title: 'Patterns/Content/Table',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

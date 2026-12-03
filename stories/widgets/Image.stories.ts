@@ -16,7 +16,11 @@ import { renderStatic } from '../_helpers/osui';
  * The inline height is what the platform writes when the widget's Height is set; it keeps the 1292px-wide
  * logo SVG from overflowing the canvas (and the Chromatic snapshot).
  */
-const meta: Meta = { title: 'Widgets/Image' };
+const meta: Meta = {
+	title: 'Widgets/Image',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 

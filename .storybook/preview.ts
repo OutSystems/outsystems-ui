@@ -362,8 +362,18 @@ const preview: Preview = {
 	parameters: {
 		layout: 'padded',
 		chromatic: {
-			// Snapshot every story under the new theme, light AND dark appearance.
-			// The keys inside each mode are Storybook globals — `theme` drives the
+			// Allow-list: no story is snapshotted unless it opts in with
+			// `chromatic: { disableSnapshot: false }` (ADR-0025, ROU-13257). Chromatic
+			// bills a disabled story at zero, so the bill is the opted-in set × modes.
+			// Every story file still opts its whole meta in while it has not been
+			// rewritten to the gallery shape; a rewritten file opts in only its
+			// `Gallery` story (see Tabs). Playground and the Docs-page examples
+			// (`docs-example`) stay in Storybook for controls and documentation but
+			// are not photographed. Storybook tags cannot drive Chromatic parameters,
+			// which is why this is a parameter and not a tag.
+			disableSnapshot: true,
+			// Snapshot every opted-in story under the new theme, light AND dark
+			// appearance. The keys inside each mode are Storybook globals — `theme` drives the
 			// `#osui-theme` <link> swap above and `colorScheme` toggles
 			// `.os-dark-theme` on `<html>` (same mechanism as the Appearance
 			// toolbar). The classic pre-migration theme is NOT snapshotted — it is

@@ -11,7 +11,11 @@ import { renderStatic } from '../_helpers/osui';
  *   `table.table[role=grid]` > `thead > tr.table-header > th(.sortable.sorted + .sortable-icon)`;
  *   `tbody > tr.table-row(.table-row-selected|.table-row-stripping) > td[data-header](.table-cell-secondary)`.
  */
-const meta: Meta = { title: 'Widgets/Table' };
+const meta: Meta = {
+	title: 'Widgets/Table',
+	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
+	parameters: { chromatic: { disableSnapshot: false } },
+};
 export default meta;
 type Story = StoryObj;
 
