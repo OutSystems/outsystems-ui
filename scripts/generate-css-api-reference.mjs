@@ -4,7 +4,8 @@
  *   • stories/_helpers/css-api-manifest.ts — Storybook UI data (JSON-as-TS)
  *   • stories/CssApiReference.mdx          — thin MDX wrapper around the React page
  *
- * It walks src/scss, finds every `--osui-*: <default>;` declaration, attributes
+ * It walks src/scss, finds every `--osui-*: <default>;` declaration (and every private copy
+ * `--_osui-*: var(--osui-*, <default>);`, see lib/css-api-knob.mjs), attributes
  * each to the component root selector that owns it, and emits structured data for
  * the interactive Storybook page (CssApiReferencePage).
  *
@@ -17,6 +18,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { privateFallbackKnob } from './lib/css-api-knob.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -83,9 +86,13 @@ function readInterpolation(src, start) {
 	return [text + '}', i];
 }
 
-/** Parse one buffered declaration into a --osui-* entry, or null if it isn't one. */
+/**
+ * Parse one buffered declaration into a --osui-* entry, or null if it isn't one. A private copy
+ * `--_osui-x: var(--osui-x, <default>)` counts as `--osui-x` with that default (see lib/css-api-knob.mjs).
+ */
 function parseOsuiDeclaration(decl, stack, order) {
-	const m = decl.match(/^(--osui-[a-z0-9-]+)\s*:\s*([\s\S]+)$/i);
+	const knob = privateFallbackKnob(decl);
+	const m = knob ? [decl, knob.name, knob.fallback] : decl.match(/^(--osui-[a-z0-9-]+)\s*:\s*([\s\S]+)$/i);
 	if (!m) return null;
 
 	const root = stack.find((s) => s && !s.startsWith('@')) ?? stack[0] ?? '(root)';

@@ -59,9 +59,10 @@ The constraints that shaped the fix:
 -   Option 3: a component CSS API variable for the inset, with a default per platform (chosen)
     -   Pros: one knob that every margin and cap reads. The platform difference lives in one override. Apps can
         override it.
-    -   Cons: one more public variable, and its default must be declared where the moved balloon can still
-        inherit it. Because the default sits on the balloon, an app overrides it with a selector on the
-        balloon (`.phone.android .osui-dropdown-serverside__balloon` or stronger), not from `:root`.
+    -   Cons: one more public variable, and its default must reach the moved balloon, which is outside the
+        pattern root. Since the fifth review the default is the `var()` fallback of a private copy on the
+        balloon rather than a declaration of the public variable, so it no longer shadows an app value; this
+        departs from the repository's CSS API convention (see the fifth review).
 -   Option 4: pad the balloon instead of the container
     -   Pros: one declaration.
     -   Cons: the balloon is the full-screen backdrop, so padding it shifts the vertical centring and the
@@ -70,10 +71,13 @@ The constraints that shaped the fix:
 ## Decision Outcome
 
 Chosen option: "Option 3", because it is the only one that covers both platforms with one value, keeps the
-bottom edge where it was, and gives apps a single override point. That point is the balloon element: like
-every `--osui-*` variable (`.claude/rules/scss.md` §3), the default is declared on the component root, so an
-app sets it with a selector on `.osui-dropdown-serverside__balloon` of at least `(0,3,0)` on Android, and the
-value must be a length (`0px`, not `0`), because every phone margin and cap reads it inside a `calc()`.
+bottom edge where it was, and gives apps a single override point. Since the fifth review the public
+variable is never declared: the balloon reads it through a private copy,
+`--_osui-dropdown-ss-balloon-safe-area-top: var(--osui-dropdown-ss-balloon-safe-area-top, <platform default>)`,
+so an app can set it on `:root` or on any ancestor of the balloon, with no specificity requirement on
+Android. This is a deliberate exception to `.claude/rules/scss.md` §3 (defaults declared on the component
+root). The value must be a length (`0px`, not `0`), because every phone margin, and every cap that subtracts
+the top margin or is a landscape `90vh` cap, reads it inside a `calc()`.
 
 ### The fix (commit `9c049825b`)
 
@@ -84,6 +88,7 @@ value must be a length (`0px`, not `0`), because every phone margin and cap read
     -   It is declared on the balloon, not the component root. The balloon is moved out of
         `.osui-dropdown-serverside` inside a Bottom Sheet, Notification or Sidebar, so a root default would not
         reach it.
+    -   The fifth review keeps both values but turns them into the fallbacks of a private copy (see below).
 -   The container's `margin-top` becomes `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))` on the
     base and no-search containers.
 -   Every phone cap that subtracted the 5vh also subtracts the inset: base, Android, iOS focused search, and both
@@ -170,7 +175,8 @@ was an undeclared public variable read through a private one with a per-platform
 -   Kept the declaration on the balloon, as every `--osui-*` variable does (`.claude/rules/scss.md` §3);
     the alternative would also drop the variable from the generated CSS API manifest, which only finds
     `--osui-*:` declarations. Documented the override selector and the length requirement at the
-    declaration, here, and in the rules, which now record this variable's two exceptions.
+    declaration, here, and in the rules, which now record this variable's two exceptions. Reversed in the
+    fifth review.
 -   Moved the `.phone.android` declaration after the generic one so the Storybook CSS API page shows the
     real default. Same cascade: `.phone.android` is the more specific selector. Ported to both classic
     bundles.
@@ -184,6 +190,83 @@ was an undeclared public variable read through a private one with a per-platform
     edge-to-edge Android browser without an injected inset variable gets 0), matching the native layouts.
     The header overlap inside Bottom Sheet, Notification and Sidebar stays the accepted trade-off and still
     needs a physical-device check on a screen with a non-empty `.header-top-content`.
+
+### Fifth review: the fourth-review decision reversed
+
+The reviewer repeated the point after the fourth review: a value set on `:root` or on the pattern root never
+reaches the balloon. The owner decided to take the reviewer's alternative after all, accepting the exception
+to the CSS API convention.
+
+-   The public `--osui-dropdown-ss-balloon-safe-area-top` is no longer declared anywhere. The balloon declares a
+    private copy that reads it with the platform default as the fallback:
+    -   `.phone .osui-dropdown-serverside__balloon`:
+        `--_osui-dropdown-ss-balloon-safe-area-top: var(--osui-dropdown-ss-balloon-safe-area-top, var(--os-safe-area-top))`.
+    -   `.phone.android .osui-dropdown-serverside__balloon`: the same, with `#{android-safe-area-top()}` as the
+        fallback, which compiles to `max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px))`. The
+        SCSS now calls the function instead of copying its expression (the first review's reason, a CSS value
+        in the manifest, no longer applied: the manifest only records the generic copy). The classic bundles
+        keep the compiled expression.
+-   All ten reads use the private copy: the base, no-search and `--at-content` margins (the last through
+    `--ballon-top-margin-value`), and the base, Android, Android landscape, landscape no-search, iOS focused
+    search and both no-search `100vh`/`100dvh` caps.
+-   One private declaration per platform rather than `var(--osui-…, <default>)` at every read: the default
+    would otherwise be repeated ten times, and Android would need its own copy of every rule.
+-   The generated CSS API docs keep the variable. `scripts/generate-css-api-reference.mjs` and the docs-ai
+    `knobsOf` only found `--osui-*:` declarations, so the variable would have dropped out of the Storybook CSS
+    API page, `docs-ai/llms-patterns.txt` and `docs-ai/llms-tokens.txt`. Both now also read a private copy of
+    the exact form `--_osui-x: var(--osui-x, <default>)` as the knob `--osui-x` with that default, through one
+    shared, dependency-free helper, `scripts/lib/css-api-knob.mjs`. The private name must match the public one
+    and the whole value must be that one `var()`, so no other declaration is taken for a knob. Regenerated,
+    `stories/_helpers/css-api-manifest.ts` and every `docs-ai/` file are byte-identical to the fourth review.
+-   Line breaks do not matter. Sass keeps the line breaks inside a custom property value, and the repository's
+    Prettier (format on save) wraps both copies, so `knobsOf` reads the compiled CSS by declaration with
+    postcss rather than line by line; the CSS API generator already split the SCSS source on `;`. A first
+    version read line by line and needed `// prettier-ignore` on both copies; the review replaced that.
+-   Tests: `tests/css-api-knob.test.mjs` covers the helper (including the declarations it must ignore) and
+    asserts that the committed manifest has exactly one entry, under `.phone`, with the generic default;
+    `tests/ai-docs.test.mjs` checks that both AI documents list the variable, from the wrapped compiled CSS,
+    and no `--_osui-*` name. With the helper disabled, the manifest falls to 637 properties and three of the
+    four tests fail. No CI workflow runs these tests (`npm run docs:ai:test`); CI runs only `docs:check`.
+-   Ported to both classic bundles; `.claude/rules/scss.md` (§3 and §8), `CSS-ARCHITECTURE.md` §4, the
+    classic-theme skill (the private copy is the one fallback chain a port keeps), `classic-theme/README.md`,
+    the Dropdown Server Side Storybook page (a note under its Styling table) and the SCSS comments updated.
+
+Consequences of this review:
+
+-   The Storybook CSS API page and the AI docs are unchanged: one entry under `.phone`, default
+    `var(--os-safe-area-top)`. The `.phone.android` private copy is declared after the generic one for that
+    reason; the Android expression is still not listed.
+-   A value on `.osui-dropdown-serverside` (the pattern root) reaches only the balloon that stays in the
+    pattern. The moved `--at-content` balloon is portaled into `.content`, outside the pattern root, so it
+    needs a value on `:root`, `.content` or the balloon itself.
+-   A unitless `0`, or any other value that is not a length, is now reachable from `:root` or any ancestor,
+    not only from a selector on the balloon. It makes every margin and cap that reads the inset invalid at
+    computed-value time: the margin becomes `0px` and the cap `none`. The iOS landscape-with-search container
+    keeps its `50vh` cap, which does not read the inset. It is documented, not guarded.
+    -   Registering the public variable with `@property` would not work: a registered property always has a
+        value, so the `var()` fallback would never apply and the platform default would be lost.
+    -   Registering only the private copy would work, and was considered:
+        `@property --_osui-dropdown-ss-balloon-safe-area-top { syntax: '<length>'; inherits: true; initial-value: 0px; }`.
+        The public variable stays unregistered, so its fallback still applies. Measured in Chromium: unset
+        keeps the platform default (101.6px), `0` and `auto` give `0px` (42.6px) instead of removing the caps,
+        `20px` gives 62.6px.
+    -   Not taken in this PR: it would be the first `@property` rule in the repository, it needs Safari 16.4+
+        (older WebViews ignore it and behave as now), and how Service Studio handles `@property` in the
+        classic bundles is unverified. It is the fix to reach for if a unitless `0` causes problems.
+-   No specificity requirement on Android: the `.phone.android` rule only changes the private copy's fallback.
+-   `--_osui-dropdown-ss-balloon-safe-area-top` is the first private `--_` variable in `src/scss`; the rules
+    record the pattern and its form.
+
+Browser emulation (fifth review), on the classic O11 bundle and on the compiled `dist/O11.OutSystemsUI.css`
+(same results), 393×852, 59px top inset, container `margin-top`:
+
+-   Default: 101.6px on iOS and Android, the same as before the review.
+-   `0px` on `:root`: 42.6px on both platforms, for the page and the moved balloon. Before: ignored.
+-   `0px` on `.phone .osui-dropdown-serverside__balloon`: 42.6px on both. Before: ignored on Android.
+-   `0px` on `.osui-dropdown-serverside`: 42.6px for the page balloon; the moved balloon keeps 101.6px.
+-   `0px` on `.content`: 42.6px.
+-   Unitless `0`, wherever it is inherited: `margin-top` 0px and `max-height` none (portrait; the iOS
+    landscape-with-search `50vh` cap does not read the inset).
 
 ### Checked and not changed
 
@@ -206,33 +289,39 @@ was an undeclared public variable read through a private one with a per-platform
     header-content + 5vw everywhere): not chosen. It changes every plain-page dropdown in every app and keeps
     the dependency on a measured `--header-size-content`.
 -   Teaching `scripts/generate-css-api-reference.mjs` to resolve nested selector chains, so the manifest would
-    list `.phone.android .osui-dropdown-serverside__balloon` separately: tried during review and rolled back,
-    so the generator is unchanged by this fix.
+    list `.phone.android .osui-dropdown-serverside__balloon` separately: tried during review and rolled back.
+    The only generator change kept is the fifth review's, which reads private copies.
 
 Positive consequences:
 
 -   The search input and list start below the Dynamic Island, notch or status bar on every phone, and at the
     same place in every container: page, Popup, Tabs, Bottom Sheet, Notification and Sidebar.
 -   One public knob, `--osui-dropdown-ss-balloon-safe-area-top`, lets an app change the inset, for example to
-    `0px` in a web app that draws no system bars.
+    `0px` in a web app that draws no system bars. Since the fifth review it can be set on `:root` or any
+    ancestor of the balloon, on iOS and Android alike.
 -   iOS focused search in landscape now stays on screen, a pre-existing problem found in review.
 -   CSS only: no runtime cost and no TypeScript change.
 
 Negative consequences:
 
--   The Android expression duplicates `android-safe-area-top()`. If the function changes, this copy must
-    change too.
+-   The classic bundles hold the compiled `android-safe-area-top()` expression. If the function changes, the
+    classic port must change too (the SCSS calls the function since the fifth review).
 -   The Storybook CSS API page documents only the generic default, `var(--os-safe-area-top)`: the generator
     keeps the first declaration per outermost selector (`.phone`), so the Android override is not listed.
     Until the fourth review the Android rule came first and the page showed the Android expression instead.
+-   The public variable is read through a private `--_osui-*` copy instead of being declared on the component
+    root: an exception to §3 and a pattern used nowhere else. The CSS API and AI docs generators only
+    recognise the exact form `--_osui-x: var(--osui-x, <default>)` (line breaks allowed); a private copy
+    written differently silently drops out of the generated docs.
 -   The new no-search `-servicestudio-margin-top: initial` may repeat the base container's declaration for the
     same element. It is harmless, but a Service Studio check could show it is unnecessary.
--   The variable name breaks the §15 naming rule, as accepted above. Both this and the balloon-level
-    declaration are recorded as exceptions in `.claude/rules/scss.md`.
--   A value set on `:root`, on `.osui-dropdown-serverside` or on a Bottom Sheet does not reach the balloon:
-    the balloon's own declaration wins. A unitless `0` makes every phone margin and cap invalid. Both are
-    documented at the declaration and in this ADR; the API was not changed to an undeclared variable with a
-    fallback, which would break the repository's CSS API convention and the generated CSS API manifest.
+-   The variable name breaks the §15 naming rule, as accepted above. Both this and the private copy are
+    recorded as exceptions in `.claude/rules/scss.md`.
+-   A unitless `0` makes every margin and cap that reads the inset invalid (margin `0px`, no cap), and since
+    the fifth review it can come from `:root` or any ancestor; registering the private copy with `@property`
+    would guard it (see the fifth review). A value set on `.osui-dropdown-serverside` reaches only the
+    balloon that stays in the pattern, not the one moved into `.content`. Both are documented at the
+    declaration, in the rules and in this ADR.
 -   The phone caps are still a set of overrides that depend on specificity and source order. A new cap must
     also subtract the inset.
 -   Inside a Bottom Sheet, Notification or Sidebar the balloon no longer clears the header on screens where
@@ -250,10 +339,11 @@ Device and Service Studio checks, which still need to be run:
 -   Android, MABS 12+ edge-to-edge and an older MABS that reports `--status-bar-height`: the balloon starts
     below the status bar.
 -   Dropdown Server Side inside a Bottom Sheet, Notification, Sidebar, Popup and Tabs on a phone, portrait and
-    landscape: the balloon top is at the same place as on a plain page. In landscape the list is capped at
-    50vh.
--   iPhone with Dynamic Island, Dropdown Server Side with search inside a Bottom Sheet, search focused: the
-    list is not shortened by the island inset while the keyboard is open.
+    landscape: the balloon top is at the same place as on a plain page. In landscape with search the list is
+    capped at 50vh on iOS and `90vh - inset` on Android; without search at `90vh - inset` on both.
+-   iPhone with Dynamic Island, Dropdown Server Side with search inside a Bottom Sheet, search focused,
+    portrait: the list ends where it ends on a plain page (`100vw - header` from the top); the island inset is
+    added to the top margin and taken off the cap, so the bottom edge does not move.
 -   iPhone in landscape, Dropdown Server Side with search, search focused, on the screen and inside a Bottom
     Sheet: the list is capped at half the screen height and stays on screen.
 -   Android phone in landscape, Dropdown Server Side with and without search: the balloon fits the screen
@@ -273,8 +363,8 @@ Browser emulation, done on a test page with the built CSS:
 -   Inside a Bottom Sheet, Notification or Sidebar, iOS and Android, portrait and landscape, with and without
     search: the opened balloon is the full screen height and the footer stays on screen.
 
-Automated checks: no new tests. The PR pipeline derives the DropdownServerSide E2E tags from the changed path
-(`src/scss/04-patterns`) and runs the existing suite, which passed on O11 and ODC in all four browsers.
+Automated checks: no new styling tests (the fifth review adds generator tests only, see above). The PR
+pipeline derives the DropdownServerSide E2E tags from the changed path (`src/scss/04-patterns`) and runs the existing suite, which passed on O11 and ODC in all four browsers.
 After the dev merge, all 28 PR checks pass, including "Check generated files are fresh". Chromatic reports
 visual changes that still need review. Nothing in the suite opens the dropdown inside a Bottom Sheet,
 Notification or Sidebar on a phone, so the unified offset is covered only by the browser emulation above.
@@ -292,6 +382,10 @@ As published on ROU-13249 for OutSystems UI 3.1.1 (O11 and ODC):
 > `--osui-dropdown-ss-balloon-safe-area-top`, set with a selector on `.osui-dropdown-serverside__balloon` and
 > a length value.
 
+The last sentence predates the fifth review and must change on the ticket. Proposed replacement: "The inset
+can be adjusted with the CSS variable `--osui-dropdown-ss-balloon-safe-area-top`, set to a length value (for
+example `0px`) on `:root` or on an element that contains the balloon."
+
 ## Links
 
 -   ROU-13249 (this decision) and PR #1375.
@@ -299,6 +393,7 @@ As published on ROU-13249 for OutSystems UI 3.1.1 (O11 and ODC):
     Notification and Sidebar).
 -   ROU-13244 and ADR-0001's 2026-11-27 amendment (`100vh`/`100dvh` viewport pair on the no-search cap).
 -   `.claude/rules/scss.md` §3 (component CSS API), §12 (safe-area indirection), §15 (logical box model).
+-   `scripts/lib/css-api-knob.mjs` (how the generators read a private copy).
 -   `classic-theme/README.md`, "Hand-applied ports", 2026-11-30 entry.
 
 ## Date

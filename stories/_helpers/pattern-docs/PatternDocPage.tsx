@@ -156,6 +156,7 @@ export function PatternDocPage({ meta, preview, examples }: PatternDocPageProps)
 								</tbody>
 							</table>
 						</div>
+						{meta.stylingNote ? <p>{meta.stylingNote}</p> : null}
 						{cssLink ? (
 							<p>
 								<a href={cssLink}>Browse in CSS API Reference →</a>

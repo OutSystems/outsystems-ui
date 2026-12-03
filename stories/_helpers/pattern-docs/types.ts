@@ -37,6 +37,8 @@ export type PatternDocMeta = {
 	liveStoryId: string;
 	cssApiSlug?: string;
 	stylingSelector?: string;
+	/** Shown under the Styling table, for a knob that is not set on `stylingSelector`. */
+	stylingNote?: React.ReactNode;
 	whenToUse: string[];
 	whenNotToUse?: string[];
 	anatomy: PatternAnatomy;

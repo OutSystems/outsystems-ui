@@ -305,6 +305,17 @@ test('utilities manifest carries the grammar and every class with declarations, 
 	assert.ok(JSON.stringify(m).length < 400 * 1024, 'the manifest stays a reasonable download');
 });
 
+test('a knob read only through a private --_osui-* copy is still listed, under its public name', () => {
+	// ROU-13249: the Dropdown Server Side balloon declares only `--_osui-dropdown-ss-balloon-safe-area-top`
+	const knob = '--osui-dropdown-ss-balloon-safe-area-top';
+	const dropdownLine = renderTokens(ctx, manifest)
+		.split('\n')
+		.find((l) => l.startsWith('- dropdown-serverside:'));
+	assert.ok(dropdownLine?.split(' ').includes(knob), 'llms-tokens lists it with the component knobs');
+	assert.ok(renderCssComponents(ctx).includes(knob), 'llms-patterns lists it in the CSS API line');
+	assert.doesNotMatch(renderTokens(ctx, manifest) + renderCssComponents(ctx), /--_osui-/, 'private copies stay out');
+});
+
 test('tokens document marks the classic-compatible aliases and states the single-theme scope', () => {
 	const tokens = renderTokens(ctx, manifest);
 	assert.match(tokens, /single token-based theme/i);

@@ -228,6 +228,14 @@ class names; pattern-scoped knobs may also alias a global token or carry a liter
 default (e.g. `--osui-bottom-sheet-max-height: calc(100vh - 54px)`). Portaled
 patterns additionally declare their layer var in `_root.scss`.
 
+One exception to "defaults live on the root": when an app must be able to set a
+knob from `:root` or any ancestor of an element the pattern moves out of its root
+(the Dropdown Server Side phone balloon, moved into `.content`), the public knob
+is never declared. The moved element declares a private copy,
+`--_osui-x: var(--osui-x, <default>)`, that every rule reads, and the CSS API and
+AI docs generators document `--osui-x` from it (`scripts/lib/css-api-knob.mjs`;
+see ADR-0024 and `.claude/rules/scss.md` §3).
+
 ---
 
 ## 5. Theming — how to re-skin

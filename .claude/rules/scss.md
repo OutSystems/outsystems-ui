@@ -54,7 +54,8 @@ Rules:
 - Naming: `--osui-{component}-{property}` (decision D11).
 - Property declarations **must** go through the `--osui-*` var, not directly through `$token-*`, so consumers can override per-instance without touching tokens.
 - Defaults live on the component root. Themes (e.g. `.os-dark-theme`) only override variables — never touch component rules.
-- A consequence: an app overrides a `--osui-*` variable with a selector on that root (or stronger), not from `:root`, since the root's own declaration shadows an inherited value. For an element the pattern moves out of its root (the Dropdown Server Side phone balloon, portaled into `.content`), the default is declared on the moved element itself, so the override selector targets that element: `--osui-dropdown-ss-balloon-safe-area-top` on `.osui-dropdown-serverside__balloon` (ADR-0024).
+- A consequence: an app overrides a `--osui-*` variable with a selector on that root (or stronger), not from `:root`, since the root's own declaration shadows an inherited value.
+- Exception, private copy (ADR-0024): when an app must be able to set a knob from `:root` or any ancestor of an element the pattern moves out of its root (the Dropdown Server Side phone balloon, portaled into `.content`), the public variable is never declared. The moved element declares a private copy that reads it, `--_osui-dropdown-ss-balloon-safe-area-top: var(--osui-dropdown-ss-balloon-safe-area-top, <default>)`, and every rule reads the private copy, so an app value set on `:root` or any ancestor inherits through. A portaled element whose knobs only need per-instance overrides keeps the normal declaration on its own selector (e.g. `--osui-dropdown-ss-popup-border-radius`). Write the copy in exactly that form, `--_` plus the public name: the CSS API and AI docs generators document the public variable from it (`scripts/lib/css-api-knob.mjs`). Don't add the public name to `_root.scss` (§8): the variable would then always be set, so the platform fallback (and any per-platform default) would never apply. Any value an app can set from `:root` reaches every `calc()` that reads it, so state when it must be a length (`0px`, not `0`).
 
 ## 4. Helper functions — deprecated, don't reintroduce
 
@@ -98,7 +99,7 @@ Pattern SCSS files declare their own `--osui-{pattern}-{prop}` variables at the 
 }
 ```
 
-Pattern-scoped vars that need to be read off-DOM (portaled patterns) or from sibling layouts are additionally declared in `src/scss/01-foundations/_root.scss` under the `--osui-*-layer` block.
+Pattern-scoped vars that need to be read off-DOM (portaled patterns) or from sibling layouts are additionally declared in `src/scss/01-foundations/_root.scss` under the `--osui-*-layer` block — unless the variable uses the §3 private-copy exception, whose public name is never declared.
 
 ## 9. Auto-generated entry files
 

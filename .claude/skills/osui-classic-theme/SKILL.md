@@ -98,6 +98,12 @@ You **will** see `var(--border-color-neutral-4, var(--color-neutral-4))` chains 
 existing snapshot content. Those come from the old `get-border-color()` / `get-background-color()`
 helper functions (`.claude/rules/scss.md` §4) — a per-component semantic-override layer that
 predates and is unrelated to token fallbacks. It is deprecated; **don't reproduce it in a port.**
+
+One exception, which must be ported as is: a private copy of a component knob,
+`--_osui-x:var(--osui-x, <default>)` (`.claude/rules/scss.md` §3, ADR-0024). Its fallback is the
+component default, not a token or semantic-override tier, and the public `--osui-x` is deliberately
+never declared, so flattening it either drops app overrides (`var(<default>)`) or reads an undefined
+variable (`var(--osui-x)`). Example: `--_osui-dropdown-ss-balloon-safe-area-top` in Dropdown Server Side.
 Leave the existing occurrences alone.
 
 ### Typography / shadow
@@ -225,5 +231,5 @@ Two limits of the toggle, so it is not trusted further than it goes:
 - Don't hand-edit `src/scss/O11.OutSystemsUI.scss` / `ODC.OutSystemsUI.scss` (regenerated every build) — unrelated files, easy to confuse by name with the `classic-theme/` ones.
 - Don't rebuild the snapshot to apply a port. A refresh from `dev` wipes every prior hand-applied port.
 - Don't reformat, minify, or run Prettier over `classic-theme/*.css`. They are byte-comparable artefacts; a reformat destroys that.
-- Don't write **any** `var()` fallback chain — not a token one (`var(--token-space-1000, var(--space-xl))`), not an old semantic-override one (`var(--border-color-neutral-4, var(--color-neutral-4))`). One flat `var(--old-name)` per value (§3).
+- Don't write **any** `var()` fallback chain — not a token one (`var(--token-space-1000, var(--space-xl))`), not an old semantic-override one (`var(--border-color-neutral-4, var(--color-neutral-4))`). One flat `var(--old-name)` per value (§3). The only exception is a `--_osui-*` private copy of a component knob, which keeps its fallback (§3).
 - Don't port to only one platform bundle.

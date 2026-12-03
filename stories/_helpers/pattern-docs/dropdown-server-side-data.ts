@@ -9,6 +9,8 @@ export const DROPDOWN_SERVER_SIDE_DOC: PatternDocMeta = {
 	overview:
 		'Dropdown Server Side ships only the shell: a trigger (SelectedValues placeholder), and a balloon with a search input, a footer and a BalloonContent placeholder where you drop a List of Dropdown Server Side Item blocks. The runtime positions the balloon, handles keyboard navigation and open/close state, and each item reports its ItemId through OnSelected so your screen logic decides what "selected" means and re-renders the trigger.',
 	stylingSelector: '.osui-dropdown-serverside',
+	stylingNote:
+		'On phones, --osui-dropdown-ss-balloon-safe-area-top sets the top inset the balloon clears (status bar, notch or Dynamic Island). Set it to a length, for example 0px and not 0, on :root or on an element that contains the balloon. Inside a Bottom Sheet, Notification or Sidebar the balloon is moved into .content, so a value set on .osui-dropdown-serverside does not reach it.',
 	o11Url: 'https://success.outsystems.com/documentation/11/building_apps/user_interface/patterns/using_mobile_and_reactive_patterns/interaction/dropdown_server_side/',
 	liveStoryId: 'patterns-advanced-dropdown-server-side--basic-usage',
 	cssApiSlug: 'patterns-interaction-dropdown-serverside',

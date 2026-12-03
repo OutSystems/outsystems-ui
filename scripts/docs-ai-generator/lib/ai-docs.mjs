@@ -17,7 +17,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 
+import { privateFallbackKnob } from '../../lib/css-api-knob.mjs';
 import { expectationsFor } from './expectations.mjs';
 import { measureStory } from './markup.mjs';
 import { insideDir } from './paths.mjs';
@@ -310,19 +312,20 @@ function cleanMarkup(html) {
 }
 
 /**
- * `--osui-*` custom properties declared by a compiled stylesheet, in declaration order.
+ * `--osui-*` custom properties declared by a compiled stylesheet, in declaration order. A private copy
+ * `--_osui-x: var(--osui-x, <default>)` names its public knob `--osui-x` (see scripts/lib/css-api-knob.mjs).
+ * Read by declaration, not by line: Sass keeps the line breaks of a custom property value.
  * @param {string|null} css
  */
 function knobsOf(css) {
 	if (!css) return [];
 	/** @type {Set<string>} */
 	const knobs = new Set();
-	for (const line of css.split('\n')) {
-		const trimmed = line.trim();
-		if (!trimmed.startsWith('--osui-')) continue;
-		const colon = trimmed.indexOf(':');
-		if (colon > 0) knobs.add(trimmed.slice(0, colon).trimEnd());
-	}
+	postcss.parse(css).walkDecls((decl) => {
+		const knob = privateFallbackKnob(`${decl.prop}: ${decl.value}`);
+		if (knob) knobs.add(knob.name);
+		else if (decl.prop.startsWith('--osui-')) knobs.add(decl.prop);
+	});
 	return [...knobs];
 }
 
