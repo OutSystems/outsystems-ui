@@ -46,7 +46,8 @@ export const STACKED_CARDS_DOC: PatternDocMeta = {
 					name: 'StackedOptions',
 					type: 'StackedCardsPosition',
 					defaultValue: 'Bottom',
-					description: 'Where the back cards peek out from: Bottom, Top, or None to hide them.',
+					description:
+						'Where the back cards peek out from: Bottom, Top, or None to hide them. An empty value is treated as Bottom.',
 				},
 				{
 					name: 'Rotate',
