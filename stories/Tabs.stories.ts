@@ -256,13 +256,19 @@ interface TabsCell {
 	verticalPosition?: 'left' | 'right';
 	disabledTab?: number;
 	hoverTab?: number;
+	focusTab?: number;
 	width?: string;
 }
 
 function tabsMarkup(tabsId: string, headerIds: string[], contentIds: string[], cell: TabsCell): string {
 	const headers = cell.labels
 		.map((label, i) => {
-			const pseudo = cell.hoverTab === i ? ' data-pseudo="tabs-hover"' : '';
+			const pseudo =
+				cell.hoverTab === i
+					? ' data-pseudo="tabs-hover"'
+					: cell.focusTab === i
+						? ' data-pseudo="tabs-focus"'
+						: '';
 			return `<div id="${headerIds[i]}" data-block="osui"><button name="${headerIds[i]}" class="osui-tabs__header-item" data-tab="${i}" role="tab" type="button"${pseudo}>${label}</button></div>`;
 		})
 		.join('');
@@ -399,46 +405,43 @@ export const JustifyHeaders: Story = {
 		]),
 };
 
-/** Vertical headers on the left of the content, then on the right. */
-export const VerticalPosition: Story = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Tabs (light and dark): every variant,
+ * state and pseudo-state on one canvas, so a regression anywhere in the pattern
+ * shows up as a diff here. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and keyboard focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks): a static canvas cannot hold a pointer, and the focus ring
+ * only shows on `:focus-visible:focus-within`, so both are forced on the same
+ * header item.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="tabs-hover"]'],
+			focusVisible: ['[data-pseudo="tabs-focus"]'],
+			focusWithin: ['[data-pseudo="tabs-focus"]'],
+		},
+	},
 	render: () =>
 		renderGallery([
-			{ label: 'Left', cell: { ...SAMPLE, orientation: 'vertical', verticalPosition: 'left' } },
-			{ label: 'Right', cell: { ...SAMPLE, orientation: 'vertical', verticalPosition: 'right' } },
-		]),
-};
-
-/**
- * Resting, hovered, selected, and disabled header items on one tab list.
- * Hover is forced: a static gallery cannot hold a pointer.
- */
-export const States: Story = {
-	parameters: {
-		controls: { disable: true },
-		pseudo: { hover: ['[data-pseudo="tabs-hover"]'] },
-	},
-	render: () => {
-		const style = document.createElement('style');
-		style.textContent = `
-			.osui-tabs [data-pseudo="tabs-hover"] {
-				background-color: var(--osui-tabs-header-item-hover-background);
-				color: var(--osui-tabs-header-item-color-hover);
-			}`;
-		const gallery = renderGallery([
 			{
-				label: 'Header states',
+				label: 'Horizontal · header states: default, hover, active, focus, disabled',
 				cell: {
-					labels: ['Default', 'Hover', 'Active', 'Disabled'],
-					bodies: ['Resting tab.', 'Hovered tab.', 'Selected tab.', 'Disabled tab.'],
+					labels: ['Default', 'Hover', 'Active', 'Focus', 'Disabled'],
+					bodies: ['Resting tab.', 'Hovered tab.', 'Selected tab.', 'Focused tab.', 'Disabled tab.'],
 					startingTab: 2,
 					hoverTab: 1,
-					disabledTab: 3,
+					focusTab: 3,
+					disabledTab: 4,
 					width: '520px',
 				},
 			},
-		]);
-		gallery.prepend(style);
-		return gallery;
-	},
+			{ label: 'Horizontal · justified headers', cell: { ...SAMPLE, justifyHeaders: true } },
+			{ label: 'Vertical · left', cell: { ...SAMPLE, orientation: 'vertical', verticalPosition: 'left' } },
+			{ label: 'Vertical · right', cell: { ...SAMPLE, orientation: 'vertical', verticalPosition: 'right' } },
+		]),
 };
