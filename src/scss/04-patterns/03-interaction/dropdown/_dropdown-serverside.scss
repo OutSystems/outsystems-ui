@@ -427,30 +427,26 @@ $balloonMobileTopMargin: 5vh;
 	&.android {
 		&.landscape {
 			.osui-dropdown-serverside__balloon-container {
-				max-height: 90vh;
+				max-height: calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 			}
 		}
 
 		.osui-dropdown-serverside__balloon-container {
-			max-height: calc(90vh - $balloonMobileTopMargin - var(--header-size));
+			max-height: calc(
+				90vh - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+			);
 		}
 	}
 
-	&.ios {
+	// Portrait only: in landscape `100vw` is the long side, so a cap built on it is taller than the
+	// screen. Landscape keeps the `50vh` cap below.
+	&.ios.portrait {
 		.osui-dropdown-serverside__search-input--is-focused {
 			.osui-dropdown-serverside__balloon-container {
 				// 100vw because ios split in half the vertical height when keyboard is open!
-				max-height: calc(100vw - $balloonMobileTopMargin - var(--header-size));
-			}
-		}
-	}
-
-	&.portrait {
-		.osui-dropdown-serverside {
-			&--at-content {
-				.osui-dropdown-serverside__balloon-container {
-					--ballon-top-margin-value: calc(var(--header-size) + var(--header-size-content) + 5vw);
-				}
+				max-height: calc(
+					100vw - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+				);
 			}
 		}
 	}
@@ -467,14 +463,8 @@ $balloonMobileTopMargin: 5vh;
 				// If do not exist a input search inside balloon
 				&--has-not-search {
 					.osui-dropdown-serverside__balloon-container {
-						max-height: 90vh;
+						max-height: calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 					}
-				}
-			}
-
-			&--at-content {
-				.osui-dropdown-serverside__balloon-container {
-					--ballon-top-margin-value: 10px;
 				}
 			}
 		}
@@ -483,6 +473,17 @@ $balloonMobileTopMargin: 5vh;
 	.osui-dropdown-serverside {
 		// Balloon section
 		&__balloon {
+			// Top inset the balloon container must clear: status bar, notch or Dynamic Island (ROU-13249).
+			// Declared here, not in the root CSS API block, because the balloon is moved out of
+			// `.osui-dropdown-serverside` into `.content` inside Bottom Sheet, Notification and Sidebar.
+			// `.phone.android` overrides it with the status-bar expression at the end of this block.
+			// To override it from an app, target the balloon itself with at least the specificity of
+			// that Android rule, e.g. `.phone.android .osui-dropdown-serverside__balloon` or
+			// `html .phone .osui-dropdown-serverside__balloon`; a value set on `:root` or on the
+			// pattern root is shadowed by this declaration. The value must be a length (`0px`, not
+			// `0`): every phone margin and cap is a `calc()` that reads it.
+			--osui-dropdown-ss-balloon-safe-area-top: var(--os-safe-area-top);
+
 			align-items: center;
 			background-color: variables.$token-backdrop;
 			border: none;
@@ -516,9 +517,12 @@ $balloonMobileTopMargin: 5vh;
 				display: flex;
 				flex-direction: column;
 				height: auto;
-				margin-block-start: $balloonMobileTopMargin;
-				// 90vh - maxHeight in order to create a margin top/bottom with 5vh
-				max-height: calc(90vh - $balloonMobileTopMargin - var(--header-size));
+				// physical: reads a safe-area inset (`env()`), which never mirrors - see .claude/rules/scss.md §15
+				margin-top: calc(#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top));
+				// 90vh - maxHeight in order to create a margin top/bottom with 5vh, plus the top inset
+				max-height: calc(
+					90vh - $balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+				);
 				overflow: hidden;
 				width: 85vw;
 
@@ -539,11 +543,23 @@ $balloonMobileTopMargin: 5vh;
 			// If do not exist a input search inside balloon
 			&--has-not-search {
 				.osui-dropdown-serverside__balloon-container {
-					margin-block-start: $balloonMobileTopMargin;
+					// physical: reads a safe-area inset (`env()`), which never mirrors - see .claude/rules/scss.md §15
+					margin-top: calc(#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top));
 					// Same fallback pair as `html` in 02-layout/_layout.scss: `100vh` lets the balloon run
 					// under the mobile browser toolbar, `100dvh` follows the visible area (ROU-13244).
-					max-height: calc(var(--viewport-height, 100vh) - $balloonMobileTopMargin - var(--header-size));
-					max-height: calc(var(--viewport-height, 100dvh) - $balloonMobileTopMargin - var(--header-size));
+					max-height: calc(
+						var(--viewport-height, 100vh) -
+							$balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+					);
+					max-height: calc(
+						var(--viewport-height, 100dvh) -
+							$balloonMobileTopMargin - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size)
+					);
+
+					// Service Studio Preview
+					& {
+						-servicestudio-margin-top: initial;
+					}
 				}
 			}
 		}
@@ -570,7 +586,16 @@ $balloonMobileTopMargin: 5vh;
 			}
 
 			.osui-dropdown-serverside__balloon-container {
-				margin-block-start: var(--ballon-top-margin-value);
+				// Same offset as the balloon that stays in the pattern: the moved balloon is still fixed to
+				// the viewport (`.content` has no transform), so one rule places every container alike -
+				// Bottom Sheet, Notification and Sidebar no longer sit under the header via
+				// `--header-size-content`, which is 0 in layouts with an empty `.header-top-content`.
+				--ballon-top-margin-value: calc(
+					#{$balloonMobileTopMargin} + var(--osui-dropdown-ss-balloon-safe-area-top)
+				);
+				// physical: the sibling rules above use `margin-top` for the safe-area inset; a logical
+				// declaration here would only win by source order - see .claude/rules/scss.md §15
+				margin-top: var(--ballon-top-margin-value);
 				position: relative;
 				transform: translateY(calc(0.5 * var(--ballon-top-margin-value)));
 				transition: all variables.$token-transition-time-300 variables.$token-transition-curve-expressive;
@@ -600,6 +625,18 @@ $balloonMobileTopMargin: 5vh;
 				}
 			}
 		}
+	}
+
+	// Android inset: status bar height (older MABS) or the injected inset (MABS 12+ edge-to-edge).
+	// Same expression as `android-safe-area-top()` in 00-abstract/_mixins, written out so the CSS API
+	// manifest records a CSS value rather than the SCSS call; keep both in sync. Declared after the
+	// generic `.phone` default on purpose: the manifest keeps the first declaration it meets under
+	// `.phone`, so this order makes it document `var(--os-safe-area-top)` as the default. The cascade
+	// does not depend on the order, `.phone.android` is the more specific selector. Written as one
+	// selector rather than a second `&.android { }` block, which SonarCloud flags as a duplicate of the
+	// one above (css:S4666); merging it there would put it back before the generic default.
+	&.android .osui-dropdown-serverside__balloon {
+		--osui-dropdown-ss-balloon-safe-area-top: max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
 	}
 }
 

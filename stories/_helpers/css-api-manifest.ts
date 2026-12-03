@@ -39,7 +39,7 @@ export type CssApiManifest = {
 
 export const CSS_API_MANIFEST: CssApiManifest = {
 	totals: {
-		properties: 637,
+		properties: 638,
 		components: 73,
 		categories: 9,
 	},
@@ -3454,6 +3454,18 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 								kind: 'spacing',
 								chain: 'literal',
 								hint: '0',
+							},
+						],
+					},
+						{
+							selector: '.phone',
+							properties: [
+							{
+								name: '--osui-dropdown-ss-balloon-safe-area-top',
+								default: 'var(--os-safe-area-top)',
+								kind: 'other',
+								chain: 'theme-role',
+								hint: 'var(--os-safe-area-top)',
 							},
 						],
 					},
