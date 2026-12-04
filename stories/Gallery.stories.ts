@@ -49,8 +49,6 @@ const meta: Meta<GalleryArgs> = {
 		},
 	},
 	args: { rowItemsDesktop: 3, rowItemsTablet: 2, rowItemsPhone: 1, itemsGap: 'base' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -193,4 +191,23 @@ export const Gaps: Story = {
 		},
 	},
 	render: () => galleryBoard(['s', 'base', 'xl'].map((gap) => ({ label: gap, overrides: { ItemsGap: gap } }))),
+};
+
+/**
+ * The one story Chromatic photographs for Gallery (light and dark): `RowItemsDesktop` at 2, 3
+ * and 4 columns, then `ItemsGap` at Small, Base and ExtraLarge, at half zoom on one canvas.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The grid has no hover or focus styling, so
+ * there are no pseudo-states to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		galleryBoard([
+			...[2, 3, 4].map((columns) => ({
+				label: `${columns} columns`,
+				overrides: { RowItemsDesktop: columns, RowItemsTablet: columns },
+			})),
+			...['s', 'base', 'xl'].map((gap) => ({ label: `gap: ${gap}`, overrides: { ItemsGap: gap } })),
+		]),
 };
