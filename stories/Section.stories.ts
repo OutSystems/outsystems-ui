@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { renderPattern, renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType, usePaddingArgType } from './_helpers/lowcode';
 
 /**
@@ -12,8 +12,6 @@ import { cls, extendedClassArgType, usePaddingArgType } from './_helpers/lowcode
  */
 const meta: Meta = {
 	title: 'Patterns/Content/Section',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -110,4 +108,60 @@ export const Group: StoryObj<SectionGroupArgs> = {
 					${groupSection('Privacy', 6)}
 				</div>
 			</div>`),
+};
+
+const GALLERY_LABEL =
+	'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+
+/**
+ * The one story Chromatic photographs for Section (light and dark): one section with
+ * and without `UsePadding`, a Section Group, and a sticky (`IsSticky`) group scrolled
+ * so its second title is pinned over the content. Playground, Group and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true`
+ * in preview.ts, ADR-0025). The section has no interactive pseudo-states.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderPattern(
+			`
+			<div style="display:flex;flex-direction:column;gap:32px;max-width:480px;">
+				<div>
+					<div style="${GALLERY_LABEL}">UsePadding True</div>
+					<div class="section-group"><div class="section" role="region">
+						<div class="section-title dividers">Account settings</div>
+						<div class="section-content">Grouped content sits under a section heading with a divider.</div>
+					</div></div>
+				</div>
+				<div>
+					<div style="${GALLERY_LABEL}">UsePadding False (padding-none)</div>
+					<div class="section-group"><div class="section" role="region">
+						<div class="section-title dividers">Account settings</div>
+						<div class="section-content padding-none">Grouped content sits under a section heading with a divider.</div>
+					</div></div>
+				</div>
+				<div>
+					<div style="${GALLERY_LABEL}">Section Group</div>
+					<div class="section-group">
+						${groupSection('Profile', 1)}
+						${groupSection('Notifications', 1)}
+					</div>
+				</div>
+				<div>
+					<div style="${GALLERY_LABEL}">Section Group · IsSticky (scrolled)</div>
+					<div data-gallery-scroll style="height:240px;overflow:auto;--section-top-position:0px;padding:0 16px;">
+						<div class="section-group is--sticky">
+							${groupSection('Profile', 6)}
+							${groupSection('Notifications', 6)}
+							${groupSection('Privacy', 6)}
+						</div>
+					</div>
+				</div>
+			</div>`,
+			(root) => {
+				const scroller = root.querySelector<HTMLElement>('[data-gallery-scroll]');
+				const second = scroller?.querySelectorAll<HTMLElement>('.section')[1];
+				if (scroller && second) scroller.scrollTop = second.offsetTop - scroller.offsetTop + 60;
+			}
+		),
 };
