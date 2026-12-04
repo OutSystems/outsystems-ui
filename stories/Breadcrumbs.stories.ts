@@ -18,8 +18,6 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
 const meta: Meta = {
 	title: 'Patterns/Navigation/Breadcrumbs',
 	tags: ['!ui-pending', 'ui-reviewed'],
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -31,16 +29,19 @@ type Crumb = {
 	href?: string;
 	/** Optional Icon widget dropped in the Title placeholder before the text. */
 	icon?: string;
+	/** Story-only: a `data-pseudo` hook on the link, for the gallery's forced states. */
+	pseudo?: string;
 };
 
 const separator = (icon: string): string => `<div aria-hidden="true"><i class="icon ph ${icon}"></i></div>`;
 
 /** Title placeholder: a Link (or a plain span for the current screen), optionally led by an Icon widget. */
-function titleMarkup({ label, href, icon }: Crumb): string {
+function titleMarkup({ label, href, icon, pseudo }: Crumb): string {
 	const text = icon
 		? `<i class="icon ph ${icon} margin-right-xs" aria-hidden="true"></i><span>${label}</span>`
 		: label;
-	return href ? `<a href="${href}">${text}</a>` : `<span>${text}</span>`;
+	const hook = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	return href ? `<a href="${href}"${hook}>${text}</a>` : `<span>${text}</span>`;
 }
 
 /** One Breadcrumbs Item per crumb; the separator (Icon placeholder) follows every item but the last. */
@@ -127,4 +128,58 @@ export const HomeIcon: Story = {
 				{ label: 'Order #48213' },
 			])
 		),
+};
+
+const GALLERY_LABEL =
+	'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+
+/**
+ * The one story Chromatic photographs for Breadcrumbs (light and dark): the default
+ * caret separator, a custom separator, an Icon in the first Title, and the link
+ * states (resting, hovered, keyboard focus) next to the current-screen crumb.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks on the links): `.breadcrumbs-item a:hover` and the global
+ * `a:focus-visible` ring.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="crumb-hover"]'],
+			focus: ['[data-pseudo="crumb-focus"]'],
+			focusVisible: ['[data-pseudo="crumb-focus"]'],
+		},
+	},
+	render: () => {
+		const cells: Array<[label: string, markup: string]> = [
+			['Default separator (caret-right)', breadcrumbsMarkup(CATALOGUE_CRUMBS)],
+			['Custom separator (arrow-right)', breadcrumbsMarkup(CATALOGUE_CRUMBS, 'ph-arrow-right')],
+			[
+				'Icon in the first Title',
+				breadcrumbsMarkup([
+					{ label: 'Home', href: '#home', icon: 'ph-house' },
+					{ label: 'Orders', href: '#orders' },
+					{ label: 'Order #48213' },
+				]),
+			],
+			[
+				'Link states: default, hover, focus, current',
+				breadcrumbsMarkup([
+					{ label: 'Default', href: '#default' },
+					{ label: 'Hover', href: '#hover', pseudo: 'crumb-hover' },
+					{ label: 'Focus', href: '#focus', pseudo: 'crumb-focus' },
+					{ label: 'Current' },
+				]),
+			],
+		];
+		return renderStatic(
+			`<div style="display:flex;flex-direction:column;gap:24px;">${cells
+				.map(([label, markup]) => `<div><div style="${GALLERY_LABEL}">${label}</div>${markup}</div>`)
+				.join('')}</div>`
+		);
+	},
 };
