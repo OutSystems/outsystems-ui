@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from '../_helpers/osui';
+import { labeledBoard } from '../_helpers/showcase';
 
 /**
  * Bulk Actions — row selection on the Table Records **widget**, as the "Bulk actions with filters"
@@ -143,4 +144,54 @@ export const AllSelected: Story = {
 
 export const NoneSelected: Story = {
 	render: () => render(PRODUCTS.map(() => false)),
+};
+
+/**
+ * The one story Chromatic photographs for Bulk Actions (light and dark): the three header
+ * states the row selection drives — some rows selected (indeterminate dash, unchecked),
+ * every row selected (checked) and none selected — stacked on one canvas, with a hovered
+ * row in the partial table. Each cell is a static copy, so clicking does nothing here; the
+ * three stories above stay interactive and are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The row hover is forced through `storybook-addon-pseudo-states` (`data-pseudo` hook):
+ * a static canvas cannot hold a pointer.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { hover: ['[data-pseudo="bulk-hover"]'] },
+	},
+	render: () => {
+		// Element ids must stay unique across the three copies of the table.
+		const copy = (selected: boolean[], suffix: string) =>
+			table(selected).replace(/id="bulk-([a-z0-9-]+)"/g, `id="bulk-$1-${suffix}"`);
+		const partial = copy([true, false, true, false, false], 'partial').replace(
+			'<tr class="table-row">',
+			'<tr class="table-row" data-pseudo="bulk-hover">'
+		);
+		return renderStatic(
+			labeledBoard(
+				[
+					{ label: 'partial selection (indeterminate header) · row hover', html: partial },
+					{
+						label: 'all selected',
+						html: copy(
+							PRODUCTS.map(() => true),
+							'all'
+						),
+					},
+					{
+						label: 'none selected',
+						html: copy(
+							PRODUCTS.map(() => false),
+							'none'
+						),
+					},
+				],
+				{ gap: 32 }
+			).outerHTML
+		);
+	},
 };

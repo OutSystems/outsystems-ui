@@ -1710,7 +1710,7 @@
 				"--osui-datepicker-input-border-radius",
 				"--osui-input-border-radius"
 			],
-			"markup": "<div><div class=\"osui-datepicker\" data-uniqueid=\"\"><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"\" /></div><!-- a11y keyboard-instructions container; the provider finds it via TagSelector(selfElement.parentElement, '.osui-datepicker-a11y') --><div class=\"osui-datepicker-a11y\"></div></div>",
+			"markup": "<div class=\"osui-datepicker\" data-uniqueid=\"\"><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"\" /></div><!-- a11y keyboard-instructions container; the provider finds it via TagSelector(selfElement.parentElement, '.osui-datepicker-a11y') --><div class=\"osui-datepicker-a11y\"></div>",
 			"usage": {
 				"configs": {
 					"AllowInput": false,
@@ -2142,7 +2142,7 @@
 				"--osui-dropdown-arrow-size",
 				"--osui-dropdown-tag-color"
 			],
-			"markup": "<div><div data-dropdown=\"\" class=\"dropdown-container dropdown-expanded dropdown-expanded-down\"><div class=\"dropdown-display\" tabindex=\"0\"><div class=\"dropdown-display-content\">Banana</div></div><div class=\"dropdown-list\"><div class=\"scrollable-list scrollable-list-with-scroll\"><div class=\"dropdown-popup-row drowpdown-empty-value-row \" tabindex=\"0\"><span></span></div><div class=\"dropdown-popup-row dropdown-popup-row-selected\" tabindex=\"0\"></div></div></div><div class=\"dropdown-background-window\"></div></div></div>",
+			"markup": "<div><div><h3>Custom (Mode 1)</h3><div data-dropdown=\"\" class=\"dropdown-container\"><div class=\"dropdown-display\" tabindex=\"0\"><div class=\"dropdown-display-content\"></div></div></div></div><div><h3>Native (Mode 0)</h3><div id=\"-container\" class=\"dropdown-container\" data-dropdown=\"\"><select class=\"dropdown-display \" aria-disabled=\"\" id=\"\"><option value=\"-1\"></option><option value=\"\"></option></select></div></div></div>",
 			"usage": {
 				"configs": {
 					"AllowMultipleSelection": false,
@@ -2498,7 +2498,7 @@
 				"PatternIsFlipped": "osui-flip-content--flipped"
 			},
 			"cssApi": [],
-			"markup": "<div><div class=\"osui-flip-content\"><div class=\"osui-flip-content__container\"><div class=\"osui-flip-content__container__front\">Front — click to flip</div><div class=\"osui-flip-content__container__back\">Back side</div></div></div></div>",
+			"markup": "<div class=\"osui-flip-content\"><div class=\"osui-flip-content__container\"><div class=\"osui-flip-content__container__front\">Front — click to flip</div><div class=\"osui-flip-content__container__back\">Back side</div></div></div>",
 			"usage": {
 				"configs": {
 					"FlipSelf": false,
@@ -3127,7 +3127,7 @@
 				"--osui-monthpicker-input-border-radius",
 				"--osui-input-border-radius"
 			],
-			"markup": "<div><div class=\"osui-monthpicker\"><label for=\"-input\">Pick a month</label><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"Select a month\" /></div><div class=\"osui-monthpicker-a11y\"></div></div>",
+			"markup": "<div class=\"osui-monthpicker\"><label for=\"-input\">Pick a month</label><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"Select a month\" /></div><div class=\"osui-monthpicker-a11y\"></div>",
 			"usage": {
 				"configs": {
 					"AllowInput": false,
@@ -4153,7 +4153,7 @@
 				"--osui-range-slider-disabled-color",
 				"--osui-focus-gap"
 			],
-			"markup": "<style> .osui-rs-matrix { align-items: center; display: grid; gap: 24px 40px; grid-template-columns: max-content repeat(2, minmax(240px, 1fr)); } .osui-rs-matrix__head { color: var(--color-text-subtle); font-family: monospace; font-size: 0.8125rem; } /* Room for the floating label above and the pips below, which both sit outside the track's own box. */ .osui-rs-cell { padding: 28px 8px 8px; } </style><div class=\"osui-rs-matrix\"><div></div><div class=\"osui-rs-matrix__head\">Default</div><div class=\"osui-rs-matrix__head\">Disabled</div><div class=\"osui-rs-matrix__head\"></div><div class=\"osui-rs-cell\"><div class=\"osui-range-slider\"><div class=\"osui-range-slider__provider\"></div></div></div></div>",
+			"markup": "<div class=\"osui-range-slider\"><div class=\"osui-range-slider__provider\"></div></div>",
 			"usage": {
 				"configs": {
 					"InitialValueFrom": 0,
@@ -5232,7 +5232,7 @@
 				"--osui-submenu-active-border-color",
 				"--osui-submenu-max-height"
 			],
-			"markup": "<style> .osui-submenu-header-states { display: flex; flex-direction: column; gap: 32px; } .osui-submenu-header-states__label { color: var(--color-text-subtle); font-family: monospace; font-size: 0.8125rem; margin-bottom: 8px; } /* Room for the (absolutely positioned) open dropdown before the next header. */ .osui-submenu-header-states__cell--open { padding-bottom: 150px; } /* The real .layout is a min-height:100vh page root; in the gallery each cell only needs its header bar. Layout-only override, no state CSS. */ .osui-submenu-header-states .layout { min-height: 0; } </style><div class=\"osui-submenu-header-states\"><div class=\"osui-submenu-header-states__cell\"><div class=\"osui-submenu-header-states__label\">Default — closed, not selected</div><div class=\"layout layout-top\"><div class=\"main\"><header class=\"header\" role=\"banner\"><div class=\"header-top\"><div class=\"header-content display-flex\"><div class=\"header-navigation OSInline\"><div class=\"app-menu-links\" role=\"menubar\"><div class=\"osui-submenu osui-submenu--is-dropdown\"><div class=\"osui-submenu__header\"><div class=\"osui-submenu__header__item\">Products</div><div class=\"osui-submenu__header__icon\"></div></div></div></div></div></di…",
+			"markup": "<div><div class=\"osui-submenu\"><div class=\"osui-submenu__header\" id=\"-header\"><div class=\"osui-submenu__header__item\"></div><span class=\"osui-submenu__header__icon\"></span></div><div class=\"osui-submenu__items\" id=\"-items\"></div></div></div>",
 			"usage": {
 				"configs": {
 					"OpenOnHover": false,
@@ -6279,7 +6279,7 @@
 				"--osui-timepicker-input-border-radius",
 				"--osui-input-border-radius"
 			],
-			"markup": "<div><div class=\"osui-timepicker\"><label for=\"-input\">Pick a time</label><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"Select a time\" /></div></div>",
+			"markup": "<div class=\"osui-timepicker\"><label for=\"-input\">Pick a time</label><input id=\"-input\" class=\"form-control\" type=\"text\" placeholder=\"Select a time\" /></div>",
 			"usage": {
 				"configs": {
 					"AllowInput": false,

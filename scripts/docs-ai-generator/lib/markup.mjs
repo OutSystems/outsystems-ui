@@ -128,14 +128,93 @@ function interpolate(expr, helpers, depth) {
 	return inlined ?? '';
 }
 
+/** Chromatic gallery exports (`Gallery`, `GalleryOpen`, `GalleryPhone`, …), ADR-0025. */
+const isGalleryName = (/** @type {string} */ name) => /^Gallery[A-Z]?\w*$/.test(name);
+
+/**
+ * Names a top-level statement declares: a function's name, or each identifier of a variable statement.
+ * @param {ts.Statement} stmt
+ * @returns {Array<[string, ts.Node]>}
+ */
+function declaredNames(stmt) {
+	if (ts.isFunctionDeclaration(stmt) && stmt.name) return [[stmt.name.text, stmt]];
+	if (!ts.isVariableStatement(stmt)) return [];
+	return stmt.declarationList.declarations
+		.filter((d) => ts.isIdentifier(d.name))
+		.map((d) => [/** @type {ts.Identifier} */ (d.name).text, d]);
+}
+
+/**
+ * For each top-level name, the top-level declarations that reference it ('' = module scope or a
+ * statement declaring several names).
+ * @param {ts.SourceFile} sf
+ * @param {Map<string, ts.Node>} decls
+ * @returns {Map<string, Set<string>>}
+ */
+function topLevelReferrers(sf, decls) {
+	/** @type {Map<string, Set<string>>} */
+	const referrers = new Map();
+	for (const stmt of sf.statements) {
+		const own = declaredNames(stmt);
+		const owner = own.length === 1 ? own[0][0] : '';
+		walk(stmt, (n) => {
+			if (!ts.isIdentifier(n) || n.text === owner) return;
+			const decl = decls.get(n.text);
+			if (!decl || /** @type {any} */ (decl).name === n) return;
+			if (!referrers.has(n.text)) referrers.set(n.text, new Set());
+			referrers.get(n.text)?.add(owner);
+		});
+	}
+	return referrers;
+}
+
+/**
+ * Grows `galleryOnly` with every name referenced from nowhere but names already in it.
+ * @param {Set<string>} galleryOnly
+ * @param {Map<string, Set<string>>} referrers
+ */
+function closeOverGalleryOnly(galleryOnly, referrers) {
+	const onlyFromGalleries = (/** @type {Set<string>} */ from) => [...from].every((r) => galleryOnly.has(r));
+	let grew = true;
+	while (grew) {
+		grew = false;
+		for (const [name, from] of referrers) {
+			if (galleryOnly.has(name) || !from.size || !onlyFromGalleries(from)) continue;
+			galleryOnly.add(name);
+			grew = true;
+		}
+	}
+}
+
+/**
+ * Source ranges that exist only to build the Chromatic galleries: every `export const Gallery*`
+ * declaration, plus each top-level helper referenced from nowhere but those declarations (or other
+ * gallery-only helpers). A gallery tiles many instances inside labelled wrapper cells, so its markup
+ * is the snapshot board, not the DOM an agent must emit; the skeleton comes from the other stories.
+ * @param {ts.SourceFile} sf
+ * @returns {Array<[number, number]>}
+ */
+function galleryOnlyRanges(sf) {
+	const decls = new Map(sf.statements.flatMap(declaredNames));
+	const galleryOnly = new Set([...decls.keys()].filter(isGalleryName));
+	if (!galleryOnly.size) return [];
+	closeOverGalleryOnly(galleryOnly, topLevelReferrers(sf, decls));
+	return [...galleryOnly].map((name) => {
+		const node = /** @type {ts.Node} */ (decls.get(name));
+		return [node.getStart(sf), node.getEnd()];
+	});
+}
+
 /**
  * Every HTML template literal in a story source, serialized with helper templates inlined.
+ * Templates that only build the Chromatic galleries are skipped (see `galleryOnlyRanges`).
  * @param {string} source
  * @returns {string[]}
  */
 export function extractTemplates(source) {
 	const sf = ts.createSourceFile('story.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 	const helpers = collectHelpers(sf);
+	const skip = galleryOnlyRanges(sf);
 	/** @type {string[]} */
 	const templates = [];
 	/** @type {Set<ts.Node>} */
@@ -143,6 +222,7 @@ export function extractTemplates(source) {
 	walk(sf, (n) => {
 		if (!isTemplate(n) || !looksLikeHtml(n.getText())) return;
 		if (nested.has(n)) return;
+		if (skip.some(([start, end]) => n.getStart(sf) >= start && n.getEnd() <= end)) return;
 		// templates interpolated inside this one are covered by its serialization
 		walk(n, (child) => {
 			if (child !== n && isTemplate(child)) nested.add(child);

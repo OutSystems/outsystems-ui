@@ -154,3 +154,34 @@ export const Overlays: Story = {
 			).outerHTML
 		),
 };
+
+/**
+ * The one story Chromatic photographs for Stacked Cards (light and dark): both stack origins
+ * (bottom, top) and the three swipe-feedback overlays (left = reject, right = accept,
+ * top = info). Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The stack has no hover or focus styling,
+ * so there are no pseudo-states to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const cells: Array<{ label: string; args: StackedCardsArgs; origin: StackOrigin }> = [
+			{ label: 'origin: bottom', args: { overlay: 'none', extendedClass: '' }, origin: 'bottom' },
+			{ label: 'origin: top', args: { overlay: 'none', extendedClass: '' }, origin: 'top' },
+			...(['left', 'right', 'top'] as const).map((overlay) => ({
+				label: `overlay: ${overlay}`,
+				args: { overlay, extendedClass: '' },
+				origin: 'bottom' as StackOrigin,
+			})),
+		];
+		return renderStatic(
+			labeledBoard(
+				cells.map(({ label, args, origin }) => ({
+					label,
+					html: `<div style="width: 280px;">${stackedCardsMarkup(args, origin)}</div>`,
+				})),
+				{ direction: 'row', wrap: true }
+			).outerHTML
+		);
+	},
+};

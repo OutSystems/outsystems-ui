@@ -99,12 +99,11 @@ export function initProgress(id: string, type: 'Bar' | 'Circle', configs: Progre
 	P.ProgressAPI.Initialize(id);
 	if (!configs.animate) {
 		P.ProgressAPI.SetProgressValue(id, configs.progress);
-		if (type === 'Circle') {
-			document
-				.getElementById(id)
-				?.querySelector('.osui-progress-circle__container__progress-path')
-				?.classList.remove('animate-progress-change');
-		}
+		// `SetProgressValue` adds the transition class; drop it so a static render (and a
+		// snapshot) shows the final fill, not a frame of the 0.35s animation.
+		const animated =
+			type === 'Circle' ? '.osui-progress-circle__container__progress-path' : '.osui-progress-bar__container';
+		document.getElementById(id)?.querySelector(animated)?.classList.remove('animate-progress-change');
 	}
 	register(() => P.ProgressAPI.Dispose?.(id));
 }

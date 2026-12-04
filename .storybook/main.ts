@@ -100,8 +100,10 @@ const config: StorybookConfig = {
 		changeDetection: false,
 	},
 	// The stories a pattern's Docs page embeds (tagged `docs-example`) are docs-only: they
-	// stay out of the sidebar, like on Mobile UI, but are still built, snapshotted by
-	// Chromatic and reachable by URL. The sidebar shows Docs, Playground and the variants.
+	// stay out of the sidebar, like on Mobile UI, but are still built and reachable by URL.
+	// The sidebar shows Docs, Playground and the variants. Whether Chromatic photographs a
+	// story is a separate, per-story opt-in (`chromatic.disableSnapshot`, see preview.ts):
+	// a tag cannot drive it.
 	tags: {
 		'docs-example': { excludeFromSidebar: true },
 	},

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { createAndInit, osuiRoot, renderPattern, uid } from './_helpers/osui';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 interface ButtonLoadingArgs {
 	isLoading: boolean;
@@ -118,5 +118,51 @@ export const SpinnerOnly: Story = {
 		return renderPattern(buttonLoadingMarkup(id, 'Submit order'), (_root, register) =>
 			createAndInit('ButtonLoadingAPI', id, { IsLoading: true, ShowLoadingAndLabel: false }, register)
 		);
+	},
+};
+
+/**
+ * The one story Chromatic photographs for Button Loading (light and dark): idle, loading
+ * with the label kept and loading with the spinner only (`ShowLoadingAndLabel: false`),
+ * on a primary and on a secondary button, each a separate instance. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025). The button's own hover / focus states belong to Widgets/Button.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const states = [
+			{ label: 'idle', configs: { IsLoading: false, ShowLoadingAndLabel: true } },
+			{ label: 'loading + label', configs: { IsLoading: true, ShowLoadingAndLabel: true } },
+			{ label: 'loading only', configs: { IsLoading: true, ShowLoadingAndLabel: false } },
+		];
+		const buttons = [
+			{ title: 'Primary (btn-primary)', btnClass: 'btn btn-primary' },
+			{ title: 'Secondary (btn)', btnClass: 'btn' },
+		];
+		const instances = buttons.map(({ title, btnClass }) => ({
+			title,
+			btnClass,
+			entries: states.map((st) => ({ ...st, id: uid('btn-loading') })),
+		}));
+		const root = sectionedBoard(
+			instances.map(({ title, btnClass, entries }) => ({
+				title,
+				board: labeledBoard(
+					entries.map(({ label, id }) => ({
+						label,
+						html: buttonLoadingMarkup(id).replace('class="btn btn-primary"', `class="${btnClass}"`),
+					})),
+					{ direction: 'row', wrap: true }
+				),
+			}))
+		);
+		return renderPattern(root.outerHTML, (_root, register) => {
+			for (const { entries } of instances) {
+				for (const { id, configs } of entries) {
+					createAndInit('ButtonLoadingAPI', id, configs, register);
+				}
+			}
+		});
 	},
 };

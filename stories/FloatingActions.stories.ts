@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic, uid } from './_helpers/osui';
+import { dataPseudo, renderStatic, uid } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
 import { labeledBoard } from './_helpers/showcase';
 import { phoneFrame, phoneList, PHONE_WIDTH } from './_helpers/phone';
@@ -86,25 +86,30 @@ const CONTACT_ROWS: Array<[title: string, meta: string]> = [
 	['Eva Lopes', 'Finance'],
 ];
 
+/** A pseudo-state forced on the main FAB (`fab-*`) or on the first item button (`item-*`). */
+type FloatingActionsPseudo = 'fab-hover' | 'fab-active' | 'fab-focus' | 'item-hover' | 'item-active';
+
 /**
  * The phone screen with the FAB stack over it, open or closed.
- * `hover` marks the main FAB or the first item button with a `data-pseudo`
- * attribute, which the OpenStates `pseudo` parameter forces into `:hover`
- * (storybook-addon-pseudo-states).
+ * `pseudo` marks the main FAB or the first item button with a `data-pseudo`
+ * attribute, which the Gallery `pseudo` parameter forces into `:hover`, `:active`
+ * or `:focus-visible` (storybook-addon-pseudo-states). `withOverlay` also opens the
+ * backdrop sibling, as the block does with `.is--open` on both elements.
  */
 function floatingActionsMarkup(
 	isExpanded: boolean,
 	extendedClass: string,
 	frame: { width: number; height: number } = DEFAULT_FRAME,
-	hover?: 'button' | 'item'
+	pseudo?: FloatingActionsPseudo,
+	withOverlay = false
 ): string {
 	// Items animate bottom→top: the item closest to the FAB gets --delay: 1.
 	const items = ACTIONS.map(([label, icon], i) =>
-		itemMarkup(label, icon, ACTIONS.length - i, hover === 'item' && i === 0 ? ' data-pseudo="item-hover"' : '')
+		itemMarkup(label, icon, ACTIONS.length - i, dataPseudo(pseudo?.startsWith('item-') && i === 0 && pseudo))
 	).join('');
-	const fabPseudo = hover === 'button' ? ' data-pseudo="fab-hover"' : '';
+	const fabPseudo = dataPseudo(pseudo?.startsWith('fab-') && pseudo);
 	const stack = `
-		<div class="floating-overlay"></div>
+		<div class="${cls('floating-overlay', withOverlay && isExpanded && 'is--open')}"></div>
 		<div id="${uid('floating-actions')}" class="${cls('floating-actions-wrapper', isExpanded && 'is--open', extendedClass)}">
 			<div class="floating-items" aria-hidden="${!isExpanded}">${items}</div>
 			<div class="floating-button"${fabPseudo} role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="Toggle actions">
@@ -201,26 +206,43 @@ export const HoverTrigger: Story = {
 	render: () => wireFloatingActions(renderStatic(floatingActionsMarkup(false, '')), true),
 };
 
-/**
- * The FAB stack closed next to its expanded (`.is--open`) state, plus the two
- * hover states (forced via storybook-addon-pseudo-states): the main FAB
- * hovered, and an expanded item button hovered.
- */
 const SMALL = { width: 260, height: 340 };
 
-export const OpenStates: Story = {
+/**
+ * The one story Chromatic photographs for Floating Actions (light and dark): the FAB
+ * stack closed, with the main button hovered, pressed and keyboard-focused, then open
+ * (`.is--open` on the wrapper and the overlay), open with the main button focused,
+ * and an item button hovered and pressed. Each stack sits in its own small phone
+ * screen, the containing block of the fixed stack and overlay, so the states tile.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover, press and focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks): the FAB and the item buttons style `:hover` and `:active`,
+ * and the FAB draws its ring on `:focus-visible` (a separate rule when open).
+ */
+export const Gallery: Story = {
 	parameters: {
+		chromatic: { disableSnapshot: false },
 		controls: { disable: true },
-		pseudo: { hover: ['[data-pseudo="fab-hover"]', '[data-pseudo="item-hover"]'] },
+		pseudo: {
+			hover: ['[data-pseudo="fab-hover"]', '[data-pseudo="item-hover"]'],
+			active: ['[data-pseudo="fab-active"]', '[data-pseudo="item-active"]'],
+			focusVisible: ['[data-pseudo="fab-focus"]'],
+		},
 	},
 	render: () =>
 		renderStatic(
 			labeledBoard(
 				[
-					{ label: 'closed', html: floatingActionsMarkup(false, '', SMALL) },
-					{ label: 'hover (button)', html: floatingActionsMarkup(false, '', SMALL, 'button') },
-					{ label: 'open (is--open)', html: floatingActionsMarkup(true, '', SMALL) },
-					{ label: 'open + item hover', html: floatingActionsMarkup(true, '', SMALL, 'item') },
+					{ label: 'Closed', html: floatingActionsMarkup(false, '', SMALL) },
+					{ label: 'Closed · button hover', html: floatingActionsMarkup(false, '', SMALL, 'fab-hover') },
+					{ label: 'Closed · button pressed', html: floatingActionsMarkup(false, '', SMALL, 'fab-active') },
+					{ label: 'Closed · button focus', html: floatingActionsMarkup(false, '', SMALL, 'fab-focus') },
+					{ label: 'Open (is--open)', html: floatingActionsMarkup(true, '', SMALL, undefined, true) },
+					{ label: 'Open · button focus', html: floatingActionsMarkup(true, '', SMALL, 'fab-focus', true) },
+					{ label: 'Open · item hover', html: floatingActionsMarkup(true, '', SMALL, 'item-hover', true) },
+					{ label: 'Open · item pressed', html: floatingActionsMarkup(true, '', SMALL, 'item-active', true) },
 				],
 				{ direction: 'row', wrap: true }
 			).outerHTML

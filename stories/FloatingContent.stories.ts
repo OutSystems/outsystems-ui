@@ -123,21 +123,32 @@ export const FullWidth: Story = {
 	render: () => renderStatic(floatingContentMarkupDoc('top', { useMargin: false, fullWidth: true })),
 };
 
-/** All nine anchor positions in a grid of compact demo boxes. */
-export const Positions: Story = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
+/**
+ * The one story Chromatic photographs for Floating Content (light and dark): all nine
+ * anchor positions with the outer margin, then no margin, full width and full height.
+ * Each block sits in a compact transformed demo box, the containing block of its
+ * `position: fixed`, so they tile. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). The
+ * pattern is a positioning wrapper with no hover or focus styling, so there is no
+ * pseudo-state to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const cell = (label: string, args: Partial<FloatingContentArgs>): { label: string; html: string } => ({
+			label,
+			html: `<div style="width: 240px;">${floatingContentMarkup({ ...baseArgs, ...args }, 'height: 180px;', label)}</div>`,
+		});
+		return renderStatic(
 			labeledBoard(
-				POSITION_OPTIONS.map((position) => ({
-					label: position,
-					html: `<div style="width: 240px;">${floatingContentMarkup(
-						{ ...baseArgs, position },
-						'height: 180px;',
-						position
-					)}</div>`,
-				})),
+				[
+					...POSITION_OPTIONS.map((position) => cell(position, { position })),
+					cell('bottom-right · no margin', { position: 'bottom-right', useMargin: false }),
+					cell('top · full width', { position: 'top', useMargin: false, fullWidth: true }),
+					cell('left · full height', { position: 'left', useMargin: false, fullHeight: true }),
+				],
 				{ direction: 'row', wrap: true }
 			).outerHTML
-		),
+		);
+	},
 };

@@ -73,13 +73,20 @@ export const StartsFlipped: Story = {
 	},
 };
 
-/** Front face next to the flipped (`IsFlipped: true`) back face. */
-export const Faces: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 600 } },
+/**
+ * The one story Chromatic photographs for Flip Content (light and dark): the front face, the
+ * flipped (`IsFlipped: true`) back face, and a click-to-flip (`FlipSelf: true`) instance at
+ * rest. Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The pattern has no hover or focus styling,
+ * so there are no pseudo-states to force; the delay lets the flip transition settle.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false, delay: 600 }, controls: { disable: true } },
 	render: () => {
 		const entries = [
-			{ label: 'front', isFlipped: false, id: uid('flip') },
-			{ label: 'flipped (IsFlipped)', isFlipped: true, id: uid('flip') },
+			{ label: 'front', isFlipped: false, flipSelf: false, id: uid('flip') },
+			{ label: 'flipped (IsFlipped)', isFlipped: true, flipSelf: false, id: uid('flip') },
+			{ label: 'click to flip (FlipSelf)', isFlipped: false, flipSelf: true, id: uid('flip') },
 		];
 		const board = labeledBoard(
 			entries.map(({ label, id }) => ({
@@ -89,8 +96,8 @@ export const Faces: Story = {
 			{ direction: 'row', wrap: true }
 		);
 		return renderPattern(board.outerHTML, (_root, register) => {
-			for (const { id, isFlipped } of entries) {
-				createAndInit('FlipContentAPI', id, { FlipSelf: false, IsFlipped: isFlipped }, register);
+			for (const { id, isFlipped, flipSelf } of entries) {
+				createAndInit('FlipContentAPI', id, { FlipSelf: flipSelf, IsFlipped: isFlipped }, register);
 			}
 		});
 	},

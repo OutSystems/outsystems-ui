@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Wizard (parent) + WizardItem (children) — the TS pattern that replaced the old
@@ -56,9 +56,9 @@ const EMPTY_STEPS: Array<[WizardItemStatus, string, string]> = STEPS.map(
 // Wrapper carries the widgetId (id + data-block); the item carries the uniqueId
 // (name) + class. The SCSS flex-item rules target `[data-block*='WizardItem']`,
 // and WizardItem applies roles/click handling to that wrapper element.
-function itemMarkup(id: string, glyph: string, label: string): string {
+function itemMarkup(id: string, glyph: string, label: string, pseudo = ''): string {
 	return `
-		<div id="${id}" data-block="WizardItem.WizardItem">
+		<div id="${id}" data-block="WizardItem.WizardItem"${dataPseudo(pseudo)}>
 			<div name="${id}" class="osui-wizard-item">
 				<div class="osui-wizard-item-icon-wrapper">
 					<div class="osui-wizard-item-icon">${glyph}</div>
@@ -186,24 +186,50 @@ export const MarkerEmpty: Story = {
 	render: (args) => renderWizard(args, EMPTY_STEPS),
 };
 
-export const Interactive: Story = {
-	args: { stepBehavior: 'Interactive' },
-	render: (args) => renderWizard(args, STEPS),
-};
+interface WizardGalleryRow {
+	label: string;
+	args: WizardArgs;
+	steps: Array<[WizardItemStatus, string, string]>;
+	/** Index of the item whose wrapper is forced into `:focus-visible`. */
+	focusItem?: number;
+}
 
-/** Label under the marker, then above it (`ReverseLabelPosition`). */
-export const ReverseLabel: Story = {
-	name: 'Reverse label',
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Wizard (light and dark): numbered, icon
+ * and empty (dot) markers with past / active / next steps, reversed labels, the
+ * Interactive mode with keyboard focus on the past step, and the vertical
+ * orientation. Playground and the Docs-page examples above are not snapshotted
+ * (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Focus is forced through `storybook-addon-pseudo-states` (`data-pseudo` hook):
+ * the ring is `[data-block*=WizardItem]:focus-visible`, on the item wrapper. The
+ * pattern has no hover style.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="wizard-focus"]'] },
+	},
 	render: () => {
-		const rows = [
-			{ label: 'Default', reverse: false },
-			{ label: 'Reversed', reverse: true },
-		] as const;
+		const horizontal: WizardArgs = { isVertical: false, stepBehavior: 'ProgressOnly', reverseLabelPosition: false };
+		const rows: WizardGalleryRow[] = [
+			{ label: 'Numbered markers · past, active, next', args: horizontal, steps: STEPS },
+			{ label: 'Icon markers', args: horizontal, steps: ICON_STEPS },
+			{ label: 'Empty markers (dot)', args: horizontal, steps: EMPTY_STEPS },
+			{ label: 'ReverseLabelPosition', args: { ...horizontal, reverseLabelPosition: true }, steps: STEPS },
+			{
+				label: 'Interactive · past step keyboard focus',
+				args: { ...horizontal, stepBehavior: 'Interactive' },
+				steps: STEPS,
+				focusItem: 0,
+			},
+			{ label: 'IsVertical', args: { ...horizontal, isVertical: true }, steps: STEPS },
+		];
 		const instances = rows.map((row) => ({
 			...row,
 			wizId: uid('wizard'),
-			itemIds: STEPS.map(() => uid('wizard-item')),
+			itemIds: row.steps.map(() => uid('wizard-item')),
 		}));
 		const board = document.createElement('div');
 		board.style.cssText = 'display:flex;flex-direction:column;gap:32px;';
@@ -212,12 +238,19 @@ export const ReverseLabel: Story = {
 			const label = document.createElement('div');
 			label.textContent = instance.label;
 			label.style.cssText =
-				'color:var(--color-text-subtle);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+				'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
 			item.append(label);
 			item.insertAdjacentHTML(
 				'beforeend',
 				`<div ${osuiRoot(instance.wizId)} class="osui-wizard"><div class="list">${instance.itemIds
-					.map((id, i) => itemMarkup(id, STEPS[i][1], STEPS[i][2]))
+					.map((id, i) =>
+						itemMarkup(
+							id,
+							instance.steps[i][1],
+							instance.steps[i][2],
+							instance.focusItem === i ? 'wizard-focus' : ''
+						)
+					)
 					.join('')}</div></div>`
 			);
 			board.append(item);
@@ -225,9 +258,15 @@ export const ReverseLabel: Story = {
 		return renderPattern(board.outerHTML, (_root, register) => {
 			const P = Patterns();
 			for (const instance of instances) {
-				P.WizardAPI.Create(instance.wizId, cfg({ IsVertical: false, StepBehavior: 'ProgressOnly' }));
+				P.WizardAPI.Create(
+					instance.wizId,
+					cfg({ IsVertical: instance.args.isVertical, StepBehavior: instance.args.stepBehavior })
+				);
 				instance.itemIds.forEach((id, i) =>
-					P.WizardItemAPI.Create(id, cfg({ Status: STEPS[i][0], ReverseLabelPosition: instance.reverse }))
+					P.WizardItemAPI.Create(
+						id,
+						cfg({ Status: instance.steps[i][0], ReverseLabelPosition: instance.args.reverseLabelPosition })
+					)
 				);
 				P.WizardAPI.Initialize(instance.wizId);
 				instance.itemIds.forEach((id) => P.WizardItemAPI.Initialize(id));

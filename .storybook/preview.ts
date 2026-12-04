@@ -70,6 +70,15 @@ const THEME_HREF = {
 const THEME_CSS_TIMEOUT_MS = 5000;
 
 /**
+ * Whether Chromatic photographs the dark mode in this build. Read at `build-storybook`
+ * time: `.github/workflows/chromatic.yaml` sets `STORYBOOK_CHROMATIC_DARK=false` on a PR
+ * build unless the PR carries the `chromatic-dark` label, and `true` on push builds, so
+ * the `dev` baseline always has both modes. Anything but an explicit `false` (local
+ * runs, `npm run chromatic`) keeps dark in, so the default fails safe (ADR-0025).
+ */
+const SNAPSHOT_DARK_MODE = import.meta.env.STORYBOOK_CHROMATIC_DARK !== 'false';
+
+/**
  * Resolves once the theme `<link>` has a parsed stylesheet. Needed because
  * Chromatic captures as soon as loaders/decorators settle: a snapshot taken in a
  * non-default mode (classic) between the href swap and the CSS arriving would
@@ -362,18 +371,29 @@ const preview: Preview = {
 	parameters: {
 		layout: 'padded',
 		chromatic: {
-			// Snapshot every story under the new theme, light AND dark appearance.
-			// The keys inside each mode are Storybook globals — `theme` drives the
+			// Allow-list: no story is snapshotted unless it opts in with
+			// `chromatic: { disableSnapshot: false }` (ADR-0025, ROU-13257). Chromatic
+			// bills a disabled story at zero, so the bill is the opted-in set × modes.
+			// Each story file opts in only its `Gallery` story (plus a `Gallery*`
+			// story per state that cannot share its canvas, e.g. the layouts'
+			// tablet / phone galleries). Playground and the Docs-page examples
+			// (`docs-example`) stay in Storybook for controls and documentation but
+			// are not photographed. Storybook tags cannot drive Chromatic parameters,
+			// which is why this is a parameter and not a tag.
+			disableSnapshot: true,
+			// Snapshot every opted-in story under the new theme, light AND dark
+			// appearance. The keys inside each mode are Storybook globals — `theme` drives the
 			// `#osui-theme` <link> swap above and `colorScheme` toggles
 			// `.os-dark-theme` on `<html>` (same mechanism as the Appearance
 			// toolbar). The classic pre-migration theme is NOT snapshotted — it is
 			// a frozen baseline, so Chromatic runs against it only produced noise;
 			// it stays available locally through the Theme toolbar toggle. The
 			// remaining globals (direction, icons) keep their defaults, so this
-			// doubles the snapshot count rather than crossing a matrix.
+			// doubles the snapshot count rather than crossing a matrix. PR builds
+			// drop the dark mode unless labelled `chromatic-dark` (SNAPSHOT_DARK_MODE).
 			modes: {
 				new: { theme: 'new' },
-				'new dark': { theme: 'new', colorScheme: 'dark' },
+				...(SNAPSHOT_DARK_MODE ? { 'new dark': { theme: 'new', colorScheme: 'dark' } } : {}),
 			},
 		},
 		controls: {
