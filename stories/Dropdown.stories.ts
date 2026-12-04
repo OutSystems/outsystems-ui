@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderPattern, uid } from './_helpers/osui';
+import { Patterns, renderPattern, uid } from './_helpers/osui';
 import { dropdownMarkup, initDropdown, pinDropdownOpen } from './_helpers/dropdown';
 import { labeledBoard } from './_helpers/showcase';
 
@@ -29,8 +29,6 @@ const meta: Meta<DropdownArgs> = {
 		},
 	},
 	args: { allowMultipleSelection: false, isDisabled: false },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -143,29 +141,68 @@ export const States: Story = {
 };
 
 /**
- * The selection states: dropbox pinned open (single), one option selected,
- * multi-select open (checkboxes), and multi-select with several selected
- * ("2 options selected"). Open cells use VirtualSelect `keepAlwaysOpen` via
- * `SetProviderConfigs` (see `pinDropdownOpen`).
+ * The one story Chromatic photographs for Dropdown (light and dark): the closed control
+ * at rest, hovered, keyboard-focused, with one and with several options selected,
+ * disabled and not valid, then the dropbox pinned open for single and multiple selection,
+ * with and without a selection. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Open cells use VirtualSelect `keepAlwaysOpen` via `SetProviderConfigs` (see
+ * `pinDropdownOpen`): `Open()` does not work on one canvas, each open steals focus and
+ * closes the previous one. Hover (`.vscomp-toggle-button:hover`) and keyboard focus
+ * (`.vscomp-wrapper:focus` / `:focus-visible`) are forced through
+ * `storybook-addon-pseudo-states`. The not-valid cell goes through the public
+ * `SetValidation` API, which adds `osui-dropdown--not-valid` and the error message.
  */
-export const SelectionStates: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="dropdown-hover"] .vscomp-toggle-button'],
+			focus: ['[data-pseudo="dropdown-focus"] .vscomp-wrapper'],
+			focusVisible: ['[data-pseudo="dropdown-focus"] .vscomp-wrapper'],
+		},
+	},
 	render: () => {
-		const variants: Array<{
+		type Variant = {
 			label: string;
-			open: boolean;
-			configs: Record<string, unknown>;
-		}> = [
-			{ label: 'open', open: true, configs: {} },
+			configs?: Record<string, unknown>;
+			open?: boolean;
+			invalid?: boolean;
+			pseudo?: string;
+		};
+		const variants: Variant[] = [
+			{ label: 'default (prompt)' },
+			{ label: 'hover', pseudo: 'dropdown-hover' },
+			{ label: 'keyboard focus', pseudo: 'dropdown-focus' },
+			{ label: 'one selected', configs: { StartingSelection: [{ label: 'Banana', value: 'banana' }] } },
 			{
-				label: 'one selected',
-				open: false,
+				label: 'multiple selected',
+				configs: {
+					AllowMultipleSelection: true,
+					StartingSelection: [
+						{ label: 'Apple', value: 'apple' },
+						{ label: 'Cherry', value: 'cherry' },
+					],
+				},
+			},
+			{ label: 'disabled', configs: { IsDisabled: true } },
+			{
+				label: 'disabled, selected',
+				configs: { IsDisabled: true, StartingSelection: [{ label: 'Banana', value: 'banana' }] },
+			},
+			{ label: 'not valid (SetValidation)', invalid: true },
+			{ label: 'open', open: true },
+			{
+				label: 'open, one selected',
+				open: true,
 				configs: { StartingSelection: [{ label: 'Banana', value: 'banana' }] },
 			},
 			{ label: 'multiple options (open)', open: true, configs: { AllowMultipleSelection: true } },
 			{
-				label: 'multiple selected',
-				open: false,
+				label: 'multiple options (open, 2 selected)',
+				open: true,
 				configs: {
 					AllowMultipleSelection: true,
 					StartingSelection: [
@@ -177,15 +214,18 @@ export const SelectionStates: Story = {
 		];
 		const entries = variants.map((v) => ({ ...v, id: uid('dropdown') }));
 		const board = labeledBoard(
-			entries.map(({ label, id, open }) => ({
+			entries.map(({ label, id, open, pseudo }) => ({
 				label,
-				html: `<div style="width:280px;${open ? 'height:260px;' : ''}">${dropdownMarkup(id, 'search')}</div>`,
+				html: `<div style="width:280px;${open ? 'height:280px;' : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${dropdownMarkup(id, 'search')}</div>`,
 			})),
 			{ direction: 'row', gap: 24, wrap: true }
 		);
 		return renderPattern(board.outerHTML, (_root, register) => {
-			for (const { id, open, configs } of entries) {
-				initDropdown(id, 'search', configs, register);
+			for (const { id, configs, open, invalid } of entries) {
+				initDropdown(id, 'search', configs ?? {}, register);
+				if (invalid) {
+					Patterns().DropdownAPI.SetValidation(id, false, 'Select at least one option.');
+				}
 				if (open) {
 					pinDropdownOpen(id);
 				}
