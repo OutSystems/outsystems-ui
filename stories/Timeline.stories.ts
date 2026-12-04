@@ -18,8 +18,6 @@ import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
  */
 const meta: Meta = {
 	title: 'Patterns/Navigation/Timeline',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -177,6 +175,55 @@ export const Colors: StoryObj = {
 						</div>`,
 				})),
 				{ direction: 'row', wrap: true }
+			).outerHTML
+		),
+};
+
+/**
+ * The one story Chromatic photographs for Timeline (light and dark): a timeline with
+ * an active item, the no-icon dot variant, and every Color swatch on the icon circle.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The timeline has no interactive
+ * pseudo-states.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard(
+				[
+					{
+						label: 'With icons · second item active (green)',
+						html: `
+							<div class="timeline" role="list" style="width:420px;">
+								${timelineItem({ left: '12 Mar', icon: 'ph-shopping-cart', title: 'Order placed', desc: 'Order #10482 confirmed.' })}
+								${timelineItem({ left: '14 Mar', icon: 'ph-truck', title: 'Out for delivery', desc: 'Expected today.', active: true, color: 'green' })}
+								${timelineItem({ left: '16 Mar', icon: 'ph-flag', title: 'Delivered', desc: 'Signed by the recipient.' })}
+							</div>`,
+					},
+					{
+						label: 'No icon (8px dot)',
+						html: `
+							<div class="timeline" role="list" style="width:420px;">
+								${timelineItem({ left: '2019', icon: '', title: 'Pending approval', desc: 'Awaiting review.', showIcon: false })}
+								${timelineItem({ left: '2020', icon: '', title: 'Approved', desc: 'Approved by the manager.', showIcon: false, color: 'green' })}
+							</div>`,
+					},
+					{
+						label: 'Colors',
+						html: labeledBoard(
+							SWATCH_COLORS.map((color) => ({
+								label: color,
+								html: `
+									<div class="timeline" role="list" style="width:200px;">
+										${timelineItem({ left: '2020', icon: 'ph-check', title: 'Approved', desc: `background-${color}`, color })}
+									</div>`,
+							})),
+							{ direction: 'row', wrap: true, gap: 16 }
+						).outerHTML,
+					},
+				],
+				{ gap: 32 }
 			).outerHTML
 		),
 };
