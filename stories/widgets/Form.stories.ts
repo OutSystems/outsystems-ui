@@ -21,8 +21,6 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Form',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -35,6 +33,31 @@ export const Default: Story = {
 					<label data-label="" class="" for="form-name">Name</label>
 					<span class="input-text">
 						<input data-input="" class="form-control" required="" type="text" id="form-name"
+							placeholder="Enter your name" aria-required="true" maxlength="100" value="">
+					</span>
+					<div style="margin-top:8px;">
+						<button data-button="" class="btn btn-primary" type="button">Submit</button>
+					</div>
+				</div>
+			</form>`),
+};
+
+/**
+ * The one story Chromatic photographs for the Form (light and dark): the captured Form
+ * composed with Label, mandatory Input and Button, as in Default. The Form has no
+ * interactive CSS of its own, and its children's states (hover, focus, invalid with the
+ * validation message) are covered by the Widgets/Input and Widgets/Label galleries
+ * (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(`
+			<form data-form="" action="" novalidate="" class="">
+				<div style="max-width:360px;display:flex;flex-direction:column;gap:8px;">
+					<label data-label="" class="" for="form-gallery-name">Name</label>
+					<span class="input-text">
+						<input data-input="" class="form-control" required="" type="text" id="form-gallery-name"
 							placeholder="Enter your name" aria-required="true" maxlength="100" value="">
 					</span>
 					<div style="margin-top:8px;">
