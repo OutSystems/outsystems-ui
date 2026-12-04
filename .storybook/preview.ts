@@ -70,6 +70,15 @@ const THEME_HREF = {
 const THEME_CSS_TIMEOUT_MS = 5000;
 
 /**
+ * Whether Chromatic photographs the dark mode in this build. Read at `build-storybook`
+ * time: `.github/workflows/chromatic.yaml` sets `STORYBOOK_CHROMATIC_DARK=false` on a PR
+ * build unless the PR carries the `chromatic-dark` label, and `true` on push builds, so
+ * the `dev` baseline always has both modes. Anything but an explicit `false` (local
+ * runs, `npm run chromatic`) keeps dark in, so the default fails safe (ADR-0025).
+ */
+const SNAPSHOT_DARK_MODE = import.meta.env.STORYBOOK_CHROMATIC_DARK !== 'false';
+
+/**
  * Resolves once the theme `<link>` has a parsed stylesheet. Needed because
  * Chromatic captures as soon as loaders/decorators settle: a snapshot taken in a
  * non-default mode (classic) between the href swap and the CSS arriving would
@@ -380,10 +389,11 @@ const preview: Preview = {
 			// a frozen baseline, so Chromatic runs against it only produced noise;
 			// it stays available locally through the Theme toolbar toggle. The
 			// remaining globals (direction, icons) keep their defaults, so this
-			// doubles the snapshot count rather than crossing a matrix.
+			// doubles the snapshot count rather than crossing a matrix. PR builds
+			// drop the dark mode unless labelled `chromatic-dark` (SNAPSHOT_DARK_MODE).
 			modes: {
 				new: { theme: 'new' },
-				'new dark': { theme: 'new', colorScheme: 'dark' },
+				...(SNAPSHOT_DARK_MODE ? { 'new dark': { theme: 'new', colorScheme: 'dark' } } : {}),
 			},
 		},
 		controls: {

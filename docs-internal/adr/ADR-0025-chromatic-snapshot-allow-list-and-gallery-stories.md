@@ -4,7 +4,7 @@
 
 ## Status
 
-Accepted — implemented (ROU-13257): the allow-list, the draft-PR skip, the Tabs pilot and the gallery rollout across every story file. 96 of 389 stories are opted in, 192 snapshots per build instead of 726. The dark-mode question in §B and the TurboSnap options in §C are deferred.
+Accepted — implemented (ROU-13257): the allow-list, the draft-PR skip, the Tabs pilot and the gallery rollout across every story file. 96 of 389 stories are opted in: 192 snapshots per push build instead of 726, and 96 per PR build unless the PR carries the `chromatic-dark` label. The TurboSnap options in §C are deferred.
 
 ## Context
 
@@ -49,7 +49,8 @@ The proposal that holds (Nuno Costa, #osui, 2026-12-02) is to fold each componen
 - **Option 1: build every PR event** — Cons: a third of PR builds were pushes to drafts still being iterated on, each billing a full set.
 - **Option 2: skip the job on draft PRs, add `ready_for_review` as a trigger** — Pros: one job-level `if`; marking a draft ready runs the build that was skipped without another push; the job is not a required status check, so a skipped job does not block the PR. Cons: a draft gets no visual diff until it is marked ready.
 - **Option 3: run only when a PR carries a `visual` label** — Same saving, a new habit to adopt and a label to forget. Not taken; can be revisited if drafts are not used.
-- **Dark mode only on push-to-dev builds** — halves PR snapshots but surfaces dark regressions after merge, the very thing ROU-13201 was fixing. **Deferred**: decided after the gallery rollout, when the volume at the floor is known.
+- **Dark mode only on push-to-dev builds** — halves PR snapshots but surfaces dark regressions after merge, the very thing ROU-13201 was fixing.
+- **Dark mode on push builds, and on a PR only when it carries the `chromatic-dark` label** — Pros: the same halving for the PRs that cannot change dark; the author opts a theme-sensitive PR in, and adding the label re-runs the build (`labeled` trigger) without another push; the `dev` baseline keeps both modes, so the label always compares against a complete dark baseline and an unlabelled PR's dark regression still shows on the merge build. Cons: a forgotten label moves that discovery to after merge; one more habit. **Chosen.**
 
 ### C. TurboSnap
 
@@ -58,7 +59,7 @@ The proposal that holds (Nuno Costa, #osui, 2026-12-02) is to fold each componen
 
 ## Decision Outcome
 
-**A → Option 3. B → Option 2. C → deferred.**
+**A → Option 3. B → Option 2, with the dark mode behind the `chromatic-dark` label on PR builds. C → deferred.**
 
 Implemented:
 
@@ -66,6 +67,7 @@ Implemented:
 - The switch PR opts every story file in at the `meta` level (one line per file, marked with a comment), so the first build after the switch captures the same 726 and the baseline is unchanged. Video's three already-disabled stories keep their story-level `true`, which wins over the meta.
 - Tabs is the pilot: `VerticalPosition` and `States` are folded with the orientation and justify variants into one `Gallery` story that tiles the header states (default, hover, active, keyboard focus, disabled, the hover and focus forced through `storybook-addon-pseudo-states`), justified headers, and both vertical positions. Only `Gallery` opts in; the meta-level opt-in is removed from that file. `Playground`, `BasicUsage`, `StartingTab`, `Orientation` and `JustifyHeaders` remain for controls and the Docs page.
 - `.github/workflows/chromatic.yaml`: the job carries `if: ${{ !github.event.pull_request.draft }}` and `ready_for_review` is a `pull_request` trigger.
+- Dark mode is label-gated on PRs: the workflow sets `STORYBOOK_CHROMATIC_DARK` (`true` on push and `workflow_dispatch` and on a PR labelled `chromatic-dark`, `false` otherwise) and `.storybook/preview.ts` drops the `new dark` mode only on an explicit `false`, so local runs keep it. `labeled` is a trigger; the job `if` ignores every other label, and such an event gets its own concurrency group so it cannot cancel a real build in progress. The PR comment says whether dark was included.
 - `CONTRIBUTING.md` records the convention; `.storybook/main.ts`'s comment no longer claims `docs-example` stories are snapshotted.
 
 The rollout then converted the other 87 story files the same way, on the same branch, one commit per component:
