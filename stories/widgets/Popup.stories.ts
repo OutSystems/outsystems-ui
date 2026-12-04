@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from '../_helpers/osui';
+import { renderPattern, renderStatic, uid } from '../_helpers/osui';
+import { dropdownMarkup, initDropdown } from '../_helpers/dropdown';
 
 /**
  * Popup — the OutSystems platform **widget**, transcribed to static markup
@@ -42,4 +43,32 @@ export const Default: Story = {
 					</div>
 				</div>
 			</div>`),
+};
+
+/** Regression scenario: Dropdown options must remain visible inside their owning Popup stacking context. */
+export const WithDropdowns: Story = {
+	render: () => {
+		const searchId = uid('popup-search');
+		const tagsId = uid('popup-tags');
+		return renderPattern(
+			`<div class="portal-class" style="display: inline;">
+				<div>
+					<div class="popup-backdrop" data-popup-backdrop="">
+						<div data-popup="" class="popup-dialog" role="dialog" aria-modal="true">
+							<div class="popup-content">
+								<h2>Dropdowns inside a popup</h2>
+								<p>Open each dropdown and select an option.</p>
+								${dropdownMarkup(searchId, 'search')}
+								${dropdownMarkup(tagsId, 'tags')}
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>`,
+			(_root, register) => {
+				initDropdown(searchId, 'search', {}, register);
+				initDropdown(tagsId, 'tags', {}, register);
+			}
+		);
+	},
 };
