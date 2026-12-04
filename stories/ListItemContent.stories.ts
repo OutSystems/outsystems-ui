@@ -13,11 +13,7 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
  *   ExtendedClass → extra classes on the `.list-item-content` root
  * Class mappings from src/scss/04-patterns/02-content/_list-item-content.scss.
  */
-const meta: Meta = {
-	title: 'Patterns/Content/List Item Content',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
-};
+const meta: Meta = { title: 'Patterns/Content/List Item Content' };
 export default meta;
 
 type ListItemContentArgs = { extendedClass: string };
@@ -75,9 +71,9 @@ const avatar = (title: string): string => `
 
 const caretRight = `<i class="icon ph ph-caret-right" aria-hidden="true"></i>`;
 
-function listItemRow(selected: boolean, title: string, text: string): string {
+function listItemRow(selected: boolean, title: string, text: string, pseudo = ''): string {
 	return `
-	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}">
+	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
 		<div class="list-item-content">
 			<div class="list-item-content-left">${avatar(title)}</div>
 			<div class="list-item-content-center">
@@ -112,5 +108,35 @@ export const InList: Story = {
 				${listItemRow(true, 'Selected item', 'This row is selected.')}
 				${listItemRow(false, 'Third item', 'Another row.')}
 			</div></div>`
+		),
+};
+
+/**
+ * The one story Chromatic photographs for List Item Content (light and dark): the block in a
+ * list with a resting, hovered, pressed and selected row, so a regression in the regions or
+ * the row states shows up as a diff here. Playground and the Docs-page examples are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and press are forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks):
+ * a static canvas cannot hold a pointer. The row hover is desktop-only
+ * (`.desktop .list .list-item:hover`), which is the canvas' default device.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="list-item-hover"]'],
+			active: ['[data-pseudo="list-item-active"]'],
+		},
+	},
+	render: () =>
+		renderStatic(
+			`<div class="list list-group" style="max-width:420px;width:100%;">
+				${listItemRow(false, 'Resting row', 'Title, text and the trailing caret.')}
+				${listItemRow(false, 'Hovered row', 'Forced :hover.', 'list-item-hover')}
+				${listItemRow(false, 'Pressed row', 'Forced :active.', 'list-item-active')}
+				${listItemRow(true, 'Selected row', 'list-item-selected.')}
+			</div>`
 		),
 };
