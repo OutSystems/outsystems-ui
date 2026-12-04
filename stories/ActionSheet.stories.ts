@@ -42,8 +42,6 @@ const meta: Meta<ActionSheetArgs> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { showCancel: true, extendedClass: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -135,29 +133,52 @@ export const OpenState: Story = {
 		wireActionSheet(renderStatic(actionSheetMarkup({ showCancel: true, extendedClass: '' }, true, PHOTO_ACTIONS))),
 };
 
-/** Sheet pinned open (`--visible`), with and without the cancel row. */
-export const OpenStates: Story = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
+/** Small phone screen for one gallery cell. */
+const GALLERY_FRAME = { width: 300, height: 400 };
+
+/**
+ * The one story Chromatic photographs for Action Sheet (light and dark): the closed
+ * screen, the sheet open with and without the cancel row, and the keyboard focus ring
+ * on an action row and on the cancel row. Each sheet is pinned open
+ * (`--visible`) in its own small phone screen, the containing block of the fixed
+ * container, so the open states tile. Playground and the Docs-page examples above are
+ * not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The focus rings are on `.action-sheet-actions > .btn:focus-visible` (which also
+ * styles the row through `:has(.btn:focus-visible)`) and
+ * `.action-sheet-cancel > .btn:focus-visible`, forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hooks).
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="action-sheet-focus"]'] },
+	},
+	render: () => {
+		const withCancel = { showCancel: true, extendedClass: '' };
+		const focusOn = (html: string, button: string): string =>
+			html.replace(`class="btn"${button}`, `class="btn" data-pseudo="action-sheet-focus"${button}`);
+		return renderStatic(
 			labeledBoard(
 				[
+					{ label: 'Closed', html: actionSheetMarkup(withCancel, false, ACTIONS, GALLERY_FRAME) },
+					{ label: 'Open · with cancel', html: actionSheetMarkup(withCancel, true, ACTIONS, GALLERY_FRAME) },
 					{
-						label: 'with cancel',
-						html: actionSheetMarkup({ showCancel: true, extendedClass: '' }, true, ACTIONS, {
-							width: 300,
-							height: 400,
-						}),
+						label: 'Open · without cancel',
+						html: actionSheetMarkup({ showCancel: false, extendedClass: '' }, true, ACTIONS, GALLERY_FRAME),
 					},
 					{
-						label: 'without cancel',
-						html: actionSheetMarkup({ showCancel: false, extendedClass: '' }, true, ACTIONS, {
-							width: 300,
-							height: 400,
-						}),
+						label: 'Keyboard focus · action',
+						html: focusOn(actionSheetMarkup(withCancel, true, ACTIONS, GALLERY_FRAME), '>Share'),
+					},
+					{
+						label: 'Keyboard focus · cancel',
+						html: focusOn(actionSheetMarkup(withCancel, true, ACTIONS, GALLERY_FRAME), ' data-cancel'),
 					},
 				],
 				{ direction: 'row', wrap: true }
 			).outerHTML
-		),
+		);
+	},
 };
