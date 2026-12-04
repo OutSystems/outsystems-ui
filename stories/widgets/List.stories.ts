@@ -23,8 +23,6 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/List',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -49,8 +47,10 @@ const avatar = (title: string): string => `
 
 const caretRight = `<i class="icon ph ph-caret-right" aria-hidden="true"></i>`;
 
-const item = (selected: boolean, title: string, text: string): string => `
-	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}">
+const item = (selected: boolean, title: string, text: string, pseudo = ''): string => `
+	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${
+		pseudo ? ` data-pseudo="${pseudo}"` : ''
+	}>
 		<div class="list-item-content">
 			<div class="list-item-content-left">${avatar(title)}</div>
 			<div class="list-item-content-center">
@@ -68,5 +68,32 @@ export const Default: Story = {
 				${item(false, 'First item', 'A tappable row with a title and supporting text.')}
 				${item(true, 'Selected item', 'This row is selected.')}
 				${item(false, 'Third item', 'Another row.')}
+			</div>`),
+};
+
+/**
+ * The one story Chromatic photographs for the List (light and dark): rows at rest,
+ * hovered, pressed and selected.
+ *
+ * Hover (`.desktop .list .list-item:hover:not(…)`) and pressed (`.list .list-item:active`)
+ * are forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks); the preview
+ * sets the `.desktop` body class those rules key off.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="list-hover"]'],
+			active: ['[data-pseudo="list-active"]'],
+		},
+	},
+	render: () =>
+		renderStatic(`
+			<div data-list="" class="list list-group" style="max-width:420px;">
+				${item(false, 'Resting item', 'A tappable row with a title and supporting text.')}
+				${item(false, 'Hovered item', 'This row is hovered.', 'list-hover')}
+				${item(false, 'Pressed item', 'This row is pressed.', 'list-active')}
+				${item(true, 'Selected item', 'This row is selected.')}
 			</div>`),
 };
