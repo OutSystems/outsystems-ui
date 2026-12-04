@@ -18,13 +18,24 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Image',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
+	render: () =>
+		renderStatic(
+			`<img data-image="" class="" src="/assets/logo_outsystems-ui-opaque-bg.svg" alt="" style="height: 80px;">`
+		),
+};
+
+/**
+ * The one story Chromatic photographs for the Image widget (light and dark). The
+ * widget's three `type` values share one DOM shape and it has no states, so this is the
+ * Default render (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
 			`<img data-image="" class="" src="/assets/logo_outsystems-ui-opaque-bg.svg" alt="" style="height: 80px;">`
