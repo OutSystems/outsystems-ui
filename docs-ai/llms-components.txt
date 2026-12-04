@@ -264,7 +264,7 @@ API (OutSystems.OSUI.Patterns.FlipContentAPI):
 CSS classes: osui-flip-content__container__back osui-flip-content__container data-flipped osui-flip-content--flip-self osui-flip-content__container__front osui-flip-content--flipped
 Configs schema: schema/configs/FlipContent.schema.json
 Docs: content/flip_content
-[runtime-only] Markup skeleton (from stories/FlipContent.stories.ts): <div><div class="osui-flip-content"><div class="osui-flip-content__container"><div class="osui-flip-content__container__front">Front — click to flip</div><div class="osui-flip-content__container__back">Back side</div></div></div></div>
+[runtime-only] Markup skeleton (from stories/FlipContent.stories.ts): <div class="osui-flip-content"><div class="osui-flip-content__container"><div class="osui-flip-content__container__front">Front — click to flip</div><div class="osui-flip-content__container__back">Back side</div></div></div>
 
 ## Gallery
 [runtime-only] Lifecycle: Create(id, configs) → RegisterCallback(id, eventName, callback) → Initialize(id) → … runtime calls (ChangeProperty, actions) … → Dispose(id)
@@ -333,9 +333,10 @@ API (OutSystems.OSUI.Patterns.MonthPickerAPI):
 - UpdateInitialMonth(monthPickerId: string, monthYear: MonthYear): string
 - UpdatePrompt(monthPickerId: string, promptMessage: string): string
 CSS classes: osui-monthpicker__dropdown osui-monthpicker osui-monthpicker-a11y flatpickr-next-month flatpickr-prev-month cur-year
+CSS API: --osui-monthpicker-popup-border-radius --osui-monthpicker-disabled-background --osui-monthpicker-disabled-border-color --osui-monthpicker-disabled-color --osui-monthpicker-input-border-radius --osui-input-border-radius
 Configs schema: schema/configs/MonthPicker.schema.json
 Docs: interaction/month_picker
-[runtime-only] Markup skeleton (from stories/MonthPicker.stories.ts): <div><div class="osui-monthpicker"><label for="-input">Pick a month</label><input id="-input" class="form-control" type="text" placeholder="Select a month" /></div><div class="osui-monthpicker-a11y"></div></div>
+[runtime-only] Markup skeleton (from stories/MonthPicker.stories.ts): <div class="osui-monthpicker"><label for="-input">Pick a month</label><input id="-input" class="form-control" type="text" placeholder="Select a month" /></div><div class="osui-monthpicker-a11y"></div>
 
 ## Notification
 [runtime-only] Lifecycle: Create(id, configs) → RegisterCallback(id, eventName, callback) → Initialize(id) → … runtime calls (ChangeProperty, actions) … → Dispose(id)
@@ -574,7 +575,7 @@ CSS classes: osui-submenu active osui-submenu__header osui-submenu--is-dropdown 
 CSS API: --osui-submenu-items-background --osui-submenu-items-border-color --osui-submenu-items-border-radius --osui-submenu-items-shadow --osui-submenu-item-color --osui-submenu-item-font-size --osui-submenu-item-line-height --osui-submenu-item-border-radius --osui-submenu-item-selected-background --osui-submenu-item-hover-background --osui-submenu-item-pressed-background --osui-submenu-item-color-disabled --osui-submenu-header-color --osui-submenu-header-hover-background --osui-submenu-header-border-radius --osui-submenu-header-padding-block --osui-submenu-header-padding-inline --osui-submenu-active-border-color --osui-submenu-max-height
 Configs schema: schema/configs/Submenu.schema.json
 Docs: navigation/submenu
-[runtime-only] Markup skeleton (from stories/Submenu.stories.ts): <style> .osui-submenu-header-states { display: flex; flex-direction: column; gap: 32px; } .osui-submenu-header-states__label { color: var(--color-text-subtle); font-family: monospace; font-size: 0.8125rem; margin-bottom: 8px; } /* Room for the (absolutely positioned) open dropdown before the next he…
+[runtime-only] Markup skeleton (from stories/Submenu.stories.ts): <div><div class="osui-submenu"><div class="osui-submenu__header" id="-header"><div class="osui-submenu__header__item"></div><span class="osui-submenu__header__icon"></span></div><div class="osui-submenu__items" id="-items"></div></div></div>
 
 ## SwipeEvents
 [runtime-only] Lifecycle: Create(id, configs) → RegisterCallback(id, eventName, callback) → Initialize(id) → … runtime calls (ChangeProperty, actions) … → Dispose(id)
@@ -688,7 +689,7 @@ API (OutSystems.OSUI.Patterns.TimePickerAPI):
 CSS classes: osui-timepicker__dropdown osui-timepicker
 Configs schema: schema/configs/TimePicker.schema.json
 Docs: interaction/time_picker
-[runtime-only] Markup skeleton (from stories/TimePicker.stories.ts): <div><div class="osui-timepicker"><label for="-input">Pick a time</label><input id="-input" class="form-control" type="text" placeholder="Select a time" /></div></div>
+[runtime-only] Markup skeleton (from stories/TimePicker.stories.ts): <div class="osui-timepicker"><label for="-input">Pick a time</label><input id="-input" class="form-control" type="text" placeholder="Select a time" /></div>
 
 ## Tooltip
 [runtime-only] Lifecycle: Create(id, configs) → RegisterCallback(id, eventName, callback) → Initialize(id) → … runtime calls (ChangeProperty, actions) … → Dispose(id)
