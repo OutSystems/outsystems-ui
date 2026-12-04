@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, COLOR_OPTIONS, extendedClassArgType, SPACE_OPTIONS } from './_helpers/lowcode';
-import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard, SWATCH_COLORS } from './_helpers/showcase';
 
 /**
  * Separator — CSS-only pattern. Low-code input parameters from the library OML wired as
@@ -55,8 +55,6 @@ const meta: Meta<SeparatorArgs> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { isVertical: false, space: 'base', color: '', extendedClass: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -72,6 +70,16 @@ function horizontalCell(space: string, color: string): string {
 			<div>Below</div>
 		</div>`;
 }
+
+/** Vertical demo cell: the rule inside a `.separator-wrapper.full-height` in a flex row. */
+const VERTICAL_CELL = `
+	<div style="display:flex;align-items:center;height:64px;">
+		<span>Left</span>
+		<div class="separator-wrapper full-height padding-right-base padding-left-base">
+			<div class="separator separator-vertical"></div>
+		</div>
+		<span>Right</span>
+	</div>`;
 
 export const Playground: Story = {
 	render: ({ isVertical, space, color, extendedClass }) => {
@@ -146,17 +154,7 @@ export const Orientation: Story = {
 			labeledBoard(
 				[
 					{ label: 'horizontal', html: horizontalCell('base', '') },
-					{
-						label: 'vertical',
-						html: `
-							<div style="display:flex;align-items:center;height:64px;">
-								<span>Left</span>
-								<div class="separator-wrapper full-height padding-right-base padding-left-base">
-									<div class="separator separator-vertical"></div>
-								</div>
-								<span>Right</span>
-							</div>`,
-					},
+					{ label: 'vertical', html: VERTICAL_CELL },
 				],
 				{ direction: 'row', gap: 48 }
 			).outerHTML
@@ -207,5 +205,49 @@ export const Spaces: Story = {
 				SPACE_OPTIONS.map((space) => ({ label: space, html: horizontalCell(space, '') })),
 				{ direction: 'row', gap: 24, wrap: true }
 			).outerHTML
+		),
+};
+
+/**
+ * The one story Chromatic photographs for Separator (light and dark): both
+ * orientations, every Color swatch on the rule (plus the SCSS default) and the
+ * whole Space scale, on one canvas, so a regression anywhere in the pattern shows
+ * up as a diff here. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). The
+ * separator has no interactive states, so no pseudo-state is forced.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			sectionedBoard([
+				{
+					title: 'Orientation',
+					board: labeledBoard(
+						[
+							{ label: 'horizontal', html: horizontalCell('base', '') },
+							{ label: 'vertical', html: VERTICAL_CELL },
+						],
+						{ direction: 'row', gap: 48 }
+					),
+				},
+				{
+					title: 'Colors',
+					board: labeledBoard(
+						['', ...SWATCH_COLORS].map((color) => ({
+							label: color || 'default',
+							html: horizontalCell('s', color),
+						})),
+						{ direction: 'row', wrap: true }
+					),
+				},
+				{
+					title: 'Spaces',
+					board: labeledBoard(
+						SPACE_OPTIONS.map((space) => ({ label: space, html: horizontalCell(space, '') })),
+						{ direction: 'row', gap: 24, wrap: true }
+					),
+				},
+			]).outerHTML
 		),
 };
