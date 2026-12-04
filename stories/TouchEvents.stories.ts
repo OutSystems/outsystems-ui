@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * TouchEvents — gesture utility (no visuals of its own). Attaches
@@ -8,8 +9,6 @@ import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_h
  */
 const meta: Meta = {
 	title: 'Patterns/Utilities/Touch Events',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -75,11 +74,15 @@ export const BasicUsage: Story = {
 			},
 		},
 	},
-	render: () => {
-		const id = uid('touch-area');
-		const row = (name: string) =>
-			`<div style="display:contents;"><dt style="font-weight:600;">${name}</dt><dd data-${name.toLowerCase()} style="margin:0;font-variant-numeric:tabular-nums;color:var(--color-neutral-8, #445);">—</dd></div>`;
-		const template = `
+	render: () => renderTouchArea(),
+};
+
+/** The Basic usage demo: a touch area that reports the Start / Move / End callbacks. */
+function renderTouchArea(): HTMLElement {
+	const id = uid('touch-area');
+	const row = (name: string) =>
+		`<div style="display:contents;"><dt style="font-weight:600;">${name}</dt><dd data-${name.toLowerCase()} style="margin:0;font-variant-numeric:tabular-nums;color:var(--color-neutral-8, #445);">—</dd></div>`;
+	const template = `
 			<div style="display:grid;gap:12px;max-width:480px;">
 				<div ${osuiRoot(id)} style="display:flex;align-items:center;justify-content:center;min-height:220px;background:var(--color-neutral-2, #efe);border:1px dashed var(--color-neutral-5, #ccd);border-radius:8px;user-select:none;touch-action:none;text-align:center;">
 					<span>Touch and drag inside this box</span>
@@ -88,26 +91,25 @@ export const BasicUsage: Story = {
 					${row('Start')}${row('Move')}${row('End')}
 				</dl>
 			</div>`;
-		return renderPattern(template, (root, register) => {
-			const start = root.querySelector('[data-start]')!;
-			const move = root.querySelector('[data-move]')!;
-			const end = root.querySelector('[data-end]')!;
-			initTouchEvents(id, register, {
-				onStart: (x, y) => {
-					start.textContent = `X ${px(x)}, Y ${px(y)}`;
-					move.textContent = '—';
-					end.textContent = '—';
-				},
-				onMove: (x, y, offsetX, offsetY) => {
-					move.textContent = `X ${px(x)}, Y ${px(y)} · OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)}`;
-				},
-				onEnd: (x, y, offsetX, offsetY, timeTaken) => {
-					end.textContent = `X ${px(x)}, Y ${px(y)} · OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)} · TimeTaken ${Math.round(timeTaken)}ms`;
-				},
-			});
+	return renderPattern(template, (root, register) => {
+		const start = root.querySelector('[data-start]')!;
+		const move = root.querySelector('[data-move]')!;
+		const end = root.querySelector('[data-end]')!;
+		initTouchEvents(id, register, {
+			onStart: (x, y) => {
+				start.textContent = `X ${px(x)}, Y ${px(y)}`;
+				move.textContent = '—';
+				end.textContent = '—';
+			},
+			onMove: (x, y, offsetX, offsetY) => {
+				move.textContent = `X ${px(x)}, Y ${px(y)} · OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)}`;
+			},
+			onEnd: (x, y, offsetX, offsetY, timeTaken) => {
+				end.textContent = `X ${px(x)}, Y ${px(y)} · OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)} · TimeTaken ${Math.round(timeTaken)}ms`;
+			},
 		});
-	},
-};
+	});
+}
 
 export const DragToReorder: Story = {
 	tags: ['docs-example'],
@@ -120,9 +122,13 @@ export const DragToReorder: Story = {
 			},
 		},
 	},
-	render: () => {
-		const id = uid('touch-handle');
-		const template = `
+	render: () => renderDragHandle(),
+};
+
+/** The Drag a handle demo: a handle that follows the Move offsets and snaps back on End. */
+function renderDragHandle(): HTMLElement {
+	const id = uid('touch-handle');
+	const template = `
 			<div style="display:grid;gap:12px;max-width:480px;">
 				<div style="position:relative;min-height:220px;background:var(--color-neutral-2, #efe);border:1px dashed var(--color-neutral-5, #ccd);border-radius:8px;overflow:hidden;">
 					<div ${osuiRoot(id)} style="position:absolute;left:calc(50% - 32px);top:calc(50% - 32px);width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--color-primary, #1d63ff);color:var(--color-text-light);border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.2);user-select:none;touch-action:none;transition:transform .2s ease;" aria-label="Drag handle">
@@ -131,23 +137,48 @@ export const DragToReorder: Story = {
 				</div>
 				<p data-output style="margin:0;font-size:13px;color:var(--color-neutral-8, #445);font-variant-numeric:tabular-nums;" aria-live="polite">Drag the handle around the box.</p>
 			</div>`;
-		return renderPattern(template, (root, register) => {
-			const handle = root.querySelector<HTMLElement>(`#${id}`)!;
-			const out = root.querySelector('[data-output]')!;
-			initTouchEvents(id, register, {
-				onStart: () => {
-					handle.style.transition = 'none';
-				},
-				onMove: (_x, _y, offsetX, offsetY) => {
-					handle.style.transform = `translate(${px(offsetX)}, ${px(offsetY)})`;
-					out.textContent = `OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)}`;
-				},
-				onEnd: (_x, _y, offsetX, offsetY, timeTaken) => {
-					handle.style.transition = 'transform .2s ease';
-					handle.style.transform = '';
-					out.textContent = `Released after ${Math.round(timeTaken)}ms at OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)} — snapped back.`;
-				},
-			});
+	return renderPattern(template, (root, register) => {
+		const handle = root.querySelector<HTMLElement>(`#${id}`)!;
+		const out = root.querySelector('[data-output]')!;
+		initTouchEvents(id, register, {
+			onStart: () => {
+				handle.style.transition = 'none';
+			},
+			onMove: (_x, _y, offsetX, offsetY) => {
+				handle.style.transform = `translate(${px(offsetX)}, ${px(offsetY)})`;
+				out.textContent = `OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)}`;
+			},
+			onEnd: (_x, _y, offsetX, offsetY, timeTaken) => {
+				handle.style.transition = 'transform .2s ease';
+				handle.style.transform = '';
+				out.textContent = `Released after ${Math.round(timeTaken)}ms at OffsetX ${px(offsetX)}, OffsetY ${px(offsetY)} — snapped back.`;
+			},
 		});
+	});
+}
+
+/**
+ * The one story Chromatic photographs for Touch Events (light and dark). The utility has no
+ * visuals of its own, so the gallery shows the two demo targets at rest: the touch area with
+ * its empty callback readout, and the drag handle. Playground and the Docs-page examples above
+ * are not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). Gestures
+ * cannot be forced on a static canvas, so there are no pseudo-states.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const demos = [
+			{ label: 'touch area (Start / Move / End readout)', el: renderTouchArea() },
+			{ label: 'drag handle', el: renderDragHandle() },
+		];
+		const board = labeledBoard(
+			demos.map(({ label }) => ({ label, html: '' })),
+			{ direction: 'row', gap: 32, wrap: true }
+		);
+		demos.forEach(({ el }, i) => {
+			el.style.width = '420px';
+			board.children[i].append(el);
+		});
+		return board;
 	},
 };
