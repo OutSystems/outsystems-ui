@@ -19,17 +19,15 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Checkbox',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
 
-const checkbox = (id: string, label: string, checked: boolean, disabled = false) => `
+const checkbox = (id: string, label: string, checked: boolean, disabled = false, pseudo = '') => `
 	<span style="display:flex;align-items:center;gap:8px;">
 		<input data-checkbox="" class="" type="checkbox" id="${id}"${checked ? ' checked=""' : ''}${
 			disabled ? ' disabled=""' : ''
-		}>
+		}${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
 		<label data-label="" for="${id}">${label}</label>
 	</span>`;
 
@@ -38,11 +36,25 @@ export const Default: Story = {
 };
 
 /**
- * The same widget across its states. Each row is the captured DOM above with the
- * `checked` / `disabled` attributes the widget emits for that state, paired with
- * a `[data-label]` so the states are readable in the snapshot.
+ * The one story Chromatic photographs for the Checkbox (light and dark): checked,
+ * unchecked and both disabled, then hover and keyboard focus. Default stays for the
+ * Docs reference; the former `States` story is folded in here (ADR-0025). Each row is
+ * the captured DOM with the `checked` / `disabled` attributes the widget emits for that
+ * state, paired with a `[data-label]` so the states are readable in the snapshot.
+ *
+ * Hover (`[data-checkbox]:hover:before`) and focus (`[data-checkbox]:focus-visible`)
+ * are forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks): a static
+ * canvas cannot hold a pointer or a keyboard focus.
  */
-export const States: Story = {
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="checkbox-hover"]'],
+			focusVisible: ['[data-pseudo="checkbox-focus"]'],
+		},
+	},
 	render: () =>
 		renderStatic(`
 			<div style="display:flex;flex-direction:column;gap:12px;">
@@ -50,5 +62,8 @@ export const States: Story = {
 				${checkbox('cb-unchecked', 'Unchecked', false)}
 				${checkbox('cb-checked-disabled', 'Checked, disabled', true, true)}
 				${checkbox('cb-unchecked-disabled', 'Unchecked, disabled', false, true)}
+				${checkbox('cb-unchecked-hover', 'Unchecked, hover', false, false, 'checkbox-hover')}
+				${checkbox('cb-unchecked-focus', 'Unchecked, keyboard focus', false, false, 'checkbox-focus')}
+				${checkbox('cb-checked-focus', 'Checked, keyboard focus', true, false, 'checkbox-focus')}
 			</div>`),
 };
