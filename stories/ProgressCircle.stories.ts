@@ -9,6 +9,7 @@ import {
 	progressArgTypes,
 	progressDefaultArgs,
 	type ProgressArgs,
+	type ProgressConfigs,
 } from './_helpers/progress';
 import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
@@ -22,8 +23,6 @@ const meta: Meta<ProgressArgs> = {
 	title: 'Patterns/Numbers/Progress Circle',
 	argTypes: progressArgTypes,
 	args: { ...progressDefaultArgs },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -203,43 +202,90 @@ export const Shapes: Story = {
 	},
 };
 
+/** One instance of the Progress Circle gallery: its section, label, configs and how it is boxed. */
+interface CircleCell {
+	section: string;
+	label: string;
+	configs: ProgressConfigs;
+	/** A square parent box for `auto` size; empty for an explicit size. */
+	box: string;
+	content?: string;
+}
+
+/** Arc defaults shared by every gallery cell. */
+const GALLERY_BASE: ProgressConfigs = { progress: 60, thickness: 8, shape: 'rounded', animate: false, size: 'auto' };
+
+const GALLERY_CELLS: CircleCell[] = [
+	...[0, 72, 100].map((progress) => ({
+		section: 'Progress and content',
+		label: `${progress}%`,
+		configs: { ...GALLERY_BASE, progress, size: '120px' },
+		box: '',
+		content: `<span class="font-size-h4 font-semi-bold">${progress}%</span>`,
+	})),
+	{ section: 'Sizes', label: 'Auto (140px parent)', configs: { ...GALLERY_BASE }, box: '140px' },
+	{ section: 'Sizes', label: '80px', configs: { ...GALLERY_BASE, size: '80px' }, box: '' },
+	{ section: 'Sizes', label: '200px', configs: { ...GALLERY_BASE, size: '200px' }, box: '' },
+	...PROGRESS_THICKNESSES.map((thickness) => ({
+		section: 'Thickness',
+		label: String(thickness),
+		configs: { ...GALLERY_BASE, thickness },
+		box: '140px',
+	})),
+	...PROGRESS_SHAPES.map(({ label, shape }) => ({
+		section: 'Shapes',
+		label,
+		configs: { ...GALLERY_BASE, thickness: 20, shape },
+		box: '140px',
+	})),
+	...COLOR_SECTIONS.flatMap(({ title, target }) =>
+		COLOR_SWATCHES.map(({ label, color }) => ({
+			section: title,
+			label,
+			configs: {
+				...GALLERY_BASE,
+				progressColor: target === 'progress' ? color : 'primary',
+				trailColor: target === 'trail' ? color : 'neutral-2',
+			},
+			box: '96px',
+		}))
+	),
+];
+
 /**
- * Progress color keeps the stroke on each swatch and the trail on `neutral-2`.
- * Trail color uses the same swatches on the unfilled ring, with a primary stroke.
+ * The one story Chromatic photographs for Progress Circle (light and dark): empty,
+ * partial and full arcs with content, the auto and explicit sizes, the thickness
+ * and shape scales, and every color swatch on the stroke and on the trail, on one
+ * canvas, so a regression anywhere in the pattern shows up as a diff here.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). Every arc is set without the
+ * initial animation so the snapshot is stable; the circle has no hover or focus
+ * styling, so no pseudo-state is forced.
  */
-export const Colors: Story = {
-	parameters: { controls: { disable: true } },
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () => {
-		const cells = COLOR_SECTIONS.flatMap((section) =>
-			COLOR_SWATCHES.map((color) => ({ ...color, ...section, id: uid('progress-circle') }))
-		);
+		const cells = GALLERY_CELLS.map((cell) => ({ ...cell, id: uid('progress-circle') }));
+		const sections = [...new Set(cells.map((cell) => cell.section))];
 		const board = sectionedBoard(
-			COLOR_SECTIONS.map((section) => ({
-				title: section.title,
+			sections.map((title) => ({
+				title,
 				board: labeledBoard(
 					cells
-						.filter((cell) => cell.target === section.target)
-						.map((cell) => ({ label: cell.label, html: boxedCircle(cell.id) })),
-					{ direction: 'row', wrap: true }
+						.filter((cell) => cell.section === title)
+						.map((cell) => ({
+							label: cell.label,
+							html: cell.box
+								? `<div style="height:${cell.box};width:${cell.box};">${circleMarkup(cell.id, '', cell.content)}</div>`
+								: circleMarkup(cell.id, '', cell.content),
+						})),
+					{ direction: 'row', gap: 32, wrap: true }
 				),
 			}))
 		);
 		return renderPattern(board.outerHTML, (_root, register) => {
 			for (const cell of cells) {
-				initProgress(
-					cell.id,
-					'Circle',
-					{
-						progress: 60,
-						thickness: 8,
-						shape: 'rounded',
-						animate: false,
-						size: 'auto',
-						progressColor: cell.target === 'progress' ? cell.color : 'primary',
-						trailColor: cell.target === 'trail' ? cell.color : 'neutral-2',
-					},
-					register
-				);
+				initProgress(cell.id, 'Circle', cell.configs, register);
 			}
 		});
 	},
