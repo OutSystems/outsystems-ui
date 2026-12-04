@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { backgroundClass, cls, lightTextClass } from './_helpers/lowcode';
-import { cfg, createAndInit, osuiRoot, Patterns, Register, renderPattern, uid } from './_helpers/osui';
+import { cfg, osuiRoot, Patterns, Register, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Accordion (parent) + AccordionItem (children).
@@ -34,11 +34,12 @@ const FAQ: Array<[string, string]> = [
 // uniqueId (name) + class. The accordion's divider CSS targets
 // `:not(:first-child) > .osui-accordion-item` (border-top between items), so the
 // wrapper must be a real element — collapsing it onto the item kills the dividers.
-function itemMarkup(id: string, title: string, body: string, customIcon = ''): string {
+function itemMarkup(id: string, title: string, body: string, customIcon = '', pseudo = ''): string {
+	const hook = pseudo ? ` data-pseudo="${pseudo}"` : '';
 	return `
 		<div id="${id}" data-block="osui">
-			<div name="${id}" class="osui-accordion-item">
-				<div class="osui-accordion-item__title" id="${id}-title">
+			<div name="${id}" class="osui-accordion-item"${hook}>
+				<div class="osui-accordion-item__title" id="${id}-title"${hook}>
 					<div class="osui-accordion-item__title__placeholder">${title}</div>
 					<div class="osui-accordion-item__icon"></div>
 					<div class="osui-accordion-item__icon placeholder-empty">${customIcon}</div>
@@ -267,8 +268,6 @@ const meta: Meta<AccordionArgs> = {
 		},
 	},
 	args: { multipleItems: false, icon: 'Caret', iconPosition: 'right', startsExpanded: false },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -441,68 +440,53 @@ export const CustomTitleMarkup: Story = {
 	},
 };
 
-export const SingleDisabledItem: Story = {
-	args: { startsExpanded: true },
-	render: (args) => {
-		const id = uid('accordion-item');
-		const template = `
-			<div class="osui-accordion">
-				${itemMarkup(id, 'Standalone item (disabled)', 'AccordionItem also works without a parent Accordion.')}
-			</div>`;
-		return renderPattern(template, (_root, register) =>
-			createAndInit(
-				'AccordionItemAPI',
-				id,
-				{
-					Icon: args.icon,
-					IconPosition: args.iconPosition,
-					IsDisabled: true,
-					StartsExpanded: args.startsExpanded,
-					ToggleWithIcon: false,
-				},
-				register
-			)
-		);
-	},
+const labelStyle =
+	'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+
+type GalleryItem = {
+	title: string;
+	icon?: 'Caret' | 'PlusMinus' | 'Custom';
+	iconPosition?: 'left' | 'right';
+	isDisabled?: boolean;
+	startsExpanded?: boolean;
+	customIcon?: string;
+	pseudo?: string;
 };
 
-const labelStyle = 'color:var(--color-text-subtle);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+type GalleryCell = { label: string; items: GalleryItem[]; standalone?: boolean };
 
-function renderItems(entries: Array<{ label: string; icon: string; iconPosition: string; customIcon?: string }>) {
+function renderGallery(cells: GalleryCell[]) {
 	const board = document.createElement('div');
 	board.style.cssText = 'align-items:flex-start;display:flex;flex-direction:column;gap:24px;';
-	const pending: Array<(register: (dispose: () => void) => void) => void> = [];
-	for (const entry of entries) {
+	const pending: Array<(register: Register) => void> = [];
+	for (const cell of cells) {
 		const accId = uid('accordion');
-		const itemId = uid('accordion-item');
-		const item = document.createElement('div');
+		const itemIds = cell.items.map(() => uid('accordion-item'));
+		const wrapper = document.createElement('div');
 		const label = document.createElement('div');
-		label.textContent = entry.label;
+		label.textContent = cell.label;
 		label.style.cssText = labelStyle;
-		item.append(label);
-		item.insertAdjacentHTML(
+		wrapper.append(label);
+		const items = cell.items
+			.map((item, i) =>
+				itemMarkup(itemIds[i], item.title, `${item.title} content.`, item.customIcon ?? '', item.pseudo ?? '')
+			)
+			.join('');
+		const root = cell.standalone ? '' : osuiRoot(accId);
+		wrapper.insertAdjacentHTML(
 			'beforeend',
-			`<div ${osuiRoot(accId)} class="osui-accordion" style="width:420px;">${itemMarkup(itemId, 'Section', 'Item content.', entry.customIcon ?? '')}</div>`
+			`<div ${root} class="osui-accordion" style="width:420px;">${items}</div>`
 		);
-		board.append(item);
+		board.append(wrapper);
 		pending.push((register) => {
 			const P = Patterns();
-			P.AccordionAPI.Create(accId, cfg({ MultipleItems: false }));
-			P.AccordionItemAPI.Create(
-				itemId,
-				cfg({
-					Icon: entry.icon,
-					IconPosition: entry.iconPosition,
-					IsDisabled: false,
-					StartsExpanded: false,
-					ToggleWithIcon: false,
-				})
-			);
-			P.AccordionAPI.Initialize(accId);
-			P.AccordionItemAPI.Initialize(itemId);
+			if (!cell.standalone) P.AccordionAPI.Create(accId, cfg({ MultipleItems: true }));
+			itemIds.forEach((id, i) => P.AccordionItemAPI.Create(id, itemConfig({ icon: 'Caret', ...cell.items[i] })));
+			if (!cell.standalone) P.AccordionAPI.Initialize(accId);
+			itemIds.forEach((id) => P.AccordionItemAPI.Initialize(id));
 			register(() => {
-				P.AccordionItemAPI.Dispose?.(itemId);
-				P.AccordionAPI.Dispose?.(accId);
+				itemIds.forEach((id) => P.AccordionItemAPI.Dispose?.(id));
+				if (!cell.standalone) P.AccordionAPI.Dispose?.(accId);
 			});
 		});
 	}
@@ -511,28 +495,74 @@ function renderItems(entries: Array<{ label: string; icon: string; iconPosition:
 	});
 }
 
-/** Caret, plus/minus, and a developer-supplied icon in the custom placeholder. */
-export const Icons: Story = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Accordion (light and dark): every icon,
+ * icon position and item state on one canvas, so a regression anywhere in the
+ * pattern shows up as a diff here. Playground and the Docs-page examples above
+ * are not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and keyboard focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks): the hover background is split between the item and its
+ * title row (`:hover` on both), so the hook sits on both elements; the focus ring
+ * is `.osui-accordion-item__title:focus-visible`.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="accordion-hover"]'],
+			focusVisible: ['[data-pseudo="accordion-focus"]'],
+		},
+	},
 	render: () =>
-		renderItems([
-			{ label: 'Caret', icon: 'Caret', iconPosition: 'right' },
-			{ label: 'PlusMinus', icon: 'PlusMinus', iconPosition: 'right' },
+		renderGallery([
 			{
-				label: 'Custom',
-				icon: 'Custom',
-				iconPosition: 'right',
-				customIcon: '<i class="icon ph ph-star" aria-hidden="true"></i>',
+				label: 'Caret · item states: default, hover, focus, expanded, disabled',
+				items: [
+					{ title: 'Default' },
+					{ title: 'Hover', pseudo: 'accordion-hover' },
+					{ title: 'Focus', pseudo: 'accordion-focus' },
+					{ title: 'Expanded', startsExpanded: true },
+					{ title: 'Disabled', isDisabled: true },
+				],
 			},
-		]),
-};
-
-/** `right` (the platform default) keeps the icon at the end of the title. `left` reverses the row, placing it at the start. */
-export const IconPosition: Story = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderItems([
-			{ label: 'Right', icon: 'Caret', iconPosition: 'right' },
-			{ label: 'Left', icon: 'Caret', iconPosition: 'left' },
+			{
+				label: 'PlusMinus · collapsed, expanded',
+				items: [
+					{ title: 'Collapsed', icon: 'PlusMinus' },
+					{ title: 'Expanded', icon: 'PlusMinus', startsExpanded: true },
+				],
+			},
+			{
+				label: 'Custom icon · collapsed, expanded',
+				items: [
+					{
+						title: 'Collapsed',
+						icon: 'Custom',
+						customIcon: '<i class="icon ph ph-star" aria-hidden="true"></i>',
+					},
+					{
+						title: 'Expanded',
+						icon: 'Custom',
+						customIcon: '<i class="icon ph ph-star" aria-hidden="true"></i>',
+						startsExpanded: true,
+					},
+				],
+			},
+			{
+				label: 'IconPosition · right, left (collapsed and expanded)',
+				items: [
+					{ title: 'Right · collapsed', iconPosition: 'right' },
+					{ title: 'Right · expanded', iconPosition: 'right', startsExpanded: true },
+					{ title: 'Left · collapsed', iconPosition: 'left' },
+					{ title: 'Left · expanded', iconPosition: 'left', startsExpanded: true },
+				],
+			},
+			{
+				label: 'Standalone item (no parent Accordion) · disabled, expanded',
+				standalone: true,
+				items: [{ title: 'Standalone item', isDisabled: true, startsExpanded: true }],
+			},
 		]),
 };
