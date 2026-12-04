@@ -33,7 +33,7 @@ namespace OSFramework.OSUI.Helper {
 			}
 		}
 
-		// Method to call Utils API > ScrollToElement
+		// Method to scroll the invalid input into view and focus it
 		private static _scrollToInvalidInput(
 			element: HTMLElement,
 			isSmooth: boolean,
@@ -41,10 +41,10 @@ namespace OSFramework.OSUI.Helper {
 		): void {
 			const browser = OSFramework.OSUI.Helper.DeviceInfo.GetBrowser();
 
-			OutSystems.OSUI.Utils.ScrollToElement(element.id, isSmooth, 0, elementParentClass);
-
 			// Set the element focus directly because the event scrollend isn't supported by safari or iOS
 			if (browser === GlobalEnum.Browser.safari || OSFramework.OSUI.Helper.DeviceInfo.IsIos) {
+				OutSystems.OSUI.Utils.ScrollToElement(element.id, isSmooth, 0, elementParentClass);
+
 				if (isSmooth) {
 					console.warn(
 						'Due to the unsupported scrollend event on Safari/iOS, the smooth transition is disabled and the invalid input will be focused directly.'
@@ -52,48 +52,32 @@ namespace OSFramework.OSUI.Helper {
 				}
 				element.focus();
 			} else {
-				// Set the scrollable element to add the ScrollEnd event: the same one ScrollToElement scrolls
-				// (the ElementParentClass container, else the active screen; the iOS one is handled above)
-				let scrollableElement = Helper.Dom.ClassSelector(
-					document.body,
-					GlobalEnum.CssClassElements.ActiveScreen
-				);
+				const scrollBehavior = isSmooth ? GlobalEnum.ScrollBehavior.Smooth : GlobalEnum.ScrollBehavior.Auto;
 
-				if (elementParentClass !== Constants.EmptyString) {
-					scrollableElement =
-						(element.closest(Constants.Dot + elementParentClass) as HTMLElement) ?? scrollableElement;
-				}
+				// Scroll in a timeout, as ScrollToElement does, so the layout has settled
+				Helper.AsyncInvocation(() => {
+					// The same container and position ScrollToElement uses (the iOS case is handled above)
+					const target = Helper.ScrollTarget.Get(element, 0, elementParentClass);
+					const container = target.container;
 
-				if (scrollableElement === undefined) {
-					// Nothing can scroll, so scrollend would never fire
-					element.focus();
-				} else {
-					const scrollTopBefore = scrollableElement.scrollTop;
-					let noScrollTimeout = 0;
-
-					// Set the temporary function for event of ScrollEnd, to focus on element after the scroll occur
-					const focusOnScrollEnd = () => {
-						clearTimeout(noScrollTimeout);
-						scrollableElement.removeEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+					// scrollend fires only when the container moves: decide that before scrolling, rather than
+					// guessing from whether it has moved after some time (a smooth scroll can start late)
+					if (container === undefined || Helper.ScrollTarget.WillScroll(container, target.top) === false) {
+						// Nothing moves, so scrollend would never fire
 						element.focus();
-					};
+					} else {
+						// Set the temporary function for event of ScrollEnd, to focus on element after the scroll occur
+						const focusOnScrollEnd = () => {
+							container.removeEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+							element.focus();
+						};
 
-					// Add event on scrollable element, to focus on target element
-					scrollableElement.addEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+						// Add event on scrollable element, to focus on target element
+						container.addEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
 
-					// When nothing scrolls (the input is already in place or nothing can scroll), scrollend never
-					// fires: if the scrollable element has not moved after ScrollToElement, focus right away.
-					// An instant scroll has already moved once ScrollToElement's own timeout ran (this one is queued
-					// after it); a smooth scroll may start a few frames later, so give it time to begin.
-					noScrollTimeout = Helper.ApplySetTimeOut(
-						() => {
-							if (scrollableElement.scrollTop === scrollTopBefore) {
-								focusOnScrollEnd();
-							}
-						},
-						isSmooth ? 300 : 0
-					);
-				}
+						container.scrollTo({ top: target.top, left: 0, behavior: scrollBehavior });
+					}
+				});
 			}
 		}
 
