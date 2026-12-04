@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderPattern, renderStatic } from '../_helpers/osui';
+import { labeledBoard } from '../_helpers/showcase';
 
 /**
  * Button Group — the OutSystems platform **widget**, transcribed to static markup
@@ -19,8 +20,6 @@ import { renderPattern, renderStatic } from '../_helpers/osui';
 const meta: Meta = {
 	title: 'Widgets/Button Group',
 	tags: ['!ui-pending', 'ui-reviewed'],
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -54,14 +53,67 @@ export const Default: Story = {
 		}),
 };
 
-export const States: Story = {
+/** Adds a `data-pseudo` hook to the item at `index` so the addon can force a state on it. */
+const withPseudo = (items: string, index: number, pseudo: string): string => {
+	let n = -1;
+	return items.replace(/<button data-button-group-item=""/g, (match) =>
+		++n === index ? `${match} data-pseudo="${pseudo}"` : match
+	);
+};
+
+/**
+ * The one story Chromatic photographs for Button Group (light and dark): the selection
+ * at the first, a middle and the last item, a single item, the disabled items (plain and
+ * selected), and the hover (on an unselected and on the selected item) and keyboard-focus
+ * states, on one canvas. Default is kept for the click behavior and is not snapshotted
+ * (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks): a static canvas cannot hold a pointer. The hover rules are scoped to the
+ * `.desktop` body class, which preview.ts sets; the focus ring is `:focus-visible`.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="bg-hover"]'],
+			focusVisible: ['[data-pseudo="bg-focus"]'],
+		},
+	},
 	render: () =>
-		renderStatic(`
-			<div style="display:flex;flex-direction:column;gap:16px;">
-				${group(sixItems(0))}
-				${group(sixItems(2))}
-				${group(sixItems(5))}
-				${group(item('Only', true))}
-				${group(item('Enabled', false) + item('Selected disabled', true, true) + item('Disabled', false, true))}
-			</div>`),
+		renderStatic(
+			labeledBoard([
+				{ label: 'selected: first', html: group(sixItems(0)) },
+				{ label: 'selected: middle', html: group(sixItems(2)) },
+				{ label: 'selected: last', html: group(sixItems(5)) },
+				{ label: 'single item', html: group(item('Only', true)) },
+				{
+					label: 'enabled · selected disabled · disabled',
+					html: group(
+						item('Enabled', false) + item('Selected disabled', true, true) + item('Disabled', false, true)
+					),
+				},
+				{
+					label: 'hover: unselected · selected',
+					html: group(
+						withPseudo(
+							withPseudo(
+								item('Hover', false) + item('Selected', true) + item('Rest', false),
+								0,
+								'bg-hover'
+							),
+							1,
+							'bg-hover'
+						)
+					),
+				},
+				{
+					label: 'focus (keyboard)',
+					html: group(
+						withPseudo(item('Day', false) + item('Week', true) + item('Month', false), 0, 'bg-focus')
+					),
+				},
+			]).outerHTML
+		),
 };
