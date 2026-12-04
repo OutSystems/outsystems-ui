@@ -87,8 +87,6 @@ const meta: Meta<TooltipArgs> = {
 			});
 		});
 	},
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -233,6 +231,56 @@ export const Positions: Story = {
 				P.TooltipAPI.Create(id, cfg({ IsHover: true, Position: position, StartVisible: true }));
 				P.TooltipAPI.Initialize(id);
 				register(() => P.TooltipAPI.Dispose?.(id));
+			}
+		});
+	},
+};
+
+/**
+ * The one story Chromatic photographs for Tooltip (light and dark): every `Position`
+ * value pinned open on a spaced grid, a long hint that wraps at the balloon's max
+ * width, and a closed trigger. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The balloons are positioned by Floating UI (`position: fixed` against the viewport),
+ * so the grid is spaced to keep them from colliding and the canvas does not scroll.
+ * The tooltip has no hover or focus styling of its own (hover only opens the balloon,
+ * which `StartVisible` already shows), so there is no pseudo-state to force; the
+ * 150ms entrance animation is waited out.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false, delay: 300 }, controls: { disable: true } },
+	render: () => {
+		const entries = POSITION_OPTIONS.map((position) => ({
+			id: uid('tooltip'),
+			trigger: `<span class="btn">${position}</span>`,
+			tip: position,
+			position,
+			open: true,
+		}));
+		const long = {
+			id: uid('tooltip'),
+			trigger: '<span class="btn">Long hint</span>',
+			tip: 'This is a helpful but long tip that will explain to you a lot of interesting things in your application.',
+			position: 'bottom',
+			open: true,
+		};
+		const closed = { id: uid('tooltip'), trigger: HELP_ICON, tip: 'Closed', position: 'right', open: false };
+		const all = [...entries, long, closed];
+		const template = `
+			<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:120px 60px;padding:80px 100px 40px;justify-items:center;">
+				${entries.map((e) => tooltipMarkup(e.id, e.trigger, e.tip)).join('')}
+			</div>
+			<div style="display:flex;justify-content:center;align-items:flex-start;gap:200px;padding:0 100px 140px;">
+				${tooltipMarkup(long.id, long.trigger, long.tip)}
+				<div style="display:flex;align-items:center;gap:8px;"><span>Closed</span>${tooltipMarkup(closed.id, closed.trigger, closed.tip, 'Help')}</div>
+			</div>`;
+		return renderPattern(template, (_root, register) => {
+			const P = Patterns();
+			for (const t of all) {
+				P.TooltipAPI.Create(t.id, cfg({ IsHover: true, Position: t.position, StartVisible: t.open }));
+				P.TooltipAPI.Initialize(t.id);
+				register(() => P.TooltipAPI.Dispose?.(t.id));
 			}
 		});
 	},
