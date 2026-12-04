@@ -9,6 +9,7 @@ import {
 	progressArgTypes,
 	progressDefaultArgs,
 	type ProgressArgs,
+	type ProgressConfigs,
 } from './_helpers/progress';
 import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
@@ -21,8 +22,6 @@ const meta: Meta<ProgressArgs> = {
 	title: 'Patterns/Numbers/Progress Bar',
 	argTypes: progressArgTypes,
 	args: { ...progressDefaultArgs },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -171,41 +170,96 @@ export const ProgressColors: Story = {
 	},
 };
 
+/** One instance of the Progress Bar gallery: its section, label, configs and optional content / pseudo hook. */
+interface BarCell {
+	section: string;
+	label: string;
+	configs: ProgressConfigs;
+	content?: string;
+	pseudo?: string;
+}
+
+/** Fill defaults shared by every gallery cell. */
+const GALLERY_BASE: ProgressConfigs = { progress: 60, thickness: 8, shape: 'rounded', animate: false };
+
+const GALLERY_CELLS: BarCell[] = [
+	...[0, 60, 100].map((progress) => ({
+		section: 'Progress and content',
+		label: `${progress}%`,
+		configs: { ...GALLERY_BASE, progress, thickness: 12 },
+		content: `<span class="font-size-label text-neutral-7">Storage used · ${progress}% of 50 GB</span>`,
+	})),
+	...PROGRESS_THICKNESSES.map((thickness) => ({
+		section: 'Thickness',
+		label: String(thickness),
+		configs: { ...GALLERY_BASE, thickness },
+	})),
+	...PROGRESS_SHAPES.map(({ label, shape }) => ({
+		section: 'Shapes',
+		label,
+		configs: { ...GALLERY_BASE, thickness: 20, shape },
+	})),
+	...COLOR_SECTIONS.flatMap(({ title, target }) =>
+		COLOR_SWATCHES.map(({ label, color }) => ({
+			section: title,
+			label,
+			configs: {
+				...GALLERY_BASE,
+				progressColor: target === 'progress' ? color : 'primary',
+				trailColor: target === 'trail' ? color : 'border-subtle',
+			},
+		}))
+	),
+	{
+		section: 'Keyboard focus',
+		label: 'focus-visible',
+		configs: { ...GALLERY_BASE, thickness: 12 },
+		pseudo: 'progress-bar-focus',
+	},
+];
+
 /**
- * Progress color keeps the fill on each swatch and the trail on `border-subtle`.
- * Trail color uses the same swatches on the unfilled track, with a primary fill.
+ * The one story Chromatic photographs for Progress Bar (light and dark): empty,
+ * partial and full fills with content, the thickness and shape scales, every
+ * color swatch on the fill and on the trail, and the keyboard focus ring, on one
+ * canvas, so a regression anywhere in the pattern shows up as a diff here.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). Every fill is set without the
+ * initial or value-change animation so the snapshot is stable.
+ *
+ * The focus ring only shows on `.osui-progress-bar:focus-visible`, which a static
+ * canvas cannot hold, so it is forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hook).
  */
-export const Colors: Story = {
-	parameters: { controls: { disable: true } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="progress-bar-focus"]'] },
+	},
 	render: () => {
-		const cells = COLOR_SECTIONS.flatMap((section) =>
-			COLOR_SWATCHES.map((color) => ({ ...color, ...section, id: uid('progress-bar') }))
-		);
+		const cells = GALLERY_CELLS.map((cell) => ({ ...cell, id: uid('progress-bar') }));
+		const sections = [...new Set(cells.map((cell) => cell.section))];
 		const board = sectionedBoard(
-			COLOR_SECTIONS.map((section) => ({
-				title: section.title,
+			sections.map((title) => ({
+				title,
 				board: labeledBoard(
 					cells
-						.filter((cell) => cell.target === section.target)
-						.map((cell) => ({ label: cell.label, html: barMarkup(cell.id) }))
+						.filter((cell) => cell.section === title)
+						.map((cell) => ({
+							label: cell.label,
+							html: barMarkup(cell.id, cell.content).replace(
+								'class="osui-progress-bar"',
+								`class="osui-progress-bar"${cell.pseudo ? ` data-pseudo="${cell.pseudo}"` : ''}`
+							),
+						})),
+					{ direction: 'row', wrap: true }
 				),
 			}))
 		);
 		return renderPattern(board.outerHTML, (_root, register) => {
 			for (const cell of cells) {
-				initProgress(
-					cell.id,
-					'Bar',
-					{
-						progress: 60,
-						thickness: 8,
-						shape: 'rounded',
-						animate: false,
-						progressColor: cell.target === 'progress' ? cell.color : 'primary',
-						trailColor: cell.target === 'trail' ? cell.color : 'border-subtle',
-					},
-					register
-				);
+				initProgress(cell.id, 'Bar', cell.configs, register);
 			}
 		});
 	},
