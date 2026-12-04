@@ -19,8 +19,6 @@ const meta: Meta<{ svgCode: string }> = {
 		},
 	},
 	args: { svgCode: SAMPLE_SVG },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -88,6 +86,40 @@ export const ThemedColors: Story = {
 		return renderPattern(board.outerHTML, (_root, register) => {
 			for (const { id } of entries) {
 				initInlineSvg(id, CLOUD_UPLOAD_SVG, register);
+			}
+		});
+	},
+};
+
+/**
+ * The one story Chromatic photographs for Inline SVG (light and dark): the filled sample icon
+ * inheriting the surrounding text color, and the stroke icon recolored by each `text-*`
+ * utility passed through `ExtendedClass`. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). The pattern has
+ * no interactive states, so there are no pseudo-states to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const entries = [
+			{ label: 'default (currentColor)', extendedClass: '', svg: SAMPLE_SVG, id: uid('inline-svg') },
+			...['text-primary', 'text-success', 'text-error', 'text-neutral-6'].map((extendedClass) => ({
+				label: extendedClass,
+				extendedClass,
+				svg: CLOUD_UPLOAD_SVG,
+				id: uid('inline-svg'),
+			})),
+		];
+		const board = labeledBoard(
+			entries.map(({ label, extendedClass, id }) => ({
+				label,
+				html: `<div ${osuiRoot(id)} class="osui-inline-svg ${extendedClass}"></div>`,
+			})),
+			{ direction: 'row', gap: 32, wrap: true }
+		);
+		return renderPattern(board.outerHTML, (_root, register) => {
+			for (const { id, svg } of entries) {
+				initInlineSvg(id, svg, register);
 			}
 		});
 	},
