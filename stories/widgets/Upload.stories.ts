@@ -21,8 +21,6 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Upload',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -35,4 +33,44 @@ export const Default: Story = {
 					<input type="file" accept="image/*" style="display: none;">
 				</label>
 			</span>`),
+};
+
+/** One labelled gallery cell. */
+const cell = (label: string, inner: string): string => `
+	<div style="display:flex;flex-direction:column;gap:8px;min-width:240px;">
+		<code style="font:12px/1.4 monospace;opacity:.7;">${label}</code>
+		${inner}
+	</div>`;
+
+/** Lays the cells out as a wrapping grid. */
+const grid = (cells: string[]): string =>
+	`<div style="display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start;">${cells.join('')}</div>`;
+
+/**
+ * The one story Chromatic photographs for the Upload (light and dark): the resting
+ * control and keyboard focus. Focus is forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hook) on `[data-upload]:focus-visible`; OUI has no hover rule for the
+ * control, so there is no hover cell (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="upload-focus"]'] },
+	},
+	render: () =>
+		renderStatic(
+			grid(
+				['', ' data-pseudo="upload-focus"'].map((pseudo, i) =>
+					cell(
+						i ? 'Keyboard focus' : 'Default',
+						`<span class="upload-file">
+							<label data-upload="" class="" tabindex="0"${pseudo}>
+								<input type="file" accept="image/*" style="display: none;">
+							</label>
+						</span>`
+					)
+				)
+			)
+		),
 };
