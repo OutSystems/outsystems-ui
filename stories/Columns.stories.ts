@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Columns family. Each story's controls mirror the low-code input parameters of the
@@ -22,11 +22,7 @@ import { labeledBoard } from './_helpers/showcase';
  *   None→(no class)   BreakFirst→{device}-break-first   BreakLast→{device}-break-last
  *   BreakMiddle→{device}-break-middle   BreakAll→{device}-break-all
  */
-const meta: Meta = {
-	title: 'Patterns/Adaptive/Columns',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
-};
+const meta: Meta = { title: 'Patterns/Adaptive/Columns' };
 export default meta;
 
 // ─── Shared enum options ───────────────────────────────────────────────────────
@@ -202,4 +198,46 @@ export const AsymmetricSplits: StoryObj<ColumnsArgs> = {
 			],
 			args
 		),
+};
+
+/**
+ * The one story Chromatic photographs for Columns (light and dark): all nine blocks at the
+ * base gutter, then every GutterSize on a three-column row, so a regression in a split or a
+ * gutter shows up as a diff here. Playground, the Docs-page examples and the controllable
+ * boards above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025).
+ *
+ * The Tablet/PhoneBehavior break classes only act under the `tablet` / `phone` body class,
+ * which is global to the canvas, so this desktop gallery does not tile them. Columns have no
+ * interactive state, so there is no pseudo-state to force.
+ */
+export const Gallery: StoryObj<ColumnsArgs> = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const args = SHARED_ARG_CONFIG.args as ColumnsArgs;
+		const row = (variantClass: string, labels: readonly string[], rowArgs: ColumnsArgs) =>
+			`<div style="width:720px;max-width:100%;">${columnsMarkup(variantClass, [...labels], rowArgs)}</div>`;
+		return renderStatic(
+			sectionedBoard([
+				{
+					title: 'Blocks · gutter base',
+					board: labeledBoard(
+						Object.values(BLOCKS).map(([variantClass, labels]) => ({
+							label: variantClass,
+							html: row(variantClass, labels, args),
+						}))
+					),
+				},
+				{
+					title: 'GutterSize · columns3',
+					board: labeledBoard(
+						GUTTER_OPTIONS.map((gutterSize) => ({
+							label: `gutter-${gutterSize}`,
+							html: row('columns3', equalCols(3), { ...args, gutterSize }),
+						}))
+					),
+				},
+			]).outerHTML
+		);
+	},
 };
