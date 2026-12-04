@@ -3,8 +3,6 @@ import { renderStatic } from '../_helpers/osui';
 
 const meta: Meta = {
 	title: 'Widgets/Feedback Message',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -30,24 +28,32 @@ export const Default: Story = {
 };
 
 /**
- * Long text, including a word longer than the message is wide. The message is a flex
- * container capped at `--osui-feedback-message-max-width` (600px), so a token with no break
- * opportunity — a URL, a file path — used to keep the text item at its min-content width and
- * spill past the rounded box. `.feedback-message` sets `overflow-wrap: anywhere`, which both
- * breaks the line and lowers that min-content contribution so the item can narrow.
+ * The one story Chromatic photographs for the Feedback Message (light and dark): the
+ * four variants, then long text. The former `LongText` story is folded in here
+ * (ADR-0025) and keeps its job as the guard for long unbroken tokens.
  *
- * Kept as the Chromatic guard for that: a regression reads as text outside the surface on the
- * first message. The other two carry ordinary break opportunities and must still wrap at them
- * — mid-word breaks there would mean someone reached for `word-break: break-all` instead.
+ * Long text includes a word longer than the message is wide. The message is a flex
+ * container capped at `--osui-feedback-message-max-width` (600px), so a token with no
+ * break opportunity — a URL, a file path — used to keep the text item at its min-content
+ * width and spill past the rounded box. `.feedback-message` sets `overflow-wrap:
+ * anywhere`, which both breaks the line and lowers that min-content contribution so the
+ * item can narrow. A regression reads as text outside the surface on the first long
+ * message. The other two carry ordinary break opportunities and must still wrap at them
+ * — mid-word breaks there would mean someone reached for `word-break: break-all`.
  */
-export const LongText: Story = {
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			msg(
-				'feedback-message-info',
-				'ph-info',
-				"Saved to Clipboard. 'https://outsystemsui-dev.outsystemsenterprise.com/TaskSample_DEV_ROU12826/TestScreen_OSUITheme#Alert'"
-			) +
+			msg('feedback-message-success', 'ph-check-circle', 'Operation completed successfully.') +
+				msg('feedback-message-error', 'ph-x-circle', 'Something went wrong.') +
+				msg('feedback-message-warning', 'ph-warning', 'Please review before proceeding.') +
+				msg('feedback-message-info', 'ph-info', "Here's some useful information.") +
+				msg(
+					'feedback-message-info',
+					'ph-info',
+					"Saved to Clipboard. 'https://outsystemsui-dev.outsystemsenterprise.com/TaskSample_DEV_ROU12826/TestScreen_OSUITheme#Alert'"
+				) +
 				msg(
 					'feedback-message-error',
 					'ph-x-circle',
