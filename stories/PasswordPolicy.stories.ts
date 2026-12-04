@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic, uid } from './_helpers/osui';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Password Policy — mirrors the `PasswordPolicy` block in the OutSystemsUI library OML
@@ -179,8 +180,6 @@ const meta: Meta<PasswordPolicyArgs> = {
 		},
 	},
 	render,
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -231,4 +230,44 @@ export const Compliant: Story = {
 		},
 	},
 	args: { password: 'CorrectHorse42' },
+};
+
+const GALLERY_POLICY: Policy = {
+	minimumLength: 12,
+	upperCaseLetterRequired: true,
+	lowerCaseLetterRequired: true,
+	numberRequired: true,
+	specialCharacterRequired: false,
+};
+
+/**
+ * The one story Chromatic photographs for Password Policy (light and dark): the block's
+ * three renderings under the default ODC policy — every rule unmet (empty field), some
+ * rules met (valid icons, green rows, uncoloured length row) and compliant (the single
+ * success row) — plus the special-character rule switched on. Each cell is a static copy
+ * of the story's form, so typing does nothing here. Playground and the Docs-page examples
+ * above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025). The block has no interactive states of its own.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard(
+				[
+					{ label: 'empty · every rule unmet', password: '', policy: GALLERY_POLICY },
+					{ label: 'partially valid', password: 'password1', policy: GALLERY_POLICY },
+					{ label: 'compliant', password: 'CorrectHorse42', policy: GALLERY_POLICY },
+					{
+						label: 'SpecialCharacterRequired · partially valid',
+						password: 'Password1',
+						policy: { ...GALLERY_POLICY, specialCharacterRequired: true },
+					},
+				].map(({ label, password, policy }) => ({
+					label,
+					html: render({ password, ...policy }).innerHTML,
+				})),
+				{ direction: 'row', gap: 32, wrap: true }
+			).outerHTML
+		),
 };
