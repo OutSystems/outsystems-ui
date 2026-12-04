@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * SwipeEvents — a gesture utility (no visuals of its own). It attaches touch
@@ -8,8 +9,6 @@ import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_h
  */
 const meta: Meta = {
 	title: 'Patterns/Utilities/Swipe Events',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -123,32 +122,35 @@ export const BasicUsage: Story = {
 			},
 		},
 	},
-	render: () => {
-		const id = uid('swipe-area');
-		const template = `
-			<div style="display:grid;gap:12px;max-width:480px;">
-				<div ${osuiRoot(id)} style="${SURFACE_STYLE}">
-					<span data-arrow style="font-size:40px;line-height:1;" aria-hidden="true">☝</span>
-					<strong data-output>Swipe in any direction</strong>
-					<span style="font-size:12px;color:var(--color-neutral-7, #667);">Touch device or device emulation</span>
-				</div>
-				<ol data-log aria-live="polite" style="margin:0;padding-inline-start:20px;font-size:13px;min-height:4.5em;color:var(--color-neutral-8, #445);"></ol>
-			</div>`;
-		return renderPattern(template, (root, register) => {
-			const arrow = root.querySelector('[data-arrow]')!;
-			const out = root.querySelector('[data-output]')!;
-			const log = root.querySelector('[data-log]')!;
-			initSwipeEvents(id, register, (evt) => {
-				arrow.textContent = ARROWS[evt];
-				out.textContent = `${evt} fired`;
-				const entry = document.createElement('li');
-				entry.textContent = `${new Date().toLocaleTimeString()} — ${evt}`;
-				log.prepend(entry);
-				while (log.children.length > 4) log.lastElementChild?.remove();
-			});
-		});
-	},
+	render: () => renderSwipeArea(),
 };
+
+/** The Basic usage demo: a swipe surface that shows the last event and a short log. */
+function renderSwipeArea(): HTMLElement {
+	const id = uid('swipe-area');
+	const template = `
+		<div style="display:grid;gap:12px;max-width:480px;">
+			<div ${osuiRoot(id)} style="${SURFACE_STYLE}">
+				<span data-arrow style="font-size:40px;line-height:1;" aria-hidden="true">☝</span>
+				<strong data-output>Swipe in any direction</strong>
+				<span style="font-size:12px;color:var(--color-neutral-7, #667);">Touch device or device emulation</span>
+			</div>
+			<ol data-log aria-live="polite" style="margin:0;padding-inline-start:20px;font-size:13px;min-height:4.5em;color:var(--color-neutral-8, #445);"></ol>
+		</div>`;
+	return renderPattern(template, (root, register) => {
+		const arrow = root.querySelector('[data-arrow]')!;
+		const out = root.querySelector('[data-output]')!;
+		const log = root.querySelector('[data-log]')!;
+		initSwipeEvents(id, register, (evt) => {
+			arrow.textContent = ARROWS[evt];
+			out.textContent = `${evt} fired`;
+			const entry = document.createElement('li');
+			entry.textContent = `${new Date().toLocaleTimeString()} — ${evt}`;
+			log.prepend(entry);
+			while (log.children.length > 4) log.lastElementChild?.remove();
+		});
+	});
+}
 
 const INBOX = [
 	{
@@ -175,36 +177,65 @@ export const SwipeToDismiss: Story = {
 			},
 		},
 	},
-	render: () => {
-		const rows = INBOX.map((mail) => ({ ...mail, id: uid('swipe-row') }));
-		const rowMarkup = rows
-			.map(
-				(mail) => `
-				<div ${osuiRoot(mail.id)} data-row style="display:grid;gap:2px;padding:12px 16px;background:var(--color-neutral-0, #fff);border:1px solid var(--color-neutral-4, #ddd);border-radius:8px;user-select:none;touch-action:pan-y;transition:transform .25s ease, opacity .25s ease;">
-					<strong>${mail.from}</strong>
-					<span>${mail.subject}</span>
-					<span style="font-size:13px;color:var(--color-neutral-7, #667);">${mail.preview}</span>
-				</div>`
-			)
-			.join('');
-		const template = `
-			<div style="display:grid;gap:8px;max-width:480px;">
-				<p style="margin:0;font-size:13px;color:var(--color-neutral-7, #667);">Swipe a message left or right to archive it.</p>
-				<div data-list style="display:grid;gap:8px;">${rowMarkup}</div>
-				<p data-empty hidden style="margin:0;text-align:center;color:var(--color-neutral-7, #667);">Inbox zero.</p>
-				<button type="button" data-reset class="btn" style="justify-self:start;">Restore messages</button>
-			</div>`;
-		return renderPattern(template, (root, register) => {
-			const list = root.querySelector<HTMLElement>('[data-list]')!;
-			const empty = root.querySelector<HTMLElement>('[data-empty]')!;
-			const initialRows = list.innerHTML;
-			const ids = rows.map(({ id }) => id);
+	render: () => renderInbox(),
+};
+
+/** The Swipe to dismiss demo: one Swipe Events instance per inbox row. */
+function renderInbox(): HTMLElement {
+	const rows = INBOX.map((mail) => ({ ...mail, id: uid('swipe-row') }));
+	const rowMarkup = rows
+		.map(
+			(mail) => `
+			<div ${osuiRoot(mail.id)} data-row style="display:grid;gap:2px;padding:12px 16px;background:var(--color-neutral-0, #fff);border:1px solid var(--color-neutral-4, #ddd);border-radius:8px;user-select:none;touch-action:pan-y;transition:transform .25s ease, opacity .25s ease;">
+				<strong>${mail.from}</strong>
+				<span>${mail.subject}</span>
+				<span style="font-size:13px;color:var(--color-neutral-7, #667);">${mail.preview}</span>
+			</div>`
+		)
+		.join('');
+	const template = `
+		<div style="display:grid;gap:8px;max-width:480px;">
+			<p style="margin:0;font-size:13px;color:var(--color-neutral-7, #667);">Swipe a message left or right to archive it.</p>
+			<div data-list style="display:grid;gap:8px;">${rowMarkup}</div>
+			<p data-empty hidden style="margin:0;text-align:center;color:var(--color-neutral-7, #667);">Inbox zero.</p>
+			<button type="button" data-reset class="btn" style="justify-self:start;">Restore messages</button>
+		</div>`;
+	return renderPattern(template, (root, register) => {
+		const list = root.querySelector<HTMLElement>('[data-list]')!;
+		const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+		const initialRows = list.innerHTML;
+		const ids = rows.map(({ id }) => id);
+		wireInboxRows(root, ids, register, list, empty);
+		root.querySelector('[data-reset]')!.addEventListener('click', () => {
+			list.innerHTML = initialRows;
+			empty.hidden = true;
 			wireInboxRows(root, ids, register, list, empty);
-			root.querySelector('[data-reset]')!.addEventListener('click', () => {
-				list.innerHTML = initialRows;
-				empty.hidden = true;
-				wireInboxRows(root, ids, register, list, empty);
-			});
 		});
+	});
+}
+
+/**
+ * The one story Chromatic photographs for Swipe Events (light and dark). The utility has no
+ * visuals of its own, so the gallery shows the two demo targets at rest: the swipe surface and
+ * the swipe-to-dismiss inbox. Playground and the Docs-page examples above are not snapshotted
+ * (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). Gestures cannot be forced on
+ * a static canvas, so there are no pseudo-states.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const demos = [
+			{ label: 'swipe surface', el: renderSwipeArea() },
+			{ label: 'swipe to dismiss (one instance per row)', el: renderInbox() },
+		];
+		const board = labeledBoard(
+			demos.map(({ label }) => ({ label, html: '' })),
+			{ direction: 'row', gap: 32, wrap: true }
+		);
+		demos.forEach(({ el }, i) => {
+			el.style.width = '420px';
+			board.children[i].append(el);
+		});
+		return board;
 	},
 };
