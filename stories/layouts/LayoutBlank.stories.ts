@@ -1,6 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { extendedClassArgType } from '../_helpers/lowcode';
-import { type Device, deviceArgType, enableA11yArgType, layoutBlank, renderLayout } from './_shell';
+import {
+	type Device,
+	deviceArgType,
+	enableA11yArgType,
+	layoutBlank,
+	renderLayout,
+	renderLayoutGallery,
+} from './_shell';
 
 /**
  * LayoutBlank — "Adds a basic layout with a single placeholder." No header, menu or
@@ -25,8 +32,6 @@ const meta: Meta<Args> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { device: 'desktop', enableAccessibilityFeatures: false, extendedClass: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -36,7 +41,26 @@ const render = (args: Args) => renderLayout(layoutBlank(args), { device: args.de
 
 export const Playground: Story = { render };
 
-export const Phone: Story = {
-	args: { device: 'phone' },
-	render,
+const base: Args = meta.args as Args;
+
+/**
+ * The desktop story Chromatic photographs for Layout Blank (light and dark): the single
+ * content column with its desktop page gutter. Playground is not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The device is a body class, so the phone
+ * has its own gallery below. The layout has no interactive element of its own, so there is
+ * no pseudo-state to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => renderLayoutGallery([{ label: 'Desktop', template: layoutBlank(base) }], { device: 'desktop' }),
+};
+
+/**
+ * The phone story Chromatic photographs for Layout Blank (light and dark): the narrower page
+ * gutter. Its own story because the device is a body class shared by the whole canvas.
+ */
+export const GalleryPhone: Story = {
+	name: 'Gallery, phone',
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => renderLayoutGallery([{ label: 'Phone', template: layoutBlank(base) }], { device: 'phone' }),
 };
