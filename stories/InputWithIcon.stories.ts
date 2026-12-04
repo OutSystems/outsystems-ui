@@ -46,8 +46,6 @@ const meta: Meta<InputWithIconArgs> = {
 		extendedClass: extendedClassArgType,
 	},
 	args: { iconPosition: 'left', icon: 'ph-magnifying-glass', placeholder: 'Search…', extendedClass: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -175,17 +173,27 @@ function field(size: Size, state: State): string {
 }
 
 /**
- * Every size × state combination from the Figma spec sheet, laid out as a matrix.
+ * The one story Chromatic photographs for Input With Icon (light and dark): every size ×
+ * state combination from the Figma spec sheet (leading icon + trailing `search-actions`
+ * slot), then the icon docked right, with and without the error state. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025).
  *
- * `:hover` and `:focus` are re-declared against `[data-demo-state]` rather than
- * triggered for real — a static grid can't hold six hovers and three focuses at
- * once, and Chromatic snapshots can't hover at all. The demo rules deliberately
- * read the SAME `--osui-input-*` CSS API vars the real `:hover` / `:focus` rules
- * read, so they cannot drift from the component's actual values.
+ * Hover and focus are forced through `storybook-addon-pseudo-states` on the
+ * `[data-demo-state]` cells: the looks are the Input widget's own
+ * `.form-control[data-input]:hover` / `:focus-visible` rules, and a static grid can hold
+ * neither six hovers nor three focus rings. The hover row also hovers the trailing
+ * `search-actions` slot, which has its own `:hover` rule.
  */
-export const SpecMatrix: Story = {
-	name: 'Spec matrix (size × state)',
-	parameters: { controls: { disable: true } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ["[data-demo-state='hover'] .form-control[data-input]", "[data-demo-state='hover'] .search-actions"],
+			focusVisible: ["[data-demo-state='focus'] .form-control[data-input]"],
+		},
+	},
 	render: () =>
 		renderStatic(`
 			<style>
@@ -203,18 +211,6 @@ export const SpecMatrix: Story = {
 				}
 				.osui-iwi-matrix__row-head { padding-top: 26px; }
 				.osui-iwi-cell label[data-label] { display: block; }
-
-				/* Simulated interaction states — mirror of the real rules in
-				   _inputs-and-textareas.scss, driven by a data attribute so the
-				   whole matrix can render at once. */
-				.osui-iwi-cell[data-demo-state='hover'] .form-control[data-input] {
-					border-color: var(--osui-input-hover-border-color);
-				}
-				.osui-iwi-cell[data-demo-state='focus'] .form-control[data-input] {
-					border-color: var(--osui-input-focus-border-color);
-					box-shadow: 0 0 0 var(--token-border-size-050, 2px) var(--osui-input-focus-ring-color);
-					outline: none;
-				}
 			</style>
 			<div class="osui-iwi-matrix">
 				<div></div>
@@ -224,5 +220,9 @@ export const SpecMatrix: Story = {
 						<div class="osui-iwi-matrix__row-head">${state[0].toUpperCase()}${state.slice(1)}</div>
 						${SIZES.map((s) => field(s.key, state)).join('')}`
 				).join('')}
+				<div class="osui-iwi-matrix__row-head">Icon right</div>
+				${inputWithIcon({ icon: 'ph-calendar-blank', alignRight: true, placeholder: 'Delivery date' })}
+				${inputWithIcon({ icon: 'ph-calendar-blank', alignRight: true, value: '2026-12-04' })}
+				${inputWithIcon({ icon: 'ph-calendar-blank', alignRight: true, value: '2026-13-04', invalid: true })}
 			</div>`),
 };
