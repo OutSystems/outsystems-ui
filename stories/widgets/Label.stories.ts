@@ -20,12 +20,37 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Label',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
 	render: () => renderStatic(`<label data-label="" class=" mandatory" for="">Email address</label>`),
+};
+
+/** One labelled gallery cell. */
+const cell = (label: string, inner: string): string => `
+	<div style="display:flex;flex-direction:column;gap:8px;min-width:240px;">
+		<code style="font:12px/1.4 monospace;opacity:.7;">${label}</code>
+		${inner}
+	</div>`;
+
+/** Lays the cells out as a wrapping grid. */
+const grid = (cells: string[]): string =>
+	`<div style="display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start;">${cells.join('')}</div>`;
+
+/**
+ * The one story Chromatic photographs for the Label (light and dark): the plain label
+ * and the ` mandatory` className the widget emits when its target is mandatory, whose
+ * asterisk is drawn by `[data-label].mandatory:after` (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			grid([
+				cell('Default', `<label data-label="" class="" for="">Email address</label>`),
+				cell('Mandatory', `<label data-label="" class=" mandatory" for="">Email address</label>`),
+			])
+		),
 };
