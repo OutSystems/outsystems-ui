@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { cfg, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
+import { labeledBoard } from './_helpers/showcase';
 
 /** Video — the pattern root is a `<video>` element; it appends a `<source>` from URL. */
 interface VideoArgs {
@@ -27,8 +28,6 @@ const meta: Meta<VideoArgs> = {
 		muted: true,
 		loop: false,
 	},
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -205,3 +204,30 @@ function emptyUrlNote(): HTMLElement {
 	note.textContent = 'Paste the URL of an extension-less video endpoint into the URL control to run this story.';
 	return note;
 }
+
+/**
+ * The one story Chromatic photographs for Video (light and dark): the native player with the
+ * block defaults, without controls, with a poster image, and pinned to a fixed 320 × 180 size.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025); autoplay and the extension-less URL stories
+ * stay out because a playing or streaming frame is not a stable baseline. The player is the
+ * browser's native one, with no OutSystems UI hover or focus styling, so there are no
+ * pseudo-states to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () => {
+		const cells = [
+			{ label: 'defaults (Controls)', el: renderVideoDoc({}, 'width:360px;') },
+			{ label: 'Controls: False', el: renderVideoDoc({ Controls: false }, 'width:360px;') },
+			{ label: 'PosterURL', el: renderVideoDoc({ PosterURL: DEMO_POSTER_URL }, 'width:360px;') },
+			{ label: 'Width 320 · Height 180', el: renderVideoDoc({ Width: '320', Height: '180' }, '') },
+		];
+		const board = labeledBoard(
+			cells.map(({ label }) => ({ label, html: '' })),
+			{ direction: 'row', gap: 32, wrap: true }
+		);
+		cells.forEach(({ el }, i) => board.children[i].append(el));
+		return board;
+	},
+};
