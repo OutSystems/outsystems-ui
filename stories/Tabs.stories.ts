@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Tabs — parent with TabsHeaderItem + TabsContentItem children.
@@ -263,12 +263,10 @@ interface TabsCell {
 function tabsMarkup(tabsId: string, headerIds: string[], contentIds: string[], cell: TabsCell): string {
 	const headers = cell.labels
 		.map((label, i) => {
-			const pseudo =
-				cell.hoverTab === i
-					? ' data-pseudo="tabs-hover"'
-					: cell.focusTab === i
-						? ' data-pseudo="tabs-focus"'
-						: '';
+			let hook = '';
+			if (cell.hoverTab === i) hook = 'tabs-hover';
+			else if (cell.focusTab === i) hook = 'tabs-focus';
+			const pseudo = dataPseudo(hook);
 			return `<div id="${headerIds[i]}" data-block="osui"><button name="${headerIds[i]}" class="osui-tabs__header-item" data-tab="${i}" role="tab" type="button"${pseudo}>${label}</button></div>`;
 		})
 		.join('');

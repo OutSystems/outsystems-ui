@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createAndInit, osuiRoot, renderPattern, uid } from './_helpers/osui';
+import { createAndInit, dataPseudo, osuiRoot, renderPattern, uid } from './_helpers/osui';
 import { extendedClassArgType } from './_helpers/lowcode';
 import { labeledBoard } from './_helpers/showcase';
 
@@ -24,7 +24,7 @@ type SearchArgs = { extendedClass: string };
 
 function searchField(id: string, value = '', pseudo = ''): string {
 	const valueAttr = value ? ` value="${value}"` : '';
-	const pseudoAttr = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const pseudoAttr = dataPseudo(pseudo);
 	return `
 		<div ${osuiRoot(id)} class="osui-search"${pseudoAttr} style="width:280px;">
 			<div class="osui-search__input">

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { Patterns, renderPattern, uid } from './_helpers/osui';
+import { dataPseudo, Patterns, renderPattern, uid } from './_helpers/osui';
 import { dropdownMarkup, initDropdown, pinDropdownOpen } from './_helpers/dropdown';
 import { labeledBoard } from './_helpers/showcase';
 
@@ -181,7 +181,7 @@ export const Gallery: Story = {
 		const board = labeledBoard(
 			entries.map(({ label, id, open, pseudo }) => ({
 				label,
-				html: `<div style="width:280px;${open ? 'height:280px;' : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${dropdownMarkup(id, 'tags')}</div>`,
+				html: `<div style="width:280px;${open ? 'height:280px;' : ''}"${dataPseudo(pseudo)}>${dropdownMarkup(id, 'tags')}</div>`,
 			})),
 			{ direction: 'row', gap: 24, wrap: true }
 		);

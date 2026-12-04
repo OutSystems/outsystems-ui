@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
@@ -181,7 +181,7 @@ export const Gallery: Story = {
 		const closedEntries = closed.map((v) => ({ ...v, id: uid('timepicker') }));
 		const openEntries = open.map((v) => ({ ...v, id: uid('timepicker') }));
 		const cell = (id: string, pseudo = ''): string =>
-			`<div style="width:300px;"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${timePickerMarkup(id)}</div>`;
+			`<div style="width:300px;"${dataPseudo(pseudo)}>${timePickerMarkup(id)}</div>`;
 		const root = sectionedBoard([
 			{
 				title: 'Closed',

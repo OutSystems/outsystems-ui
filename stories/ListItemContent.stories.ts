@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { dataPseudo, renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
 
 /**
@@ -73,7 +73,7 @@ const caretRight = `<i class="icon ph ph-caret-right" aria-hidden="true"></i>`;
 
 function listItemRow(selected: boolean, title: string, text: string, pseudo = ''): string {
 	return `
-	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${dataPseudo(pseudo)}>
 		<div class="list-item-content">
 			<div class="list-item-content-left">${avatar(title)}</div>
 			<div class="list-item-content-center">

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderStatic } from '../_helpers/osui';
 
 /**
  * Table Records — the OutSystems platform **widget** (`TableRecords` from
@@ -60,7 +60,7 @@ const grid = (cells: string[]): string =>
 
 /** A row with the classes and pseudo hook a given state adds. */
 const stateRow = (name: string, status: string, email: string, cls = '', pseudo = '') => `
-	<tr class="table-row${cls ? ` ${cls}` : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+	<tr class="table-row${cls ? ` ${cls}` : ''}"${dataPseudo(pseudo)}>
 		<td data-header="Name">${name}</td>
 		<td data-header="Status">${status}</td>
 		<td data-header="Email" class="table-cell-secondary">${email}</td>

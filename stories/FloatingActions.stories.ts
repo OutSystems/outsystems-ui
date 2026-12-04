@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic, uid } from './_helpers/osui';
+import { dataPseudo, renderStatic, uid } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
 import { labeledBoard } from './_helpers/showcase';
 import { phoneFrame, phoneList, PHONE_WIDTH } from './_helpers/phone';
@@ -105,14 +105,9 @@ function floatingActionsMarkup(
 ): string {
 	// Items animate bottom→top: the item closest to the FAB gets --delay: 1.
 	const items = ACTIONS.map(([label, icon], i) =>
-		itemMarkup(
-			label,
-			icon,
-			ACTIONS.length - i,
-			pseudo?.startsWith('item-') && i === 0 ? ` data-pseudo="${pseudo}"` : ''
-		)
+		itemMarkup(label, icon, ACTIONS.length - i, dataPseudo(pseudo?.startsWith('item-') && i === 0 && pseudo))
 	).join('');
-	const fabPseudo = pseudo?.startsWith('fab-') ? ` data-pseudo="${pseudo}"` : '';
+	const fabPseudo = dataPseudo(pseudo?.startsWith('fab-') && pseudo);
 	const stack = `
 		<div class="${cls('floating-overlay', withOverlay && isExpanded && 'is--open')}"></div>
 		<div id="${uid('floating-actions')}" class="${cls('floating-actions-wrapper', isExpanded && 'is--open', extendedClass)}">

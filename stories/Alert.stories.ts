@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { dataPseudo, renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
 import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
@@ -21,7 +21,7 @@ const ALERT_TYPES_DOC = ['success', 'info', 'warning', 'error'] as const;
 
 function alertMarkup(type: string, message: string, vivid = false, style = '', pseudo = ''): string {
 	return `
-		<div class="${cls('alert', `alert-${type}`, vivid && 'vivid')}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0"${style ? ` style="${style}"` : ''}${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+		<div class="${cls('alert', `alert-${type}`, vivid && 'vivid')}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0"${style ? ` style="${style}"` : ''}${dataPseudo(pseudo)}>
 			<div class="alert-icon OSInline" aria-hidden="true"></div>
 			<div class="alert-message"><span>${message}</span></div>
 		</div>`;

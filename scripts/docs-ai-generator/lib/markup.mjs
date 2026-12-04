@@ -132,6 +132,61 @@ function interpolate(expr, helpers, depth) {
 const isGalleryName = (/** @type {string} */ name) => /^Gallery[A-Z]?\w*$/.test(name);
 
 /**
+ * Names a top-level statement declares: a function's name, or each identifier of a variable statement.
+ * @param {ts.Statement} stmt
+ * @returns {Array<[string, ts.Node]>}
+ */
+function declaredNames(stmt) {
+	if (ts.isFunctionDeclaration(stmt) && stmt.name) return [[stmt.name.text, stmt]];
+	if (!ts.isVariableStatement(stmt)) return [];
+	return stmt.declarationList.declarations
+		.filter((d) => ts.isIdentifier(d.name))
+		.map((d) => [/** @type {ts.Identifier} */ (d.name).text, d]);
+}
+
+/**
+ * For each top-level name, the top-level declarations that reference it ('' = module scope or a
+ * statement declaring several names).
+ * @param {ts.SourceFile} sf
+ * @param {Map<string, ts.Node>} decls
+ * @returns {Map<string, Set<string>>}
+ */
+function topLevelReferrers(sf, decls) {
+	/** @type {Map<string, Set<string>>} */
+	const referrers = new Map();
+	for (const stmt of sf.statements) {
+		const own = declaredNames(stmt);
+		const owner = own.length === 1 ? own[0][0] : '';
+		walk(stmt, (n) => {
+			if (!ts.isIdentifier(n) || n.text === owner) return;
+			const decl = decls.get(n.text);
+			if (!decl || /** @type {any} */ (decl).name === n) return;
+			if (!referrers.has(n.text)) referrers.set(n.text, new Set());
+			referrers.get(n.text)?.add(owner);
+		});
+	}
+	return referrers;
+}
+
+/**
+ * Grows `galleryOnly` with every name referenced from nowhere but names already in it.
+ * @param {Set<string>} galleryOnly
+ * @param {Map<string, Set<string>>} referrers
+ */
+function closeOverGalleryOnly(galleryOnly, referrers) {
+	const onlyFromGalleries = (/** @type {Set<string>} */ from) => [...from].every((r) => galleryOnly.has(r));
+	let grew = true;
+	while (grew) {
+		grew = false;
+		for (const [name, from] of referrers) {
+			if (galleryOnly.has(name) || !from.size || !onlyFromGalleries(from)) continue;
+			galleryOnly.add(name);
+			grew = true;
+		}
+	}
+}
+
+/**
  * Source ranges that exist only to build the Chromatic galleries: every `export const Gallery*`
  * declaration, plus each top-level helper referenced from nowhere but those declarations (or other
  * gallery-only helpers). A gallery tiles many instances inside labelled wrapper cells, so its markup
@@ -140,47 +195,10 @@ const isGalleryName = (/** @type {string} */ name) => /^Gallery[A-Z]?\w*$/.test(
  * @returns {Array<[number, number]>}
  */
 function galleryOnlyRanges(sf) {
-	/** @type {Map<string, ts.Node>} top-level declarations by name */
-	const decls = new Map();
-	for (const stmt of sf.statements) {
-		if (ts.isFunctionDeclaration(stmt) && stmt.name) decls.set(stmt.name.text, stmt);
-		else if (ts.isVariableStatement(stmt)) {
-			for (const d of stmt.declarationList.declarations) {
-				if (ts.isIdentifier(d.name)) decls.set(d.name.text, d);
-			}
-		}
-	}
-	/** @type {Set<string>} */
+	const decls = new Map(sf.statements.flatMap(declaredNames));
 	const galleryOnly = new Set([...decls.keys()].filter(isGalleryName));
 	if (!galleryOnly.size) return [];
-	/** @type {Map<string, Set<string>>} name -> top-level declarations that reference it ('' = module scope) */
-	const referrers = new Map();
-	for (const stmt of sf.statements) {
-		/** @type {string[]} */
-		const owners = [];
-		if (ts.isFunctionDeclaration(stmt) && stmt.name) owners.push(stmt.name.text);
-		else if (ts.isVariableStatement(stmt)) {
-			stmt.declarationList.declarations.forEach((d) => ts.isIdentifier(d.name) && owners.push(d.name.text));
-		}
-		const owner = owners.length === 1 ? owners[0] : '';
-		walk(stmt, (n) => {
-			if (!ts.isIdentifier(n) || !decls.has(n.text) || n.text === owner) return;
-			if (decls.get(n.text)?.name === n) return;
-			if (!referrers.has(n.text)) referrers.set(n.text, new Set());
-			referrers.get(n.text)?.add(owner);
-		});
-	}
-	let grew = true;
-	while (grew) {
-		grew = false;
-		for (const [name, from] of referrers) {
-			if (galleryOnly.has(name) || !from.size) continue;
-			if ([...from].every((r) => galleryOnly.has(r))) {
-				galleryOnly.add(name);
-				grew = true;
-			}
-		}
-	}
+	closeOverGalleryOnly(galleryOnly, topLevelReferrers(sf, decls));
 	return [...galleryOnly].map((name) => {
 		const node = /** @type {ts.Node} */ (decls.get(name));
 		return [node.getStart(sf), node.getEnd()];

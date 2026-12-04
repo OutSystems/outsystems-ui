@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { dataPseudo, renderStatic } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 
 /** Table — shipped: `table.table` (role=grid) > thead > `tr.table-header` > `th.sortable` (+ `.sortable-icon`); tbody > `tr.table-row` > `td[data-header]`. */
@@ -114,10 +114,10 @@ const miniTable = (headerCells: string, bodyRows: string) => `
 	</table>`;
 
 const th = (label: string, sorted = false, pseudo = '') =>
-	`<th class="sortable ${sorted ? 'sorted' : ''}" tabindex="0"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${label}<div class="sortable-icon"></div></th>`;
+	`<th class="sortable ${sorted ? 'sorted' : ''}" tabindex="0"${dataPseudo(pseudo)}>${label}<div class="sortable-icon"></div></th>`;
 
 const miniRow = (name: string, status: string, rowClass = '', pseudo = '') =>
-	`<tr class="table-row ${rowClass}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}><td data-header="Name">${name}</td><td data-header="Status">${status}</td></tr>`;
+	`<tr class="table-row ${rowClass}"${dataPseudo(pseudo)}><td data-header="Name">${name}</td><td data-header="Status">${status}</td></tr>`;
 
 /**
  * The one story Chromatic photographs for Table (light and dark): the default table,

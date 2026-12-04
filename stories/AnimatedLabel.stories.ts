@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createAndInit, osuiRoot, renderPattern, uid } from './_helpers/osui';
+import { createAndInit, dataPseudo, osuiRoot, renderPattern, uid } from './_helpers/osui';
 
 const meta: Meta = {
 	title: 'Patterns/Interaction/Animated Label',
@@ -35,7 +35,7 @@ function animatedLabel({
 	const inputId = `${id}-input`;
 	const controlClass = invalid ? 'form-control not-valid' : 'form-control';
 	const template = `
-		<div ${osuiRoot(id)} class="animated-label"${pseudo ? ` data-pseudo="${pseudo}"` : ''} style="max-width:280px;">
+		<div ${osuiRoot(id)} class="animated-label"${dataPseudo(pseudo)} style="max-width:280px;">
 			<div class="animated-label-text"><label for="${inputId}" data-label>${label}</label></div>
 			<div class="animated-label-input">
 				<input id="${inputId}" class="${controlClass}" type="text" data-input value="${value}" ${disabled ? 'disabled' : ''} />

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderStatic } from '../_helpers/osui';
 
 /**
  * List + List Item — the two OutSystems platform **widgets** rendered together,
@@ -48,9 +48,7 @@ const avatar = (title: string): string => `
 const caretRight = `<i class="icon ph ph-caret-right" aria-hidden="true"></i>`;
 
 const item = (selected: boolean, title: string, text: string, pseudo = ''): string => `
-	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${
-		pseudo ? ` data-pseudo="${pseudo}"` : ''
-	}>
+	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${dataPseudo(pseudo)}>
 		<div class="list-item-content">
 			<div class="list-item-content-left">${avatar(title)}</div>
 			<div class="list-item-content-center">

@@ -255,17 +255,17 @@ export const Gallery: Story = {
 		renderStatic(
 			labeledBoard(
 				[
-					{ label: 'empty · every rule unmet', password: '', policy: GALLERY_POLICY },
-					{ label: 'partially valid', password: 'password1', policy: GALLERY_POLICY },
-					{ label: 'compliant', password: 'CorrectHorse42', policy: GALLERY_POLICY },
+					{ label: 'empty · every rule unmet', typed: '', policy: GALLERY_POLICY },
+					{ label: 'partially valid', typed: 'password1', policy: GALLERY_POLICY },
+					{ label: 'compliant', typed: 'CorrectHorse42', policy: GALLERY_POLICY },
 					{
 						label: 'SpecialCharacterRequired · partially valid',
-						password: 'Password1',
+						typed: 'Password1',
 						policy: { ...GALLERY_POLICY, specialCharacterRequired: true },
 					},
-				].map(({ label, password, policy }) => ({
+				].map(({ label, typed, policy }) => ({
 					label,
-					html: render({ password, ...policy }).innerHTML,
+					html: render({ password: typed, ...policy }).innerHTML,
 				})),
 				{ direction: 'row', gap: 32, wrap: true }
 			).outerHTML

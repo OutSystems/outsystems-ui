@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 import { phoneFrame, phoneList } from './_helpers/phone';
 
@@ -52,7 +52,7 @@ type Story = StoryObj<BottomSheetArgs>;
  * into the sheet and would scroll a docs page to it on load.
  */
 function sheetMarkup(id: string, title: string, content: string, open = false, pseudo = ''): string {
-	const pseudoAttr = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const pseudoAttr = dataPseudo(pseudo);
 	return `
 		<div ${osuiRoot(id)} class="osui-bottom-sheet${open ? ' osui-bottom-sheet--is-open' : ''}"${pseudoAttr} aria-hidden="${!open}" tabindex="-1">
 			<div class="osui-bottom-sheet__header">

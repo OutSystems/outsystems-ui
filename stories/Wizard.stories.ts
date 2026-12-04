@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Wizard (parent) + WizardItem (children) — the TS pattern that replaced the old
@@ -58,7 +58,7 @@ const EMPTY_STEPS: Array<[WizardItemStatus, string, string]> = STEPS.map(
 // and WizardItem applies roles/click handling to that wrapper element.
 function itemMarkup(id: string, glyph: string, label: string, pseudo = ''): string {
 	return `
-		<div id="${id}" data-block="WizardItem.WizardItem"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+		<div id="${id}" data-block="WizardItem.WizardItem"${dataPseudo(pseudo)}>
 			<div name="${id}" class="osui-wizard-item">
 				<div class="osui-wizard-item-icon-wrapper">
 					<div class="osui-wizard-item-icon">${glyph}</div>

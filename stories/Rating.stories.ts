@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createAndInit, osuiRoot, renderPattern, uid } from './_helpers/osui';
+import { createAndInit, dataPseudo, osuiRoot, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Rating — root class is `.rating` (NOT `.osui-rating`). It generates its radio
@@ -47,7 +47,7 @@ export default meta;
 type Story = StoryObj<RatingArgs>;
 
 function ratingMarkup(id: string, pseudo = ''): string {
-	const pseudoAttr = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const pseudoAttr = dataPseudo(pseudo);
 	return `
 		<div ${osuiRoot(id)} class="rating"${pseudoAttr}>
 			${ICON_STATES}

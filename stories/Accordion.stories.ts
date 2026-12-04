@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { backgroundClass, cls, lightTextClass } from './_helpers/lowcode';
-import { cfg, osuiRoot, Patterns, Register, renderPattern, uid } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, Register, renderPattern, uid } from './_helpers/osui';
 
 /**
  * Accordion (parent) + AccordionItem (children).
@@ -35,7 +35,7 @@ const FAQ: Array<[string, string]> = [
 // `:not(:first-child) > .osui-accordion-item` (border-top between items), so the
 // wrapper must be a real element — collapsing it onto the item kills the dividers.
 function itemMarkup(id: string, title: string, body: string, customIcon = '', pseudo = ''): string {
-	const hook = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const hook = dataPseudo(pseudo);
 	return `
 		<div id="${id}" data-block="osui">
 			<div name="${id}" class="osui-accordion-item"${hook}>

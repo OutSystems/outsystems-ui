@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 
 /**
@@ -90,7 +90,7 @@ function serverSideMarkup(id: string, itemIds: string[], minHeight = 320, pseudo
 	).join('');
 
 	return `
-		<div style="max-width: 280px; min-height: ${minHeight}px;"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+		<div style="max-width: 280px; min-height: ${minHeight}px;"${dataPseudo(pseudo)}>
 			<div ${osuiRoot(id)} class="osui-dropdown-serverside">
 				<div class="osui-dropdown-serverside__selected-values-wrapper" tabindex="0">
 					<div class="osui-dropdown-serverside__selected-values">

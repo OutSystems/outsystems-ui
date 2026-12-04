@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderPattern, renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderPattern, renderStatic } from '../_helpers/osui';
 
 /**
  * Dropdown — the OutSystems platform **widget**, transcribed to static markup
@@ -57,7 +57,7 @@ const nativeSelect = (
 	<div id="${id}-container" class="dropdown-container${opts.invalid ? ' not-valid' : ''}" data-dropdown="">
 		<select class="dropdown-display " aria-disabled="${opts.disabled ? 'true' : 'false'}" id="${id}"${
 			opts.disabled ? ' disabled=""' : ''
-		}${opts.pseudo ? ` data-pseudo="${opts.pseudo}"` : ''}>
+		}${dataPseudo(opts.pseudo)}>
 			<option value="-1">${EMPTY_LABEL}</option>
 			${OPTIONS.map((o, i) => `<option value="${i}"${i === selectedIndex ? ' selected=""' : ''}>${o}</option>`).join(
 				'\n\t\t\t'
@@ -67,7 +67,7 @@ const nativeSelect = (
 
 const customDisplay = (value: string, opts: { invalid?: boolean; pseudo?: string } = {}) => `
 	<div data-dropdown="" class="dropdown-container${opts.invalid ? ' not-valid' : ''}">
-		<div class="dropdown-display" tabindex="0"${opts.pseudo ? ` data-pseudo="${opts.pseudo}"` : ''}>
+		<div class="dropdown-display" tabindex="0"${dataPseudo(opts.pseudo)}>
 			<div class="dropdown-display-content">${value}</div>
 		</div>
 	</div>`;
@@ -78,7 +78,7 @@ const customList = (selected: string, rowPseudo: Record<string, string> = {}) =>
 		<div class="scrollable-list scrollable-list-with-scroll">
 			<div class="dropdown-popup-row drowpdown-empty-value-row " tabindex="0"><span>${EMPTY_LABEL}</span></div>
 			${OPTIONS.map((o) => {
-				const pseudo = rowPseudo[o] ? ` data-pseudo="${rowPseudo[o]}"` : '';
+				const pseudo = dataPseudo(rowPseudo[o]);
 				return o === selected
 					? `<div class="dropdown-popup-row dropdown-popup-row-selected" tabindex="0"${pseudo}>${o}</div>`
 					: `<div class="dropdown-popup-row"${pseudo}>${o}</div>`;

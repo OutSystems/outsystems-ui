@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { dataPseudo, renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
 
 /**
@@ -40,7 +40,7 @@ function titleMarkup({ label, href, icon, pseudo }: Crumb): string {
 	const text = icon
 		? `<i class="icon ph ${icon} margin-right-xs" aria-hidden="true"></i><span>${label}</span>`
 		: label;
-	const hook = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const hook = dataPseudo(pseudo);
 	return href ? `<a href="${href}"${hook}>${text}</a>` : `<span>${text}</span>`;
 }
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 
 /**
  * SectionIndex — anchor-nav whose items (SectionIndexItem) smooth-scroll to a
@@ -69,9 +69,9 @@ function sectionIndexParts(
 	const items = sections
 		.map(
 			({ title }, i) =>
-				`<div ${osuiRoot(itemIds[i])} class="osui-section-index-item" data-item="${targetIds[i]}"${
-					pseudos[i] ? ` data-pseudo="${pseudos[i]}"` : ''
-				}>${title}</div>`
+				`<div ${osuiRoot(itemIds[i])} class="osui-section-index-item" data-item="${targetIds[i]}"${dataPseudo(
+					pseudos[i]
+				)}>${title}</div>`
 		)
 		.join('');
 	const targets = sections

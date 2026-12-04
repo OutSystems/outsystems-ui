@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createAndInit, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { createAndInit, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard, sectionedBoard, type BoardOptions } from './_helpers/showcase';
 
 /**
@@ -91,9 +91,9 @@ function overflowMenuMarkup(id: string, icon: string, menuItems = ITEMS, title =
 		.join('');
 	return `
 		<div ${osuiRoot(id)} class="osui-overflow-menu">
-			<button class="osui-overflow-menu__trigger btn" type="button" aria-label="More actions"${
-				triggerPseudo ? ` data-pseudo="${triggerPseudo}"` : ''
-			}><i class="icon ph ${icon}"></i></button>
+			<button class="osui-overflow-menu__trigger btn" type="button" aria-label="More actions"${dataPseudo(
+				triggerPseudo
+			)}><i class="icon ph ${icon}"></i></button>
 			<div class="osui-overflow-menu__balloon osui-balloon" id="${id}-balloon">
 				<nav class="display-flex flex-direction-column">
 					<span class="text-uppercase text-neutral-7 font-semi-bold padding-x-base padding-top-base font-size-xs margin-bottom-s" aria-hidden="true">

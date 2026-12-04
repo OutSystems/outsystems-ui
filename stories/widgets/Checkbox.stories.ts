@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderStatic } from '../_helpers/osui';
 
 /**
  * Checkbox — the OutSystems platform **widget**, transcribed to static markup
@@ -27,7 +27,7 @@ const checkbox = (id: string, label: string, checked: boolean, disabled = false,
 	<span style="display:flex;align-items:center;gap:8px;">
 		<input data-checkbox="" class="" type="checkbox" id="${id}"${checked ? ' checked=""' : ''}${
 			disabled ? ' disabled=""' : ''
-		}${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
+		}${dataPseudo(pseudo)}>
 		<label data-label="" for="${id}">${label}</label>
 	</span>`;
 

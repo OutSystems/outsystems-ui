@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { osuiRoot, renderPattern, uid } from './_helpers/osui';
+import { dataPseudo, osuiRoot, renderPattern, uid } from './_helpers/osui';
 import {
 	COLOR_SECTIONS,
 	COLOR_SWATCHES,
@@ -250,7 +250,7 @@ export const Gallery: Story = {
 							label: cell.label,
 							html: barMarkup(cell.id, cell.content).replace(
 								'class="osui-progress-bar"',
-								`class="osui-progress-bar"${cell.pseudo ? ` data-pseudo="${cell.pseudo}"` : ''}`
+								`class="osui-progress-bar"${dataPseudo(cell.pseudo)}`
 							),
 						})),
 					{ direction: 'row', wrap: true }
