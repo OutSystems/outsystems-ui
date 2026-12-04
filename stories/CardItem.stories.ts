@@ -2,17 +2,14 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { detailItemMarkup, metricDetailItemMarkup } from './_helpers/card-markup';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Card Item — list row with left, center and right slots. Controls mirror the low-code
  * input parameters of the `CardItem` block (ExtendedClass); class mappings from
  * src/scss/04-patterns/02-content/_card-item.scss.
  */
-const meta: Meta = {
-	title: 'Patterns/Content/Card Item',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
-};
+const meta: Meta = { title: 'Patterns/Content/Card Item' };
 export default meta;
 
 type ItemArgs = { extendedClass: string };
@@ -60,4 +57,21 @@ export const MetricRow: Story = {
 		},
 	},
 	render: () => renderStatic(metricDetailItemMarkup()),
+};
+
+/**
+ * The one story Chromatic photographs for Card Item (light and dark): the avatar row
+ * and the metric row on one canvas. Playground and the Docs-page examples above are
+ * not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). The
+ * row has no interactive states of its own.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard([
+				{ label: 'Avatar row', html: detailItemMarkup() },
+				{ label: 'Metric row', html: metricDetailItemMarkup() },
+			]).outerHTML
+		),
 };
