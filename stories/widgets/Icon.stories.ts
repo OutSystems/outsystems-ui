@@ -37,8 +37,6 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Icon',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -55,6 +53,21 @@ const row = (label: string, icons: string) => `
 	</div>`;
 
 export const Default: Story = {
+	render: () =>
+		renderStatic(`
+			<div style="display:flex;flex-direction:column;gap:16px;">
+				${row('fa fa-*', ['star', 'bell', 'check', 'cog'].map(faIcon).join('\n\t\t\t\t'))}
+				${row('ph ph-*', ['star', 'bell', 'check', 'gear'].map(phIcon).join('\n\t\t\t\t'))}
+			</div>`),
+};
+
+/**
+ * The one story Chromatic photographs for the Icon widget (light and dark). The widget
+ * emits no size class and has no states, so this is the Default render: the FontAwesome
+ * row it actually emits and the Phosphor row an app on that library renders (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(`
 			<div style="display:flex;flex-direction:column;gap:16px;">
