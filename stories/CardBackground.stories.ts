@@ -2,17 +2,14 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { basicBackgroundCardMarkup, imageBackgroundCardMarkup } from './_helpers/card-markup';
 import { renderStatic } from './_helpers/osui';
 import { cls, COLOR_OPTIONS, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Card Background — hero tile with an image layer and a colour overlay. Controls mirror
  * the low-code input parameters of the `CardBackground` block (Color, MinHeight,
  * ExtendedClass); class mappings from src/scss/04-patterns/02-content/_card-background.scss.
  */
-const meta: Meta = {
-	title: 'Patterns/Content/Card Background',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
-};
+const meta: Meta = { title: 'Patterns/Content/Card Background' };
 export default meta;
 
 type BackgroundArgs = { color: string; minHeight: number; extendedClass: string };
@@ -70,4 +67,26 @@ export const BackgroundImage: Story = {
 		},
 	},
 	render: () => renderStatic(imageBackgroundCardMarkup()),
+};
+
+/**
+ * The one story Chromatic photographs for Card Background (light and dark): the
+ * composed card with a primary overlay, a secondary overlay, and the full-bleed
+ * image with a red overlay, on one canvas. Playground and the Docs-page examples
+ * above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025). The card has no interactive states of its own.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard(
+				[
+					{ label: 'Color: primary', html: basicBackgroundCardMarkup() },
+					{ label: 'Color: secondary', html: basicBackgroundCardMarkup('secondary') },
+					{ label: 'Background image', html: imageBackgroundCardMarkup() },
+				],
+				{ direction: 'row', gap: 24, wrap: true }
+			).outerHTML
+		),
 };
