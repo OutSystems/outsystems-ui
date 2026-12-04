@@ -4,7 +4,7 @@
 
 ## Status
 
-Accepted — the allow-list, the draft-PR skip and the Tabs pilot are implemented (ROU-13257). The gallery rollout across the remaining story files is in progress behind the allow-list, one file per PR; the TurboSnap options in §C are deferred until it lands.
+Accepted — implemented (ROU-13257): the allow-list, the draft-PR skip, the Tabs pilot and the gallery rollout across every story file. 96 of 389 stories are opted in, 192 snapshots per build instead of 726. The dark-mode question in §B and the TurboSnap options in §C are deferred.
 
 ## Context
 
@@ -32,7 +32,7 @@ The proposal that holds (Nuno Costa, #osui, 2026-12-02) is to fold each componen
 - The monthly bill has to fit the plan without losing coverage of a component's states.
 - A green check must still mean the relevant stories were compared (ADR-0004, ADR-0008): no lever may reintroduce a silent no-op build.
 - The switch must not move the baseline: the first build after it has to capture the same 726 so reviewers can trust every later diff.
-- The rewrite is weeks of work across 84 story files, so it must land incrementally, one file per PR, with the bill falling as it goes.
+- The rewrite spans 88 story files, so the baseline must stay reviewable: one commit per component, each gallery checked in light and dark before it is opted in.
 - Dark mode found real regressions before merge (ROU-13201); halving the bill by dropping it from PR builds is a coverage trade, not a free saving.
 
 ## Considered Options
@@ -68,7 +68,15 @@ Implemented:
 - `.github/workflows/chromatic.yaml`: the job carries `if: ${{ !github.event.pull_request.draft }}` and `ready_for_review` is a `pull_request` trigger.
 - `CONTRIBUTING.md` records the convention; `.storybook/main.ts`'s comment no longer claims `docs-example` stories are snapshotted.
 
-Rollout rule for the remaining files, highest snapshot count first (Accordion 9, Side Menu 8, User Avatar 8, Carousel 8, then the sevens): one PR per file moves the opt-in from the meta to a `Gallery` story; overlay and phone-frame patterns (Sidebar, Bottom Sheet, Action Sheet, Notification, Tooltip, Balloon, open Dropdown lists, …) get one closed gallery plus one story per open state; provider patterns (Date Picker, Dropdown, Range Slider, Carousel, …) keep their `chromatic.delay` on the gallery and rely on `uid` for unique ids per instance; pseudo-states are added as part of the rewrite, not as a separate pass. ADR-0008's capture guard keeps every PR honest: a file whose opt-in was dropped by mistake makes a `src/` change capture nothing and fails the build.
+The rollout then converted the other 87 story files the same way, on the same branch, one commit per component:
+
+- Every file has one `Gallery` story, its last export, and the meta-level opt-in is gone. Old variant stories were deleted only when the gallery covers them, they are not `Playground` or a Docs-page example, and nothing references them; the `States` stories that Docs pages embed (Button Loading, the three Dropdowns) stay.
+- **Fewer extra stories than planned.** The plan expected two to four stories for each overlay and phone-frame pattern. A frame with `transform: translateZ(0)` contains a `position: fixed` panel, so Sidebar, Bottom Sheet, Action Sheet, Notification, Tooltip, Floating Actions and the open picker and dropdown lists tile on one canvas. Eight extra stories remain: Lightbox Image `GalleryOpen` (its overlay covers the page), and `GalleryTablet` / `GalleryPhone` for the Layout, Side Menu and Top Menu layouts plus `GalleryPhone` for Layout Blank, because the device is a body class shared by the whole canvas.
+- **Pseudo-states** were added wherever the compiled CSS has a `:hover`, `:active` or `:focus-*` rule (step 5 of the plan). Where the element is created by `Initialize` or by a provider after the addon has applied its `pseudo` parameter (Rating's stars, Splide's arrows and dots, noUiSlider's handles), the gallery's init adds the addon's own `pseudo-*` classes; the addon's rewritten stylesheet then styles them from the compiled CSS. This depends on the addon's internal class names.
+- **Not forced:** Virtual Select highlights the hovered option with a `focused` class set from JS, not `:hover`, so the Dropdown galleries show no option hover.
+- The agent docs generator (`scripts/docs-ai-generator/lib/markup.mjs`) skips the `Gallery*` exports and the helpers only they reference when it picks a pattern's markup skeleton: a gallery's markup is the snapshot board, not the DOM an agent must emit.
+
+ADR-0008's capture guard still keeps every PR honest: a file whose opt-in was dropped by mistake makes a `src/` change capture nothing and fails the build.
 
 Positive consequences:
 
@@ -91,4 +99,4 @@ Negative consequences:
 
 ## Date
 
-2026-12-03
+2026-12-03 (rollout completed 2026-12-04)

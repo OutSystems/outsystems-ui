@@ -365,9 +365,9 @@ const preview: Preview = {
 			// Allow-list: no story is snapshotted unless it opts in with
 			// `chromatic: { disableSnapshot: false }` (ADR-0025, ROU-13257). Chromatic
 			// bills a disabled story at zero, so the bill is the opted-in set × modes.
-			// Every story file still opts its whole meta in while it has not been
-			// rewritten to the gallery shape; a rewritten file opts in only its
-			// `Gallery` story (see Tabs). Playground and the Docs-page examples
+			// Each story file opts in only its `Gallery` story (plus a `Gallery*`
+			// story per state that cannot share its canvas, e.g. the layouts'
+			// tablet / phone galleries). Playground and the Docs-page examples
 			// (`docs-example`) stay in Storybook for controls and documentation but
 			// are not photographed. Storybook tags cannot drive Chromatic parameters,
 			// which is why this is a parameter and not a tag.
