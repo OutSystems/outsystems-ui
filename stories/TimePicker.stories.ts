@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * TimePicker — Flatpickr provider. `Create(id, configs, 'flatpickr')`.
@@ -27,8 +27,6 @@ const meta: Meta<TimePickerArgs> = {
 		},
 	},
 	args: { is24Hours: true, timeFormat: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -132,29 +130,80 @@ export const MinMaxTime: Story = {
 };
 
 /**
- * 12h vs 24h time panels rendered inline (flatpickr `inline: true` via the
- * `SetProviderConfigs` extensibility API), both pinned to a fixed `InitialTime`
- * so the snapshot is deterministic. TimeFormat stays empty: `Is24Hours` picks
- * the right input format on its own.
+ * The one story Chromatic photographs for Time Picker (light and dark): the closed field
+ * (empty, filled 24h, filled 12h) and the 12h / 24h / min-max time panels rendered inline
+ * (flatpickr `inline: true` via the `SetProviderConfigs` extensibility API), all pinned to
+ * a fixed `InitialTime` so the snapshot is deterministic. Playground and the Docs-page
+ * examples above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025).
+ *
+ * The hover look of the hour field and of the AM/PM toggle (`.flatpickr-time input:hover`,
+ * `.flatpickr-am-pm:hover`, `.numInputWrapper:hover`) is forced through
+ * `storybook-addon-pseudo-states` on the "hover" panel, since a static canvas cannot
+ * hold a pointer.
  */
-export const Formats: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: [
+				'[data-pseudo="timepicker-hover"] .flatpickr-time .numInputWrapper:first-child',
+				'[data-pseudo="timepicker-hover"] .flatpickr-time .numInputWrapper:first-child input',
+				'[data-pseudo="timepicker-hover"] .flatpickr-am-pm',
+			],
+		},
+	},
 	render: () => {
-		const entries = [
-			{ label: '12h', is24Hours: false, id: uid('timepicker') },
-			{ label: '24h', is24Hours: true, id: uid('timepicker') },
+		type Variant = {
+			label: string;
+			is24Hours: boolean;
+			initialTime?: string;
+			configs?: Record<string, unknown>;
+			pseudo?: string;
+		};
+		const closed: Variant[] = [
+			{ label: 'empty', is24Hours: true },
+			{ label: 'filled, 24h', is24Hours: true, initialTime: '14:30' },
+			{ label: 'filled, 12h', is24Hours: false, initialTime: '09:30' },
 		];
-		const board = labeledBoard(
-			entries.map(({ label, id }) => ({
-				label,
-				html: `<div style="width:340px;">${timePickerMarkup(id)}</div>`,
-			})),
-			{ direction: 'row', gap: 24, wrap: true }
-		);
-		return renderPattern(board.outerHTML, (_root, register) => {
+		const open: Variant[] = [
+			{ label: '12h', is24Hours: false, initialTime: '09:30' },
+			{ label: '24h', is24Hours: true, initialTime: '09:30' },
+			{
+				label: 'min 09:00 / max 18:00',
+				is24Hours: true,
+				initialTime: '09:00',
+				configs: { MinTime: '09:00', MaxTime: '18:00' },
+			},
+			{ label: 'hover: hour field, AM/PM', is24Hours: false, initialTime: '09:30', pseudo: 'timepicker-hover' },
+		];
+		const closedEntries = closed.map((v) => ({ ...v, id: uid('timepicker') }));
+		const openEntries = open.map((v) => ({ ...v, id: uid('timepicker') }));
+		const cell = (id: string, pseudo = ''): string =>
+			`<div style="width:300px;"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${timePickerMarkup(id)}</div>`;
+		const root = sectionedBoard([
+			{
+				title: 'Closed',
+				board: labeledBoard(
+					closedEntries.map(({ label, id }) => ({ label, html: cell(id) })),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			},
+			{
+				title: 'Open (panel inline)',
+				board: labeledBoard(
+					openEntries.map(({ label, id, pseudo }) => ({ label, html: cell(id, pseudo) })),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			},
+		]);
+		return renderPattern(root.outerHTML, (_root, register) => {
 			const P = Patterns();
-			for (const { id, is24Hours } of entries) {
-				initTimePicker(id, is24Hours, '', register, '09:30');
+			for (const { id, is24Hours, initialTime, configs } of closedEntries)
+				initTimePicker(id, is24Hours, '', register, initialTime, configs);
+			for (const { id, is24Hours, initialTime, configs } of openEntries) {
+				initTimePicker(id, is24Hours, '', register, initialTime, configs);
 				P.TimePickerAPI.SetProviderConfigs(id, { inline: true });
 			}
 		});
