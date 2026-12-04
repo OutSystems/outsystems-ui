@@ -48,6 +48,42 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 			return hasImage;
 		}
 
+		// Keep the body portal unless the owning Popup would cover an anchored dropbox.
+		// Use its stacking context instead of raising the dropdown above other Popups.
+		private _getDropboxWrapper(): string {
+			const body = OSFramework.OSUI.GlobalEnum.HTMLElement.Body;
+			const element = document.getElementById(this.ElementId?.slice(1));
+			const dialog = element?.closest('[data-popup]');
+			const backdrop = dialog?.closest('[data-popup-backdrop]');
+			const popupZindex = backdrop ? Number(getComputedStyle(backdrop).zIndex) : NaN;
+			const showAsPopup = this.providerExtendedOptions?.showDropboxAsPopup ?? this.ShowDropboxAsPopup;
+			const breakpoint = this.providerExtendedOptions?.popupDropboxBreakpoint ?? this.PopupDropboxBreakpoint;
+
+			if (
+				!Number.isFinite(popupZindex) ||
+				popupZindex < 251 ||
+				(showAsPopup && window.innerWidth <= parseFloat(breakpoint ?? '576px')) ||
+				this.providerExtendedOptions?.keepAlwaysOpen ||
+				this.providerExtendedOptions?.zIndex !== undefined ||
+				this.providerExtendedOptions?.dropboxWrapper !== undefined ||
+				!CSS.supports('selector(:has(*))')
+			) {
+				return body;
+			}
+
+			// A clipping dialog cannot contain the floating panel. In that case
+			// use its backdrop, which still owns the Popup stacking context.
+			const dialogStyle = getComputedStyle(dialog);
+			const container =
+				dialogStyle.overflowX === 'visible' && dialogStyle.overflowY === 'visible'
+					? '[data-popup]'
+					: '[data-popup-backdrop]';
+
+			// Select the nearest owning container, including nested Popups.
+			const selector = '#' + CSS.escape(element.id);
+			return `${container}:has(${selector}):not(:has(${container} ${selector}))`;
+		}
+
 		// Method to build the group list format required by the provider:
 		// [
 		// 	{
@@ -210,7 +246,7 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 				validation can still set `disableValidation: false` through the extensibility configs,
 				since those are merged last. */
 				disableValidation: true,
-				dropboxWrapper: OSFramework.OSUI.GlobalEnum.HTMLElement.Body,
+				dropboxWrapper: this._getDropboxWrapper(),
 				hasOptionDescription: hasDescription,
 				hideClearButton: false,
 				labelRenderer: this._getOptionInfo.bind(this),
@@ -232,7 +268,7 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 					: OSFramework.OSUI.GlobalEnum.Direction.LTR,
 				updatePositionThrottle: 0,
 				useGroupValue: true,
-				zIndex: 251, // Higher than Sidebar and Popup
+				zIndex: 251, // Default provider layer (overridable through extensibility)
 			};
 
 			return this._providerOptions;
