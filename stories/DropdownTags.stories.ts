@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderPattern, uid } from './_helpers/osui';
+import { Patterns, renderPattern, uid } from './_helpers/osui';
 import { dropdownMarkup, initDropdown, pinDropdownOpen } from './_helpers/dropdown';
 import { labeledBoard } from './_helpers/showcase';
 
@@ -23,8 +23,6 @@ const meta: Meta<DropdownTagsArgs> = {
 		},
 	},
 	args: { isDisabled: false },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -129,28 +127,70 @@ export const States: Story = {
 };
 
 /**
- * Tags opened and tags selected: the dropbox pinned open with two options
- * ticked (chips + checked list), and the closed control showing the selection
- * as chips. Open cell uses VirtualSelect `keepAlwaysOpen` via
- * `SetProviderConfigs` (see `pinDropdownOpen`).
+ * The one story Chromatic photographs for Dropdown Tags (light and dark): the closed
+ * control at rest, hovered, keyboard-focused, with the selection as chips (and a chip's
+ * clear button hovered), disabled with and without chips, and not valid, then the dropbox
+ * pinned open with and without a selection. Playground and the Docs-page examples above
+ * are not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Open cells use VirtualSelect `keepAlwaysOpen` via `SetProviderConfigs` (see
+ * `pinDropdownOpen`): `Open()` does not work on one canvas, each open steals focus and
+ * closes the previous one. Hover (`.vscomp-toggle-button:hover`, the chip's
+ * `.vscomp-value-tag-clear-button:hover`) and keyboard focus (`.vscomp-wrapper:focus` /
+ * `:focus-visible`) are forced through `storybook-addon-pseudo-states`. The not-valid
+ * cell goes through the public `SetValidation` API.
  */
-export const OpenAndSelected: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: [
+				'[data-pseudo="dropdown-tags-hover"] .vscomp-toggle-button',
+				'[data-pseudo="dropdown-tags-chip-hover"] .vscomp-value-tag:first-child .vscomp-value-tag-clear-button',
+			],
+			focus: ['[data-pseudo="dropdown-tags-focus"] .vscomp-wrapper'],
+			focusVisible: ['[data-pseudo="dropdown-tags-focus"] .vscomp-wrapper'],
+		},
+	},
 	render: () => {
-		const entries = [
-			{ label: 'open (2 selected)', open: true, id: uid('dropdown-tags') },
-			{ label: 'selected', open: false, id: uid('dropdown-tags') },
+		type Variant = {
+			label: string;
+			configs?: Record<string, unknown>;
+			open?: boolean;
+			invalid?: boolean;
+			pseudo?: string;
+		};
+		const variants: Variant[] = [
+			{ label: 'default (prompt)' },
+			{ label: 'hover', pseudo: 'dropdown-tags-hover' },
+			{ label: 'keyboard focus', pseudo: 'dropdown-tags-focus' },
+			{ label: 'selected (chips)', configs: { StartingSelection: TAGS_SELECTION } },
+			{
+				label: 'chip clear button hover',
+				pseudo: 'dropdown-tags-chip-hover',
+				configs: { StartingSelection: TAGS_SELECTION },
+			},
+			{ label: 'disabled', configs: { IsDisabled: true } },
+			{ label: 'disabled, selected', configs: { IsDisabled: true, StartingSelection: TAGS_SELECTION } },
+			{ label: 'not valid (SetValidation)', invalid: true },
+			{ label: 'open', open: true },
+			{ label: 'open (2 selected)', open: true, configs: { StartingSelection: TAGS_SELECTION } },
 		];
+		const entries = variants.map((v) => ({ ...v, id: uid('dropdown-tags') }));
 		const board = labeledBoard(
-			entries.map(({ label, id, open }) => ({
+			entries.map(({ label, id, open, pseudo }) => ({
 				label,
-				html: `<div style="width:280px;${open ? 'height:280px;' : ''}">${dropdownMarkup(id, 'tags')}</div>`,
+				html: `<div style="width:280px;${open ? 'height:280px;' : ''}"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${dropdownMarkup(id, 'tags')}</div>`,
 			})),
 			{ direction: 'row', gap: 24, wrap: true }
 		);
 		return renderPattern(board.outerHTML, (_root, register) => {
-			for (const { id, open } of entries) {
-				initDropdown(id, 'tags', { StartingSelection: TAGS_SELECTION }, register);
+			for (const { id, configs, open, invalid } of entries) {
+				initDropdown(id, 'tags', configs ?? {}, register);
+				if (invalid) {
+					Patterns().DropdownAPI.SetValidation(id, false, 'Select at least one option.');
+				}
 				if (open) {
 					pinDropdownOpen(id);
 				}
