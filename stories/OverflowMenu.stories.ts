@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { createAndInit, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
-import { labeledBoard, type BoardOptions } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard, type BoardOptions } from './_helpers/showcase';
 
 /**
  * OverflowMenu — the low-code block exposes a `Trigger` placeholder where an Icon
@@ -71,14 +71,12 @@ const meta: Meta<OverflowMenuArgs> = {
 		},
 	},
 	args: { position: 'bottom-start', shape: 'soft', icon: 'ph-dots-three-vertical' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
 type Story = StoryObj<OverflowMenuArgs>;
 
-function overflowMenuMarkup(id: string, icon: string, menuItems = ITEMS, title = 'Title'): string {
+function overflowMenuMarkup(id: string, icon: string, menuItems = ITEMS, title = 'Title', triggerPseudo = ''): string {
 	// The Separator block renders a padded container around the line; colour comes from
 	// the `background-neutral-4` utility (present in both themes), as the platform emits.
 	const items = menuItems
@@ -93,7 +91,9 @@ function overflowMenuMarkup(id: string, icon: string, menuItems = ITEMS, title =
 		.join('');
 	return `
 		<div ${osuiRoot(id)} class="osui-overflow-menu">
-			<button class="osui-overflow-menu__trigger btn" type="button" aria-label="More actions"><i class="icon ph ${icon}"></i></button>
+			<button class="osui-overflow-menu__trigger btn" type="button" aria-label="More actions"${
+				triggerPseudo ? ` data-pseudo="${triggerPseudo}"` : ''
+			}><i class="icon ph ${icon}"></i></button>
 			<div class="osui-overflow-menu__balloon osui-balloon" id="${id}-balloon">
 				<nav class="display-flex flex-direction-column">
 					<span class="text-uppercase text-neutral-7 font-semi-bold padding-x-base padding-top-base font-size-xs margin-bottom-s" aria-hidden="true">
@@ -214,5 +214,102 @@ export const Positions: Story = {
 			})),
 			{ direction: 'row', gap: 24, wrap: true }
 		);
+	},
+};
+
+interface GalleryMenu {
+	label: string;
+	configs: { Position: string; Shape: string };
+	open?: boolean;
+	triggerPseudo?: string;
+	cellStyle?: string;
+}
+
+/**
+ * The one story Chromatic photographs for Overflow Menu (light and dark): the
+ * trigger states, every balloon shape and every balloon position, the open menus
+ * pinned through `OverflowMenuAPI.Open`. Each balloon is positioned against its own
+ * trigger, so the open menus tile like the closed ones. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true`
+ * in preview.ts, ADR-0025).
+ *
+ * Hover, press and the hovered menu item are forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hooks): the trigger hover rule is
+ * `.desktop .osui-overflow-menu__trigger:hover`, the pressed one `:hover:active`.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: [
+				'[data-pseudo="trigger-hover"]',
+				'[data-pseudo="trigger-pressed"]',
+				'[data-pseudo="item-hover"] a:first-of-type',
+			],
+			active: ['[data-pseudo="trigger-pressed"]'],
+		},
+	},
+	render: () => {
+		const soft = { Position: 'bottom-start', Shape: 'soft' };
+		const groups: Array<{ title: string; menus: GalleryMenu[] }> = [
+			{
+				title: 'Trigger states',
+				menus: [
+					{ label: 'Default', configs: soft },
+					{ label: 'Hover', configs: soft, triggerPseudo: 'trigger-hover' },
+					{ label: 'Pressed', configs: soft, triggerPseudo: 'trigger-pressed' },
+				].map((menu) => ({ ...menu, cellStyle: 'width:120px;' })),
+			},
+			{
+				title: 'BalloonShape (open; first item hovered on soft)',
+				menus: ['soft', 'rounded', 'none'].map((shape) => ({
+					label: shape,
+					configs: { Position: 'bottom-start', Shape: shape },
+					open: true,
+				})),
+			},
+			{
+				title: 'BalloonPosition (open)',
+				menus: ['auto', 'bottom', 'bottom-start', 'bottom-end', 'top'].map((position) => ({
+					label: position,
+					configs: { Position: position, Shape: 'soft' },
+					open: true,
+					cellStyle: `width:330px;height:300px;display:flex;align-items:${
+						position === 'top' ? 'flex-end' : 'flex-start'
+					};justify-content:center;`,
+				})),
+			},
+		];
+		const entries = groups.map((group) => group.menus.map((menu) => ({ ...menu, id: uid('overflow-menu') })));
+		const defaultCell = 'width:260px;height:300px;display:flex;align-items:flex-start;justify-content:flex-start;';
+		const root = sectionedBoard(
+			groups.map((group, g) => ({
+				title: group.title,
+				board: labeledBoard(
+					entries[g].map((menu) => {
+						const markup = overflowMenuMarkup(
+							menu.id,
+							'ph-dots-three-vertical',
+							ITEMS,
+							'Title',
+							menu.triggerPseudo
+						);
+						const hovered = g === 1 && menu.configs.Shape === 'soft' ? ' data-pseudo="item-hover"' : '';
+						return {
+							label: menu.label,
+							html: `<div style="${menu.cellStyle ?? defaultCell}"${hovered}>${markup}</div>`,
+						};
+					}),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			}))
+		);
+		return renderPattern(root.outerHTML, (_root, register) => {
+			for (const menu of entries.flat()) {
+				createAndInit('OverflowMenuAPI', menu.id, menu.configs, register);
+				if (menu.open) Patterns().OverflowMenuAPI.Open(menu.id);
+			}
+		});
 	},
 };
