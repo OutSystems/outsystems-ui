@@ -5,7 +5,7 @@ import {
 } from './_helpers/blank-slate-illustrations';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Blank Slate — shipped: `.blank-slate[.large]` > div > `.blank-slate-icon` + `.blank-slate-description` + `.blank-slate-actions`.
@@ -95,8 +95,6 @@ type Story = StoryObj;
 
 const meta: Meta = {
 	title: 'Patterns/Content/Blank Slate',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -189,17 +187,50 @@ export const WithoutActions: Story = {
 		),
 };
 
-/** Compact (FullHeight off) next to the `.large` full-height variant. */
-export const Sizes: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Blank Slate (light and dark): the
+ * compact and `.large` (FullHeight) sizes, and the slot content the Docs page
+ * shows, an illustration with actions and one without, on one canvas, so a
+ * regression anywhere in the pattern shows up as a diff here. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The pattern itself has no
+ * interactive states (its buttons belong to the Button widget's gallery), so no
+ * pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			labeledBoard(
-				[
-					{ label: 'default', html: blankSlateMarkup({ fullHeight: false, extendedClass: '' }) },
-					{ label: 'large (FullHeight)', html: blankSlateMarkup({ fullHeight: true, extendedClass: '' }) },
-				],
-				{ direction: 'row', gap: 48 }
-			).outerHTML
+			sectionedBoard([
+				{
+					title: 'Sizes',
+					board: labeledBoard(
+						[
+							{ label: 'default', html: blankSlateMarkup({ fullHeight: false, extendedClass: '' }) },
+							{
+								label: 'large (FullHeight)',
+								html: blankSlateMarkup({ fullHeight: true, extendedClass: '' }),
+							},
+						],
+						{ direction: 'row', gap: 48 }
+					),
+				},
+				{
+					title: 'Slot content',
+					board: labeledBoard(
+						[
+							{
+								label: 'illustration + actions',
+								html: `<div style="width:420px;">${blankSlateMarkupDoc({ ...ONBOARDING })}</div>`,
+							},
+							{
+								label: 'without actions',
+								html: `<div style="width:420px;">${blankSlateMarkupDoc({ withActions: false, ...SEARCH_EMPTY })}</div>`,
+							},
+						],
+						{ direction: 'row', gap: 48 }
+					),
+				},
+			]).outerHTML
 		),
 };
