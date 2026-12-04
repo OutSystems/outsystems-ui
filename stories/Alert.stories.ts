@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Alert — shipped markup: `.alert.alert-{type}` (role/aria) > empty `.alert-icon`
@@ -18,9 +19,9 @@ import { cls, extendedClassArgType } from './_helpers/lowcode';
 // Docs order (success first) — differs from ALERT_TYPES below, so kept separate.
 const ALERT_TYPES_DOC = ['success', 'info', 'warning', 'error'] as const;
 
-function alertMarkup(type: string, message: string, vivid = false, style = ''): string {
+function alertMarkup(type: string, message: string, vivid = false, style = '', pseudo = ''): string {
 	return `
-		<div class="${cls('alert', `alert-${type}`, vivid && 'vivid')}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0"${style ? ` style="${style}"` : ''}>
+		<div class="${cls('alert', `alert-${type}`, vivid && 'vivid')}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0"${style ? ` style="${style}"` : ''}${pseudo ? ` data-pseudo="${pseudo}"` : ''}>
 			<div class="alert-icon OSInline" aria-hidden="true"></div>
 			<div class="alert-message"><span>${message}</span></div>
 		</div>`;
@@ -31,8 +32,6 @@ type Story = StoryObj;
 const meta: Meta = {
 	title: 'Patterns/Content/Alert',
 	tags: ['!ui-pending', 'ui-reviewed'],
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -129,32 +128,72 @@ const LONG_COPY: Record<string, string> = {
 		'Your changes to the application theme have been published and are now live for every environment in the deployment pipeline, including production.',
 };
 
-export const LongText: StoryObj = {
-	render: () =>
-		renderStatic(
-			(['info', 'error', 'warning'] as const)
-				.map(
-					(type) => `
-				<div class="${cls('alert', `alert-${type}`)}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0" style="max-width:480px;margin-bottom:12px;">
-					<div class="alert-icon OSInline" aria-hidden="true"></div>
-					<div class="alert-message"><span>${LONG_COPY[type]}</span></div>
-				</div>`
-				)
-				.join('')
-		),
-};
+/** A fixed-width column of alerts, so every cell of the gallery lines up. */
+function alertColumn(alerts: string[]): string {
+	return `<div style="display:flex;flex-direction:column;gap:12px;width:560px;">${alerts.join('')}</div>`;
+}
 
-export const AllVariants: StoryObj = {
+/**
+ * The one story Chromatic photographs for Alert (light and dark): the four
+ * severities in the default and vivid looks, long unbroken text wrapping inside a
+ * 480px alert, and the keyboard focus ring on a default and a vivid alert, on one
+ * canvas, so a regression anywhere in the pattern shows up as a diff here.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The focus ring only shows on `.alert:focus-visible`, which a static canvas
+ * cannot hold, so it is forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hook).
+ */
+export const Gallery: StoryObj = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="alert-focus"]'] },
+	},
 	render: () =>
 		renderStatic(
-			ALERT_TYPES.flatMap((type) =>
-				[false, true].map(
-					(vivid) => `
-			<div class="${cls('alert', `alert-${type}`, vivid && 'vivid')}" role="alert" aria-live="polite" aria-atomic="true" tabindex="0" style="margin-bottom:12px;">
-				<div class="alert-icon OSInline" aria-hidden="true"></div>
-				<div class="alert-message"><span>${ALERT_COPY[type]}${vivid ? ' (vivid)' : ''}</span></div>
-			</div>`
-				)
-			).join('')
+			sectionedBoard([
+				{
+					title: 'Severities',
+					board: labeledBoard(
+						[false, true].map((vivid) => ({
+							label: vivid ? 'vivid' : 'default',
+							html: alertColumn(
+								ALERT_TYPES.map((type) =>
+									alertMarkup(type, `${ALERT_COPY[type]}${vivid ? ' (vivid)' : ''}`, vivid)
+								)
+							),
+						})),
+						{ direction: 'row', gap: 32, wrap: true }
+					),
+				},
+				{
+					title: 'Long text',
+					board: labeledBoard(
+						[
+							{
+								label: 'max-width 480px',
+								html: alertColumn(
+									(['info', 'error', 'warning'] as const).map((type) =>
+										alertMarkup(type, LONG_COPY[type], false, 'max-width:480px;')
+									)
+								),
+							},
+						],
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Keyboard focus',
+					board: labeledBoard(
+						[false, true].map((vivid) => ({
+							label: vivid ? 'vivid' : 'default',
+							html: alertColumn([alertMarkup('info', ALERT_COPY.info, vivid, '', 'alert-focus')]),
+						})),
+						{ direction: 'row', gap: 32, wrap: true }
+					),
+				},
+			]).outerHTML
 		),
 };
