@@ -24,8 +24,6 @@ import { renderPattern } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Link',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
@@ -35,4 +33,54 @@ export const Default: Story = {
 		renderPattern(`<a data-link="" aria-disabled="false" class="" href="/somewhere">Go to page</a>`, (root) => {
 			root.querySelector<HTMLElement>('[data-link]')?.addEventListener('click', (e) => e.preventDefault());
 		}),
+};
+
+/** One labelled gallery cell. */
+const cell = (label: string, inner: string): string => `
+	<div style="display:flex;flex-direction:column;gap:8px;min-width:240px;">
+		<code style="font:12px/1.4 monospace;opacity:.7;">${label}</code>
+		${inner}
+	</div>`;
+
+/** Lays the cells out as a wrapping grid. */
+const grid = (cells: string[]): string =>
+	`<div style="display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start;">${cells.join('')}</div>`;
+
+/**
+ * The one story Chromatic photographs for the Link (light and dark): resting, hover,
+ * focus, and disabled (`aria-disabled="true"`, no `href`, as the widget emits it).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks): OUI styles both through `a[data-link]:hover, a[data-link]:focus`. Clicks are
+ * swallowed as in Default so the canvas never navigates.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="link-hover"]'],
+			focus: ['[data-pseudo="link-focus"]'],
+		},
+	},
+	render: () =>
+		renderPattern(
+			grid([
+				cell('Default', `<a data-link="" aria-disabled="false" class="" href="/somewhere">Go to page</a>`),
+				cell(
+					'Hover',
+					`<a data-link="" aria-disabled="false" class="" href="/somewhere" data-pseudo="link-hover">Go to page</a>`
+				),
+				cell(
+					'Focus',
+					`<a data-link="" aria-disabled="false" class="" href="/somewhere" data-pseudo="link-focus">Go to page</a>`
+				),
+				cell('Disabled', `<a data-link="" aria-disabled="true" class="">Go to page</a>`),
+			]),
+			(root) => {
+				root.querySelectorAll<HTMLElement>('[data-link]').forEach((a) =>
+					a.addEventListener('click', (e) => e.preventDefault())
+				);
+			}
+		),
 };
