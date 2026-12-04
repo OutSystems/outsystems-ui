@@ -13,12 +13,20 @@ import { renderStatic } from '../_helpers/osui';
  */
 const meta: Meta = {
 	title: 'Widgets/Text',
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
+	render: () => renderStatic(`<span class="">Plain platform Text widget output.</span>`),
+};
+
+/**
+ * The one story Chromatic photographs for the Text widget (light and dark). The widget
+ * has no states or variants, so this is the Default render; it is the opted-in story so
+ * the base typography the other widgets inherit is snapshotted (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () => renderStatic(`<span class="">Plain platform Text widget output.</span>`),
 };
