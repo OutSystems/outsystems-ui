@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Scrollable Area — CSS-only. Controls mirror the `Interaction/ScrollableArea` block's
@@ -81,8 +82,6 @@ const meta: Meta<ScrollableAreaArgs> = {
 	title: 'Patterns/Interaction/Scrollable Area',
 	argTypes,
 	args: { orientation: 'Horizontal', scrollbarStyle: 'Compact', height: '', width: '360px', extendedClass: '' },
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -98,7 +97,7 @@ function sizeVars({ height, width }: Pick<ScrollableAreaArgs, 'height' | 'width'
  * every block, and what the scrollbar rules key off) around the `.scrollable-area-content`
  * root, which holds the Content placeholder.
  */
-function scrollableAreaHtml(args: ScrollableAreaArgs, content: string): string {
+function scrollableAreaHtml(args: ScrollableAreaArgs, content: string, attrs = ''): string {
 	const modifiers = cls(
 		ORIENTATION_CLASS[args.orientation],
 		SCROLLBAR_CLASS[args.scrollbarStyle],
@@ -106,7 +105,7 @@ function scrollableAreaHtml(args: ScrollableAreaArgs, content: string): string {
 	);
 	return `
 		<div data-block="Interaction.ScrollableArea">
-			<div class="scrollable-area-content ${modifiers}" style="${sizeVars(args)}">${content}</div>
+			<div class="scrollable-area-content ${modifiers}" style="${sizeVars(args)}"${attrs}>${content}</div>
 		</div>`;
 }
 
@@ -216,11 +215,74 @@ export const ScrollbarStyles: Story = {
 };
 
 /**
- * Content wrapped in a List widget — the common shape, and a separate code path:
- * the scroll and the inline layout are handed down to `.list.list-group` and
- * `.horizontal-scroll > .list > *` rather than applying to the children directly.
+ * The one story Chromatic photographs for Scrollable Area (light and dark): every
+ * Orientation × ScrollbarStyle pair, the Compact scrollbar forced into its hover state (the
+ * slim thumb only shows on `:hover`), and content wrapped in a List widget, a separate code path
+ * (the inline layout is handed to `.list.list-group` and `.horizontal-scroll > .list > *`
+ * rather than to the children directly). Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025). Hover is forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hook): a static canvas cannot hold a pointer.
  */
-export const HorizontalWithList: Story = {
-	args: { orientation: 'Horizontal', width: '360px' },
-	render: (args) => scrollableArea(args, `<div class="list list-group">${cards(12, args.orientation)}</div>`),
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { hover: ['[data-pseudo="scrollable-area-hover"]'] },
+	},
+	render: () => {
+		const base: ScrollableAreaArgs = {
+			orientation: 'Horizontal',
+			scrollbarStyle: 'Default',
+			height: '',
+			width: '320px',
+			extendedClass: '',
+		};
+		const hover = ' data-pseudo="scrollable-area-hover"';
+		const cell = (label: string, html: string) => ({ label, html });
+		const horizontal = [
+			...SCROLLBAR_OPTIONS.map((style) =>
+				cell(
+					`Horizontal · ${style}`,
+					scrollableAreaHtml({ ...base, scrollbarStyle: style }, cards(10, 'Horizontal'))
+				)
+			),
+			cell(
+				'Horizontal · Compact · hover',
+				scrollableAreaHtml({ ...base, scrollbarStyle: 'Compact' }, cards(10, 'Horizontal'), hover)
+			),
+			cell(
+				'Horizontal · Compact · List widget',
+				scrollableAreaHtml(
+					{ ...base, scrollbarStyle: 'Compact' },
+					`<div class="list list-group">${cards(10, 'Horizontal')}</div>`
+				)
+			),
+		];
+		const vertical = [
+			...SCROLLBAR_OPTIONS.map((style) =>
+				cell(
+					`Vertical · ${style}`,
+					scrollableAreaHtml(
+						{ ...base, orientation: 'Vertical', scrollbarStyle: style, height: '200px', width: '240px' },
+						cards(8, 'Vertical')
+					)
+				)
+			),
+			cell(
+				'Vertical · Compact · hover',
+				scrollableAreaHtml(
+					{ ...base, orientation: 'Vertical', scrollbarStyle: 'Compact', height: '200px', width: '240px' },
+					cards(8, 'Vertical'),
+					hover
+				)
+			),
+		];
+		return renderStatic(
+			sectionedBoard([
+				{ title: 'Horizontal', board: labeledBoard(horizontal, { direction: 'row', gap: 32, wrap: true }) },
+				{ title: 'Vertical', board: labeledBoard(vertical, { direction: 'row', gap: 32, wrap: true }) },
+			]).outerHTML
+		);
+	},
 };
