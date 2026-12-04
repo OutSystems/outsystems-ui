@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * DatePicker — provider pattern backed by Flatpickr.
@@ -68,8 +68,6 @@ const meta: Meta<DatePickerArgs> = {
 		showWeekNumbers: false,
 		timeFormat: 'disabled',
 	},
-	// Allow-listed for Chromatic as a whole file until it is rewritten to the gallery shape (ADR-0025).
-	parameters: { chromatic: { disableSnapshot: false } },
 };
 export default meta;
 
@@ -206,31 +204,55 @@ export const TodayButton: Story = {
 };
 
 /**
- * Calendar rendered inline in every cell (flatpickr `inline: true`, injected via
- * the `SetProviderConfigs` extensibility API) — an open()-based approach does not
- * work for a board because each open steals focus and closes the previous one.
- * Dates are pinned to March 2024 through the `Initial*Date` configs so the
- * visible month — and therefore the Chromatic snapshot — never drifts.
+ * The one story Chromatic photographs for Date Picker (light and dark): the closed field
+ * (empty, filled, range, with time) and the calendar in every configuration, rendered
+ * inline in each cell (flatpickr `inline: true`, injected through the
+ * `SetProviderConfigs` extensibility API — opening several pickers with open() does not
+ * work on one canvas, each open steals focus and closes the previous one). Playground
+ * and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Dates are pinned to March 2024 through the `Initial*Date` configs so the visible month
+ * never drifts. The day hover (`.flatpickr-day:hover`) is forced through
+ * `storybook-addon-pseudo-states` on one day of the "day hover" calendar, since a static
+ * canvas cannot hold a pointer.
  */
-export const OpenStates: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: { hover: ['[data-pseudo="datepicker-day-hover"] .dayContainer .flatpickr-day:nth-child(16)'] },
+	},
 	render: () => {
-		const variants: Array<{
-			label: string;
-			mode: 'single' | 'range';
-			configs: Record<string, unknown>;
-		}> = [
+		type Variant = { label: string; mode: 'single' | 'range'; configs: Record<string, unknown>; pseudo?: string };
+		const closed: Variant[] = [
+			{ label: 'empty', mode: 'single', configs: {} },
+			{ label: 'filled', mode: 'single', configs: { InitialDate: '2024-03-15', DateFormat: 'DD/MM/YYYY' } },
+			{
+				label: 'range, filled',
+				mode: 'range',
+				configs: { InitialStartDate: '2024-03-08', InitialEndDate: '2024-03-19', DateFormat: 'DD/MM/YYYY' },
+			},
+			{
+				label: 'with time (24h), filled',
+				mode: 'single',
+				configs: { InitialDate: '2024-03-15 09:30:00', TimeFormat: '24', DateFormat: 'DD/MM/YYYY' },
+			},
+		];
+		const open: Variant[] = [
 			{ label: 'single', mode: 'single', configs: { InitialDate: '2024-03-15' } },
+			{
+				label: 'day hover (12 March)',
+				mode: 'single',
+				configs: { InitialDate: '2024-03-15' },
+				pseudo: 'datepicker-day-hover',
+			},
 			{
 				label: 'range',
 				mode: 'range',
 				configs: { InitialStartDate: '2024-03-08', InitialEndDate: '2024-03-19' },
 			},
-			{
-				label: 'week numbers',
-				mode: 'single',
-				configs: { InitialDate: '2024-03-15', ShowWeekNumbers: true },
-			},
+			{ label: 'week numbers', mode: 'single', configs: { InitialDate: '2024-03-15', ShowWeekNumbers: true } },
 			{
 				// DateFormat must stay date-only: the provider appends ' - H:i' /
 				// ' - h:i K' itself per TimeFormat (AbstractFlatpickrConfig._checkAltFormat).
@@ -249,7 +271,7 @@ export const OpenStates: Story = {
 				configs: { InitialDate: '2024-03-15', ShowTodayButton: false },
 			},
 			{
-				// FirstWeekDay: 0 = Sunday (the board default is 1 = Monday)
+				// FirstWeekDay: 0 = Sunday (the default here is 1 = Monday)
 				label: 'week starts Sunday',
 				mode: 'single',
 				configs: { InitialDate: '2024-03-15', FirstWeekDay: 0 },
@@ -267,19 +289,32 @@ export const OpenStates: Story = {
 				configs: { InitialDate: '2024-03-15', DateFormat: 'MM/DD/YYYY' },
 			},
 		];
-		const entries = variants.map((v) => ({ ...v, id: uid('datepicker') }));
-		const board = labeledBoard(
-			entries.map(({ label, id, mode }) => ({
-				label,
-				html: `<div style="width:340px;">${datePickerMarkup(id, mode === 'range')}</div>`,
-			})),
-			// zoom 0.5: nine open calendars are a lot of surface — show the whole
-			// grid at half size so it fits the canvas (and Chromatic snapshot).
-			{ direction: 'row', gap: 24, wrap: true, zoom: 0.5 }
-		);
-		return renderPattern(board.outerHTML, (_root, register) => {
+		const closedEntries = closed.map((v) => ({ ...v, id: uid('datepicker') }));
+		const openEntries = open.map((v) => ({ ...v, id: uid('datepicker') }));
+		const cell = (id: string, mode: 'single' | 'range', pseudo = '', width = 340): string =>
+			`<div style="width:${width}px;"${pseudo ? ` data-pseudo="${pseudo}"` : ''}>${datePickerMarkup(id, mode === 'range')}</div>`;
+		const root = sectionedBoard([
+			{
+				title: 'Closed',
+				board: labeledBoard(
+					closedEntries.map(({ label, id, mode }) => ({ label, html: cell(id, mode, '', 280) })),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			},
+			{
+				title: 'Open (calendar inline)',
+				board: labeledBoard(
+					openEntries.map(({ label, id, mode, pseudo }) => ({ label, html: cell(id, mode, pseudo) })),
+					// zoom 0.5: ten open calendars are a lot of surface — show the whole
+					// grid at half size so it fits the canvas (and the snapshot).
+					{ direction: 'row', gap: 24, wrap: true, zoom: 0.5 }
+				),
+			},
+		]);
+		return renderPattern(root.outerHTML, (_root, register) => {
 			const P = Patterns();
-			for (const { id, mode, configs } of entries) {
+			for (const { id, mode, configs } of closedEntries) initDatePicker(id, mode, configs, register);
+			for (const { id, mode, configs } of openEntries) {
 				initDatePicker(id, mode, configs, register);
 				P.DatePickerAPI.SetProviderConfigs(id, { inline: true });
 			}
