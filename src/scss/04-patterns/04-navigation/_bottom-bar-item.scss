@@ -1,5 +1,5 @@
 @use '../../00-abstract/index' as *;
-@use "../../tokens/variables";
+@use '../../tokens/variables';
 
 /* Patterns - Navigation - Bottom Bar Item */
 ////
@@ -9,12 +9,12 @@
 ///
 .bottom-bar-wrapper {
 	// ─── Component CSS API ─────────────────────────────────────────────
-	--osui-bottom-bar-background:              var(--color-background-surface);
-	--osui-bottom-bar-border-color:            var(--color-border);
-	--osui-bottom-bar-item-color:              var(--color-text-subtlest);
-	--osui-bottom-bar-item-active-color:       var(--color-primary);
-	--osui-bottom-bar-item-icon-color:         #{variables.$token-icon-subtlest};
-	--osui-bottom-bar-item-icon-active-color:  var(--osui-bottom-bar-item-active-color);
+	--osui-bottom-bar-background: var(--color-background-surface);
+	--osui-bottom-bar-border-color: var(--color-border);
+	--osui-bottom-bar-item-color: var(--color-text-subtlest);
+	--osui-bottom-bar-item-active-color: var(--color-primary);
+	--osui-bottom-bar-item-icon-color: #{variables.$token-icon-subtlest};
+	--osui-bottom-bar-item-icon-active-color: var(--osui-bottom-bar-item-active-color);
 	// ───────────────────────────────────────────────────────────────────
 
 	background-color: var(--osui-bottom-bar-background);
@@ -25,7 +25,7 @@
 ///
 .bottom-bar {
 	display: flex;
-	
+
 	&:empty:after {
 		color: var(--color-text-subtlest);
 		content: 'Add Bottom Bar Items to this Container';
@@ -72,6 +72,15 @@
 			font-size: variables.$token-font-size-600;
 			height: auto;
 			justify-content: center;
+
+			// The item is a fixed 56px column (icon + label, overflow hidden). The Icon widget's
+			// size modifiers (`fa-2x`, `fa-3x`, …) scale by `em` off this container, and since
+			// the container moved from 18px to the 24px token a 2x icon alone is 48px, pushing
+			// the label out of the bar (ROU-13244). The container owns the icon size here, as it
+			// already does for `.icon-badge .icon` in the bottom bar.
+			.icon {
+				font-size: inherit;
+			}
 		}
 
 		&-text {
@@ -107,11 +116,8 @@
 
 // Accessibility ---------------------------------------------------------------------------
 ///
-.has-accessible-features {
-	.bottom-bar {
-		& > a:focus {
-			background-color: transparent;
-			box-shadow: 0 0 0 variables.$token-border-size-075 var(--color-focus-outer);
-		}
+.bottom-bar {
+	& > a:focus-visible {
+		background-color: transparent;
 	}
 }

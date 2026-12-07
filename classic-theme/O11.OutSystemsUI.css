@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
-OutSystems UI Classic 3.0.0 • O11 Platform
+OutSystems UI Classic 3.1.0 • O11 Platform
 Website:
  • https://www.outsystems.com/outsystems-ui
 GitHub:
@@ -928,6 +928,7 @@ h6,
 /*! 3.1. Layout */
 html{
   height:100vh;
+  height:100dvh;
 }
 body,
 #reactContainer,
@@ -944,6 +945,7 @@ body,
   display:-ms-flexbox;
   display:flex;
   min-height:100vh;
+  min-height:100dvh;
 }
 .layout.layout-top, .layout.layout-side:not(.layout-native){
   -webkit-box-orient:vertical;
@@ -1495,7 +1497,7 @@ body,
 .tablet .layout-side .aside-navigation,
 .phone .layout-side .header .app-menu-content,
 .phone .layout-side .aside-navigation{
-  -servicestudio-display:none;
+  -servicestudio-display:none !important;
 }
 .tablet.landscape .layout-native.aside-expandable .app-menu-overlay{
   display:none;
@@ -2063,6 +2065,7 @@ body .app-menu-content .app-menu-links{
   grid-template:auto 1fr auto/1fr;
   grid-template-areas:"header" "content" "footer";
   max-height:var(--viewport-height, 100vh);
+  max-height:var(--viewport-height, 100dvh);
   width:100%;
 }
 .ios .layout-native.ios-bounce:not(.hide-header-on-scroll) .main{
@@ -13287,6 +13290,7 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 .phone .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{
   margin-top:5vh;
   max-height:calc(var(--viewport-height, 100vh) - 5vh - var(--header-size));
+  max-height:calc(var(--viewport-height, 100dvh) - 5vh - var(--header-size));
 }
 .phone .osui-dropdown-serverside--is-opened.osui-dropdown-serverside__balloon{
   min-height:100vh;

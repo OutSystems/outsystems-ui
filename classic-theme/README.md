@@ -1,4 +1,4 @@
-# OutSystems UI · 3.0.0
+# OutSystems UI · 3.1.0
 
 Compiled CSS output of the pre-token-migration codebase — the **old theme** snapshot,
 kept for reference and visual regression comparison only (served at /classic-theme in
@@ -114,6 +114,14 @@ Procedure: `/port-to-classic` (see `.claude/skills/osui-classic-theme/SKILL.md`)
   Mapping: none (a literal keyword, no tokens involved). Approximations: none.
   Not ported: the `.alert` half of #1325 (`overflow-wrap:anywhere` on `.alert`) — out of scope for this entry.
   Not visually compared against a running build.
+- **2026-11-26 — ROU-13245 / port of ROU-13128 `24e0a0e56` "improve preview rule strength" (#1331) (working tree)** —
+  changed one declaration in the existing rule `.tablet .layout-side .header .app-menu-content, .tablet .layout-side .aside-navigation,
+  .phone .layout-side .header .app-menu-content, .phone .layout-side .aside-navigation` from `-servicestudio-display:none` to
+  `-servicestudio-display:none !important`, in both bundles (`02-layout/_menu.scss` in the new theme). Design-time only: the
+  side-layout `aside` stayed visible in the Service Studio phone/tablet preview with the classic theme because a `display:block`
+  from outside this bundle outranked the unweighted rule; the same `!important` fixed it in the new theme (ROU-13128, v3.0.0).
+  Pre-existing since at least 2.27.0 (not a 3.0 regression). Mapping: none (no token values).
+  Approximations: none. Not visually compared against a running build; verify in Service Studio phone view.
 
 ### Refresh log
 
@@ -133,3 +141,12 @@ Procedure: `/port-to-classic` (see `.claude/skills/osui-classic-theme/SKILL.md`)
   replaced by `.ph:empty` / `.placeholder-empty:empty` (#1214/#1219); new
   `html[data-uieditorversion^="1"] .chat-message-status` SS-preview rules (#1219); ODC-only
   `.form .dropdown-container:has(> select.dropdown-display):after` (#1219).
+- **2026-11-27 — ROU-13244 (`ROU-13244_v2`) "Bottom Bar hidden behind the iOS browser toolbar"** —
+  added a `100dvh` declaration after the existing `100vh` one on `html{height}`,
+  `.layout{min-height}` and `.ios .layout-native.ios-bounce:not(.hide-header-on-scroll) .main{max-height}`
+  (the classic snapshot still gates the grid on `.ios-bounce`; the new theme applies it to every
+  native layout), and a `calc(var(--viewport-height, 100dvh) - 5vh - var(--header-size))` line
+  after the `100vh` one on
+  `.phone .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{max-height}`,
+  in both bundles. Mapping: none needed — viewport units, no token values.
+  Approximations: none.
