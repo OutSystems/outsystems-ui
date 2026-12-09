@@ -79,16 +79,14 @@ namespace OSFramework.OSUI.Behaviors {
 
 			// Ensure callback has been not defined in order to manage the focus trap.
 			if (callback === undefined) {
-				if (focusableElement === this._predictableTopElement && this._hasBeenPassThoughFirstOne === false) {
+				if (
+					focusableElement === this._predictableBottomElement ||
+					(focusableElement === this._predictableTopElement && this._hasBeenPassThoughFirstOne === false)
+				) {
 					this._firstFocusableElement.focus();
 					this._hasBeenPassThoughFirstOne = true;
 				} else {
 					this._lastFocusableElement.focus();
-				}
-
-				if (focusableElement === this._predictableBottomElement) {
-					this._firstFocusableElement.focus();
-					this._hasBeenPassThoughFirstOne = true;
 				}
 			} else {
 				// If a callback has been defined, the focus will be managed on the context of that callback (pattern)
