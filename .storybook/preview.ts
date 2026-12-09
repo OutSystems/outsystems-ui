@@ -261,6 +261,13 @@ const withAppShell: Decorator = (storyFn, context) => {
 	// on every run (see `setUidScope`). Must run before `storyFn()`, which is what
 	// calls `uid()`.
 	setUidScope(context.id);
+	// Gallery* stories (ids `…--gallery`, `…--gallery-phone`, …) may be taller than the
+	// viewport: let the canvas scroll (rule in preview-head.html). Story view only — a
+	// docs page already scrolls on <body>.
+	document.documentElement.classList.toggle(
+		'sb-gallery-canvas',
+		context.viewMode === 'story' && /--gallery(-|$)/.test(context.id)
+	);
 	applyPreviewGlobals(context.globals);
 	applyAppAppearance(resolveAppearance());
 	// Channel may not be ready at preview module load — wire docs sync from the decorator too.
