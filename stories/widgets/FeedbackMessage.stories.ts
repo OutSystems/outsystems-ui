@@ -52,12 +52,12 @@ export const Gallery: Story = {
 				msg(
 					'feedback-message-info',
 					'ph-info',
-					"Saved to Clipboard. 'https://outsystemsui-dev.outsystemsenterprise.com/TaskSample_DEV_ROU12826/TestScreen_OSUITheme#Alert'"
+					"Saved to Clipboard. 'https://app.example.com/projects/sample-workspace/reports/quarterly-overview#summary'"
 				) +
 				msg(
 					'feedback-message-error',
 					'ph-x-circle',
-					'Upload failed for /mnt/shared/outsystems/development/attachments/2026/q4/quarterly-revenue-consolidated-final.xlsx — the file exceeds the configured limit.'
+					'Upload failed for /mnt/shared/acme/documents/attachments/2026/q4/quarterly-revenue-consolidated-final.xlsx — the file exceeds the configured limit.'
 				) +
 				msg(
 					'feedback-message-success',
