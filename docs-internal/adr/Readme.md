@@ -47,6 +47,7 @@ Each ADR should follow the template in `ADR-0000-Title-of-ADR.md`.
 | ADR-0023   | Release workflows publish a validated tag                                             | Accepted                           | 2026-11-12 |
 | ADR-0024   | Dropdown Server Side phone balloon clears the top safe area                           | Accepted                           | 2026-11-30 |
 | ADR-0025   | Chromatic snapshots are an allow-list of gallery stories                              | Accepted                           | 2026-12-03 |
+| ADR-0026   | The public Storybook is a second `dev` upload without the Gallery stories             | Accepted                           | 2026-12-09 |
 
 > The **"Make Great UI"** initiative (epic ROU-12776) also kept a phase-by-phase decision
 > history (`D-n` numbers) in its `specs/` working notes. That folder was removed once the

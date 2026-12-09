@@ -8,6 +8,8 @@ import type { Plugin } from 'vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const distFolder = path.join(repoRoot, 'dist');
+// Set by the public Storybook upload only (.github/workflows/chromatic-public.yaml). See experimental_indexers.
+const isPublicBuild = process.env.STORYBOOK_PUBLIC === 'true';
 
 // ─── Platform base CSS (vendored, Storybook-only) ──────────────────────────────
 // In a real OutSystems app the platform loads a base layer BEFORE the theme (OUI).
@@ -109,6 +111,23 @@ const config: StorybookConfig = {
 	},
 	// Widget stories are static transcriptions (ADR-0009) — always include the full tree.
 	stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(js|jsx|ts|tsx)'],
+	// The public Storybook (the Chromatic custom domain) leaves out the `Gallery*` stories:
+	// they are the visual-test canvases Chromatic photographs (ADR-0025), not documentation.
+	// They share their files with the public stories, so a `stories` glob cannot drop them;
+	// this wrapper removes them from the index instead, so they get no sidebar entry and no
+	// URL. Only a build with STORYBOOK_PUBLIC=true filters (chromatic-public.yaml, which
+	// feeds the custom domain); local runs and the Chromatic test builds keep them. A Docs page must
+	// therefore never embed a `Gallery*` story, or the public build fails. See ADR-0026.
+	experimental_indexers: (indexers) =>
+		isPublicBuild
+			? indexers.map((indexer) => ({
+					...indexer,
+					createIndex: async (fileName, options) =>
+						(await indexer.createIndex(fileName, options)).filter(
+							(entry) => !(entry.type === 'story' && /^Gallery/.test(entry.exportName))
+						),
+				}))
+			: indexers,
 	addons: [
 		// remark-gfm enables GitHub-flavoured markdown in MDX docs pages — notably
 		// tables (used by the CSS Architecture / CSS API Reference pages). Without

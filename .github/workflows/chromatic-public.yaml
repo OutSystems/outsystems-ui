@@ -1,0 +1,81 @@
+name: 'Storybook (public)'
+
+# Publishes the PUBLIC Storybook, the one customers read through the Chromatic custom
+# domain, on every merge to `dev`.
+#
+# Chromatic serves a custom domain from the latest build of one branch. The `dev` builds
+# from chromatic.yaml cannot be that branch: they must keep the `Gallery*` stories,
+# because those are the only stories Chromatic photographs and `dev` is the baseline
+# every PR is compared against (ADR-0025). So this workflow uploads a second build of the
+# same `dev` commit under the Chromatic branch name `public`, built with
+# STORYBOOK_PUBLIC=true, which makes `.storybook/main.ts` drop the `Gallery*` stories
+# from the index. `public` is only a label in Chromatic: there is no git branch of that
+# name. The custom domain points at it (Chromatic project settings → Manage → Custom
+# domain). A documentation fix merged to `dev` is public as soon as this run finishes.
+#
+# Without the `Gallery*` stories nothing is opted into a snapshot, so this build captures
+# nothing and costs no snapshots. That is expected here, which is why the capture guard
+# from chromatic.yaml is NOT copied into this workflow. See ADR-0026.
+on:
+    push:
+        branches: ['dev']
+    workflow_dispatch: {}
+
+concurrency:
+    # Only the newest `dev` commit matters for the public site.
+    group: chromatic-public
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    chromatic-public:
+        name: publish public storybook
+        # A manual run lets whoever starts it pick any branch, and whatever it builds becomes
+        # the public site. Only `dev` may be published.
+        if: ${{ github.ref == 'refs/heads/dev' }}
+        runs-on: ubuntu-latest
+        env:
+            # See chromatic.yaml: `secrets` cannot be tested in a step-level `if`.
+            HAS_CHROMATIC_TOKEN: ${{ secrets.OSUI_CHROMATIC_TOKEN != '' }}
+        steps:
+            - name: 📥 Checkout code
+              uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+              with:
+                  # Chromatic reads the git history to place the build.
+                  fetch-depth: 0
+
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 24.13.1
+
+            - name: ⬆️ Match the npm the repo pins
+              # Same reason as in chromatic.yaml (ROU-13151): only npm >= 11.17 honours `.npmrc`.
+              run: npm install -g npm@11.18.0 --ignore-scripts
+
+            - name: 🕸️ Install dependencies
+              run: npm i --ignore-scripts
+
+            - name: 🏗️ Run build
+              # Produces dist/ODC.OutSystemsUI.{js,css}, served by Storybook via staticDirs.
+              run: npm run build
+
+            - name: 🌐 Publish the public Storybook to Chromatic
+              if: env.HAS_CHROMATIC_TOKEN == 'true'
+              id: chromatic
+              uses: chromaui/action@e8cc4c31775280b175a3c440076c00d19a9014d7 # v11.28.2
+              env:
+                  # Read by .storybook/main.ts: drops the `Gallery*` stories from the index.
+                  STORYBOOK_PUBLIC: 'true'
+              with:
+                  projectToken: ${{ secrets.OSUI_CHROMATIC_TOKEN }}
+                  buildScriptName: build-storybook
+                  # The Chromatic branch the custom domain serves. Not a git branch.
+                  branchName: public
+                  autoAcceptChanges: 'public'
+                  exitZeroOnChanges: true
+
+            - name: 🔗 Public Storybook URL
+              if: steps.chromatic.outcome == 'success'
+              run: echo "Published Storybook ${{ steps.chromatic.outputs.storybookUrl }}"
