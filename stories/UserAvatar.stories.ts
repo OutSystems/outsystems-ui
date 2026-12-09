@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { backgroundClass, cls, COLOR_OPTIONS, extendedClassArgType, lightTextClass } from './_helpers/lowcode';
-import { colorBoard, labeledBoard } from './_helpers/showcase';
+import { colorBoard, labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * UserAvatar — low-code input parameters from the library OML wired as Storybook controls.
@@ -41,7 +41,9 @@ function avatarMarkupDoc(
 
 type Story = StoryObj;
 
-const meta: Meta = { title: 'Patterns/Content/User Avatar' };
+const meta: Meta = {
+	title: 'Patterns/Content/User Avatar',
+};
 export default meta;
 
 type UserAvatarArgs = {
@@ -160,47 +162,50 @@ export const LightStyle: Story = {
 	render: () => renderStatic(avatarMarkupDoc('Alex Kim', '', 'primary', 'medium', 'rounded', true)),
 };
 
-/** Every Color swatch as a solid and an IsLight avatar (initials type). */
-export const Colors: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () => renderStatic(colorBoard((color, isLight) => avatarMarkup({ ...baseArgs, color, isLight })).outerHTML),
-};
-
-/** Default (32px), small and medium sizes side by side. */
-export const Sizes: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for User Avatar (light and dark): the two
+ * types, the three sizes, the four shapes and every Color swatch as a solid and
+ * an IsLight avatar, on one canvas, so a regression anywhere in the pattern
+ * shows up as a diff here. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ * The avatar has no interactive states, so no pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			labeledBoard(
-				SIZE_OPTIONS.map((size) => ({ label: size || 'default', html: avatarMarkup({ ...baseArgs, size }) })),
-				{ direction: 'row' }
-			).outerHTML
-		),
-};
-
-/** The four border-radius shapes at the same size and color. */
-export const Shapes: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
-			labeledBoard(
-				SHAPE_OPTIONS.map((shape) => ({ label: shape, html: avatarMarkup({ ...baseArgs, shape }) })),
-				{ direction: 'row' }
-			).outerHTML
-		),
-};
-
-/** Initials type next to Image type (inline placeholder photo). */
-export const Types: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
-			labeledBoard(
-				[
-					{ label: 'initials', html: avatarMarkup({ ...baseArgs }) },
-					{ label: 'image', html: avatarMarkup({ ...baseArgs, image: AVATAR_IMAGE }) },
-				],
-				{ direction: 'row' }
-			).outerHTML
+			sectionedBoard([
+				{
+					title: 'Types',
+					board: labeledBoard(
+						[
+							{ label: 'initials', html: avatarMarkup({ ...baseArgs }) },
+							{ label: 'image', html: avatarMarkup({ ...baseArgs, image: AVATAR_IMAGE }) },
+						],
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Sizes',
+					board: labeledBoard(
+						SIZE_OPTIONS.map((size) => ({
+							label: size || 'default',
+							html: avatarMarkup({ ...baseArgs, size }),
+						})),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Shapes',
+					board: labeledBoard(
+						SHAPE_OPTIONS.map((shape) => ({ label: shape, html: avatarMarkup({ ...baseArgs, shape }) })),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Colors',
+					board: colorBoard((color, isLight) => avatarMarkup({ ...baseArgs, color, isLight })),
+				},
+			]).outerHTML
 		),
 };

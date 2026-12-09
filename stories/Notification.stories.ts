@@ -209,41 +209,72 @@ export const AutoClose: Story = {
 };
 
 /**
- * Every Position value, all open at once (`StartsOpen: true`). The notification
- * is `position: fixed`, so the seven instances pin to the viewport edges.
+ * A screen-sized frame for gallery cells. Its `transform` makes it the containing block
+ * of the `position: fixed` notifications inside, so each frame pins its own instances
+ * to its own edges and the frames tile on one canvas.
  */
-export const Positions: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 500 } },
+function notificationFrame(label: string, body: string, height: number): string {
+	return `
+		<figure style="margin:0;">
+			<figcaption style="font: 12px/1.4 monospace; margin-bottom: 8px;">${label}</figcaption>
+			<div style="position:relative;transform:translateZ(0);overflow:hidden;width:900px;height:${height}px;border:1px solid var(--color-neutral-4, #d9dbe0);background:var(--color-background-body, #fff);">${body}</div>
+		</figure>`;
+}
+
+/**
+ * The one story Chromatic photographs for Notification (light and dark): every
+ * `Position` value open at once in one screen frame, and a notification with real
+ * content (icon, title, description) at the default 370px width in another. Each
+ * instance is built with `StartsOpen`; the frames contain the fixed notifications so
+ * they tile. Playground and the Docs-page examples above are not snapshotted
+ * (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * An open notification takes focus, so whichever instance opened last would show the
+ * focus ring depending on timing; the rich one has it forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hook) so the ring is deterministic.
+ * The show transition is waited out.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 500 },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="notification-focus"]'] },
+	},
 	render: () => {
-		const entries = POSITION_OPTIONS.map((position) => ({ position, id: uid('notification') }));
+		const positions = POSITION_OPTIONS.map((position) => ({ position, id: uid('notification') }));
+		const richId = uid('notification');
 		const template = `
-			<div style="min-height:420px;">
-				${entries
-					.map(
-						({ position, id }) => `
-				<div ${osuiRoot(id)} class="osui-notification" aria-hidden="true" tabindex="-1">
-					<div style="padding:12px 16px;">${position}</div>
-				</div>`
-					)
-					.join('')}
+			<div style="display:grid;gap:24px;">
+				${notificationFrame(
+					'Every Position · StartsOpen',
+					positions
+						.map(
+							({ position, id }) => `
+					<div ${osuiRoot(id)} class="osui-notification" aria-hidden="true" tabindex="-1">
+						<div style="padding:12px 16px;">${position}</div>
+					</div>`
+						)
+						.join(''),
+					420
+				)}
+				${notificationFrame(
+					'Rich content · Top · default width · keyboard focus',
+					notificationMarkup(richId, INVOICE_SENT).replace(
+						'class="osui-notification"',
+						'class="osui-notification" data-pseudo="notification-focus"'
+					),
+					200
+				)}
 			</div>`;
 		return renderPattern(template, (_root, register) => {
-			const P = Patterns();
-			for (const { position, id } of entries) {
-				P.NotificationAPI.Create(
+			for (const { position, id } of positions) {
+				initNotification(
 					id,
-					cfg({
-						Position: position,
-						Width: '180px',
-						InteractToClose: false,
-						CloseAfterTime: 0,
-						NeedsSwipes: false,
-						StartsOpen: true,
-					})
+					{ Position: position, Width: '180px', InteractToClose: false, StartsOpen: true },
+					register
 				);
-				P.NotificationAPI.Initialize(id);
-				register(() => P.NotificationAPI.Dispose?.(id));
 			}
+			initNotification(richId, { InteractToClose: false, StartsOpen: true }, register);
 		});
 	},
 };

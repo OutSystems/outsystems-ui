@@ -9,7 +9,9 @@ import {
 	layoutSideMenu,
 	menuBehaviorArgType,
 	menuVisibleArgType,
+	pseudoMenuLink,
 	renderLayout,
+	renderLayoutGallery,
 } from './_shell';
 
 /**
@@ -64,40 +66,85 @@ const render = (args: Args) => renderLayout(layoutSideMenu(args), { device: args
 
 export const Playground: Story = { render };
 
-export const Overlay: Story = {
-	args: { menuBehavior: 'Overlay' },
-	render,
+const base: Args = meta.args as Args;
+
+/** Desktop side menu with a hovered and a keyboard-focused link, so the gallery shows both. */
+const withLinkStates = (template: string): string =>
+	pseudoMenuLink(pseudoMenuLink(template, 'Orders', 'side-menu-link-hover'), 'Reports', 'side-menu-link-focus');
+
+/**
+ * The desktop story Chromatic photographs for Side Menu (light and dark): every menu behavior
+ * (Visible, Overlay, Expandable), closed and open, one frame each. Playground is not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The device is a body class, so tablet and phone have their own galleries below. In the
+ * Visible frame, a menu link's hover and keyboard focus are forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hooks): a static canvas cannot hold a
+ * pointer, and the focus ring is the global `a:focus-visible` one.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="side-menu-link-hover"]'],
+			focusVisible: ['[data-pseudo="side-menu-link-focus"]'],
+		},
+	},
+	render: () =>
+		renderLayoutGallery(
+			[
+				{
+					label: 'Visible · links: active, hover (Orders), focus (Reports)',
+					template: withLinkStates(layoutSideMenu(base)),
+				},
+				{ label: 'Overlay · closed', template: layoutSideMenu({ ...base, menuBehavior: 'Overlay' }) },
+				{
+					label: 'Overlay · menu open',
+					template: layoutSideMenu({ ...base, menuBehavior: 'Overlay', menuVisible: true }),
+				},
+				{ label: 'Expandable · collapsed', template: layoutSideMenu({ ...base, menuBehavior: 'Expandable' }) },
+				{
+					label: 'Expandable · menu open',
+					template: layoutSideMenu({ ...base, menuBehavior: 'Expandable', menuVisible: true }),
+				},
+			],
+			{ device: 'desktop' }
+		),
 };
 
-export const OverlayOpen: Story = {
-	name: 'Overlay, menu open',
-	args: { menuBehavior: 'Overlay', menuVisible: true },
-	render,
+/**
+ * The tablet story Chromatic photographs for Side Menu (light and dark): the menu closed
+ * behind the hamburger, then open over the content. Its own story because the device is a
+ * body class shared by the whole canvas.
+ */
+export const GalleryTablet: Story = {
+	name: 'Gallery, tablet',
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderLayoutGallery(
+			[
+				{ label: 'Tablet · menu closed', template: layoutSideMenu(base) },
+				{ label: 'Tablet · menu open', template: layoutSideMenu({ ...base, menuVisible: true }) },
+			],
+			{ device: 'tablet' }
+		),
 };
 
-export const Expandable: Story = {
-	args: { menuBehavior: 'Expandable' },
-	render,
-};
-
-export const ExpandableOpen: Story = {
-	name: 'Expandable, menu open',
-	args: { menuBehavior: 'Expandable', menuVisible: true },
-	render,
-};
-
-export const Tablet: Story = {
-	args: { device: 'tablet' },
-	render,
-};
-
-export const Phone: Story = {
-	args: { device: 'phone' },
-	render,
-};
-
-export const PhoneMenuOpen: Story = {
-	name: 'Phone, menu open',
-	args: { device: 'phone', menuVisible: true },
-	render,
+/**
+ * The phone story Chromatic photographs for Side Menu (light and dark): the menu closed and
+ * open, side by side. Its own story because the device is a body class shared by the whole
+ * canvas.
+ */
+export const GalleryPhone: Story = {
+	name: 'Gallery, phone',
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderLayoutGallery(
+			[
+				{ label: 'Phone · menu closed', template: layoutSideMenu(base) },
+				{ label: 'Phone · menu open', template: layoutSideMenu({ ...base, menuVisible: true }) },
+			],
+			{ device: 'phone', direction: 'row' }
+		),
 };

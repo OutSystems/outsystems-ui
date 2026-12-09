@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { backgroundClass, cls, COLOR_OPTIONS, extendedClassArgType, lightTextClass } from './_helpers/lowcode';
-import { colorBoard, labeledBoard } from './_helpers/showcase';
+import { colorBoard, labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Badge — low-code input parameters from the library OML wired as Storybook controls.
@@ -13,7 +13,9 @@ import { colorBoard, labeledBoard } from './_helpers/showcase';
  *   Shape    → border-radius-none | border-radius-soft | border-radius-rounded | border-radius-circle
  *   IsLight  → appends -lightest to the background class (`transparent` has no variant)
  */
-const meta: Meta = { title: 'Patterns/Numbers/Badge' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Badge',
+};
 export default meta;
 
 type BadgeArgs = {
@@ -167,8 +169,40 @@ export const Shapes: StoryObj = {
 		),
 };
 
-/** Every Color swatch as a solid and an IsLight badge. */
-export const Colors: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () => renderStatic(colorBoard((color, isLight) => badgeMarkup({ ...baseArgs, color, isLight })).outerHTML),
+/**
+ * The one story Chromatic photographs for Badge (light and dark): the three sizes,
+ * the four shapes and every Color swatch as a solid and an IsLight badge, on one
+ * canvas, so a regression anywhere in the pattern shows up as a diff here.
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The badge has no interactive
+ * states, so no pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			sectionedBoard([
+				{
+					title: 'Sizes',
+					board: labeledBoard(
+						SIZE_OPTIONS.map((size) => ({
+							label: size || 'default',
+							html: badgeMarkup({ ...baseArgs, size }),
+						})),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Shapes',
+					board: labeledBoard(
+						SHAPE_OPTIONS.map((shape) => ({ label: shape, html: badgeMarkup({ ...baseArgs, shape }) })),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Colors',
+					board: colorBoard((color, isLight) => badgeMarkup({ ...baseArgs, color, isLight })),
+				},
+			]).outerHTML
+		),
 };

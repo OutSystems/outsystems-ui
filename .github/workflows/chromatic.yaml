@@ -13,6 +13,19 @@ name: 'Storybook'
 # skipped — not failed — when it is absent, so fork PRs stay neutral while still
 # proving the public build works.
 #
+# Draft PRs do not run at all (job-level `if` below): every push to a draft used to
+# bill a full snapshot set, and about a third of PR builds were drafts still being
+# iterated on. `ready_for_review` is a trigger so that marking a draft ready runs the
+# build that was skipped, without needing another push. See ADR-0025 and ROU-13257.
+#
+# The dark mode is photographed on push builds only, unless a PR asks for it with the
+# `chromatic-dark` label: dark doubles every build, and most PRs do not touch it. Push
+# builds always include it, so the `dev` baseline keeps both modes and a labelled PR is
+# compared against a complete dark baseline. Adding the label to an open PR re-runs the
+# build with dark included (`labeled` trigger); any other label is ignored by the job
+# `if`, and removing the label does not trigger a build. `STORYBOOK_CHROMATIC_DARK`
+# carries the decision into `build-storybook`, where `.storybook/preview.ts` reads it.
+#
 # Do not reintroduce an Azure login here. It existed solely to reach the internal
 # Azure Artifacts feed for @outsystems/runtime-*-js, and it is why every `push`
 # build on this branch failed for months (no federated-identity credential exists
@@ -21,13 +34,16 @@ name: 'Storybook'
 on:
     pull_request:
         branches: ['dev']
-        types: [opened, reopened, synchronize]
+        types: [opened, reopened, synchronize, ready_for_review, labeled]
     push:
         branches: ['dev']
     workflow_dispatch: {}
 
 concurrency:
-    group: chromatic-${{ github.ref }}
+    # A `labeled` event for any label but `chromatic-dark` (`feature`, `bug`, … which
+    # every PR gets, often at creation) gets a group of its own: in the shared group it
+    # would cancel the real build in progress and then skip its own job.
+    group: chromatic-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'chromatic-dark' && format('-ignored-{0}', github.run_id) || '' }}
     cancel-in-progress: true
 
 permissions:
@@ -37,12 +53,22 @@ permissions:
 jobs:
     chromatic:
         name: build chromatic
+        # Skip draft PRs entirely (no install, no build, no Chromatic upload). On `push`
+        # and `workflow_dispatch` there is no `pull_request` payload, so `draft` is null
+        # and the expression stays true. The job is not a required status check, so a
+        # skipped job does not block the PR; `ready_for_review` above brings it back.
+        # A `labeled` event runs only for the `chromatic-dark` label; `action` is null on
+        # push, so that half of the expression stays true there too.
+        if: ${{ !github.event.pull_request.draft && (github.event.action != 'labeled' || github.event.label.name == 'chromatic-dark') }}
         runs-on: ubuntu-latest
         env:
             # The `secrets` context is NOT available in a step-level `if` (only in job-level
             # `env`), and referencing it there invalidates the whole workflow file. So the
             # token check is evaluated once here and tested as a plain env flag below.
             HAS_CHROMATIC_TOKEN: ${{ secrets.OSUI_CHROMATIC_TOKEN != '' }}
+            # 'true' on push / workflow_dispatch and on a PR labelled `chromatic-dark`,
+            # 'false' on any other PR build. Read by `.storybook/preview.ts` at build time.
+            STORYBOOK_CHROMATIC_DARK: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'chromatic-dark') }}
         steps:
             ### Checkout and prepare code ###
             - name: 📥 Checkout code
@@ -178,6 +204,7 @@ jobs:
                       body += `|------------------|-------|\n`;
                       body += `| Visual changes   | ${changeCount} |\n`;
                       body += `| Errors           | ${errorCount} |\n`;
+                      body += `| Dark mode        | ${process.env.STORYBOOK_CHROMATIC_DARK === 'true' ? 'Included' : 'Not included (add the \`chromatic-dark\` label)'} |\n`;
                       if (storybookUrl) {
                         body += `| Storybook        | [Preview](${storybookUrl}) |\n`;
                       }

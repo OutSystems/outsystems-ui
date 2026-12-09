@@ -144,14 +144,9 @@ export const CurrentScreen: Story = {
 	render: () => renderSubmenuDoc({ openOnHover: false, activeItem: 1, label: 'Products', items: PRODUCT_LINKS }),
 };
 
-export const InPageHeader: Story = {
-	name: 'In page header',
-	parameters: {
-		controls: { disable: true },
-		pseudo: { hover: ['[data-pseudo="header-hover"] .osui-submenu__header'] },
-	},
-	render: () =>
-		renderStatic(`
+/** Submenu in a top-layout header bar: closed, hovered, selected, open, selected + open. */
+function inPageHeaderMarkup(): string {
+	return `
 			<style>
 				.osui-submenu-header-states {
 					display: flex;
@@ -280,24 +275,16 @@ export const InPageHeader: Story = {
 						</div>
 					</header></div></div>
 				</div>
-			</div>`),
-};
+			</div>`;
+}
 
-export const States: Story = {
-	name: 'Submenu States ',
-	parameters: {
-		controls: { disable: true },
-		pseudo: {
-			hover: ['[data-pseudo="header-hover"] .osui-submenu__header', 'a[data-pseudo="item-hover"]'],
-			active: ['a[data-pseudo="item-pressed"]'],
-		},
-	},
-	render: () => {
-		const id = uid('submenu-states');
-		return renderStatic(`
+/** Static Submenu dropdown states, with the item states inside an open panel. */
+function statesMarkup(): string {
+	const id = uid('submenu-states');
+	return `
 			<style>
 				.osui-submenu-states {
-					align -items: flex-start;
+					align-items: flex-start;
 					display: flex;
 					flex-wrap: wrap;
 					gap: 40px 48px;
@@ -419,6 +406,7 @@ export const States: Story = {
 								<a data-link="" class="ThemeGrid_MarginGutter" href="#" tabindex="-1" role="menuitem">Item — default</a>
 								<a data-link="" class="ThemeGrid_MarginGutter" href="#" tabindex="-1" role="menuitem" data-pseudo="item-hover">Item — hovered</a>
 								<a data-link="" class="active" href="#" tabindex="-1" role="menuitem">Item — selected (.active)</a>
+								<a data-link="" class="active" href="#" tabindex="-1" role="menuitem" data-pseudo="item-hover">Item — selected + hovered</a>
 								<a data-link="" class="ThemeGrid_MarginGutter" href="#" tabindex="-1" role="menuitem" data-pseudo="item-pressed">Item — pressed</a>
 								<a data-link="" class="ThemeGrid_MarginGutter is-disabled" href="#" tabindex="-1" role="menuitem" aria-disabled="true">Item — disabled (.is-disabled)</a>
 								<span class="focus-trap-bottom wcag-hide-text" tabindex="-1" aria-hidden="true"></span>
@@ -426,6 +414,38 @@ export const States: Story = {
 						</div>
 					</div>
 				</div>
-			</div>`);
+			</div>`;
+}
+
+/**
+ * The one story Chromatic photographs for Submenu (light and dark): the dropdown
+ * states (closed, hovered, active, open, active + open), the item states inside an
+ * open panel (default, hovered, selected, selected + hovered, pressed, disabled) and
+ * the same header states inside a top-layout header bar, on one canvas. Playground
+ * and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and press are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks): the header rules hang off both `.osui-submenu:hover` and
+ * `.osui-submenu__header:hover`, so the hook forces both elements.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: [
+				'[data-pseudo="header-hover"]',
+				'[data-pseudo="header-hover"] .osui-submenu__header',
+				'a[data-pseudo="item-hover"]',
+			],
+			active: ['a[data-pseudo="item-pressed"]'],
+		},
 	},
+	render: () =>
+		renderStatic(`
+			<div style="display:flex;flex-direction:column;gap:48px;">
+				${statesMarkup()}
+				${inPageHeaderMarkup()}
+			</div>`),
 };

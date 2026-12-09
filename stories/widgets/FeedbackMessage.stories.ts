@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from '../_helpers/osui';
 
-const meta: Meta = { title: 'Widgets/Feedback Message' };
+const meta: Meta = {
+	title: 'Widgets/Feedback Message',
+};
 export default meta;
 type Story = StoryObj;
 
@@ -26,28 +28,36 @@ export const Default: Story = {
 };
 
 /**
- * Long text, including a word longer than the message is wide. The message is a flex
- * container capped at `--osui-feedback-message-max-width` (600px), so a token with no break
- * opportunity — a URL, a file path — used to keep the text item at its min-content width and
- * spill past the rounded box. `.feedback-message` sets `overflow-wrap: anywhere`, which both
- * breaks the line and lowers that min-content contribution so the item can narrow.
+ * The one story Chromatic photographs for the Feedback Message (light and dark): the
+ * four variants, then long text. The former `LongText` story is folded in here
+ * (ADR-0025) and keeps its job as the guard for long unbroken tokens.
  *
- * Kept as the Chromatic guard for that: a regression reads as text outside the surface on the
- * first message. The other two carry ordinary break opportunities and must still wrap at them
- * — mid-word breaks there would mean someone reached for `word-break: break-all` instead.
+ * Long text includes a word longer than the message is wide. The message is a flex
+ * container capped at `--osui-feedback-message-max-width` (600px), so a token with no
+ * break opportunity — a URL, a file path — used to keep the text item at its min-content
+ * width and spill past the rounded box. `.feedback-message` sets `overflow-wrap:
+ * anywhere`, which both breaks the line and lowers that min-content contribution so the
+ * item can narrow. A regression reads as text outside the surface on the first long
+ * message. The other two carry ordinary break opportunities and must still wrap at them
+ * — mid-word breaks there would mean someone reached for `word-break: break-all`.
  */
-export const LongText: Story = {
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			msg(
-				'feedback-message-info',
-				'ph-info',
-				"Saved to Clipboard. 'https://outsystemsui-dev.outsystemsenterprise.com/TaskSample_DEV_ROU12826/TestScreen_OSUITheme#Alert'"
-			) +
+			msg('feedback-message-success', 'ph-check-circle', 'Operation completed successfully.') +
+				msg('feedback-message-error', 'ph-x-circle', 'Something went wrong.') +
+				msg('feedback-message-warning', 'ph-warning', 'Please review before proceeding.') +
+				msg('feedback-message-info', 'ph-info', "Here's some useful information.") +
+				msg(
+					'feedback-message-info',
+					'ph-info',
+					"Saved to Clipboard. 'https://app.example.com/projects/sample-workspace/reports/quarterly-overview#summary'"
+				) +
 				msg(
 					'feedback-message-error',
 					'ph-x-circle',
-					'Upload failed for /mnt/shared/outsystems/development/attachments/2026/q4/quarterly-revenue-consolidated-final.xlsx — the file exceeds the configured limit.'
+					'Upload failed for /mnt/shared/acme/documents/attachments/2026/q4/quarterly-revenue-consolidated-final.xlsx — the file exceeds the configured limit.'
 				) +
 				msg(
 					'feedback-message-success',

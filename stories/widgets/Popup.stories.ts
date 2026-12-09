@@ -23,11 +23,37 @@ import { renderStatic } from '../_helpers/osui';
  * CSS contract: src/scss/03-widgets/_popup.scss — `[data-popup-backdrop]` z-index
  * and the `.popup-dialog` component CSS API (`--osui-popup-*`).
  */
-const meta: Meta = { title: 'Widgets/Popup' };
+const meta: Meta = {
+	title: 'Widgets/Popup',
+};
 export default meta;
 type Story = StoryObj;
 
 export const Default: Story = {
+	render: () =>
+		renderStatic(`
+			<div class="portal-class" style="display: inline;">
+				<div>
+					<div class="popup-backdrop" data-popup-backdrop="">
+						<div data-popup="" class="popup-dialog " role="dialog" aria-modal="true">
+							<div class="popup-content">
+								<h2 style="margin-top:0;">Confirm action</h2>
+								<p>The platform Popup widget renders a centered dialog over a backdrop.</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>`),
+};
+
+/**
+ * The one story Chromatic photographs for the Popup (light and dark). The widget has a
+ * single visible state, open — closed renders nothing — and its backdrop is
+ * `position: fixed; inset: 0`, so it cannot be tiled: this is the Default render
+ * (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(`
 			<div class="portal-class" style="display: inline;">

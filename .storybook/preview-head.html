@@ -32,6 +32,18 @@
 	}
 </style>
 
+<!-- Gallery stories (ADR-0025) tile every state of a component on one canvas and are
+     often taller than the viewport. The OSUI bundle sets `html { height: 100vh;
+     overflow: hidden }` (a real app scrolls inside its layout), which leaves the bottom
+     of a tall gallery unreachable in the browser. The `withAppShell` decorator in
+     preview.ts adds this class to <html> on Gallery* stories only, so every other story
+     keeps the platform's overflow. Chromatic captures the full content height either way. -->
+<style>
+	html.sb-gallery-canvas {
+		overflow-y: auto !important;
+	}
+</style>
+
 <!-- Icon fonts — both @font-face families ('FontAwesome', 'Phosphor') are loaded;
      the active set is chosen at runtime via the "Icons" toolbar toggle, which adds
      the matching root class (.icon-library-FontAwesome / .iconLibrary-phosphor). -->

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderPattern, type Register } from './_helpers/osui';
+import { renderPattern, renderStatic, type Register } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Lightbox Image.
@@ -169,7 +170,9 @@ interface ThumbnailArgs extends PswpChrome {
 	extendedClass: string;
 }
 
-const meta: Meta = { title: 'Patterns/Interaction/Lightbox Image' };
+const meta: Meta = {
+	title: 'Patterns/Interaction/Lightbox Image',
+};
 export default meta;
 
 /**
@@ -315,4 +318,56 @@ export const OverlayChrome: StoryObj<PswpChrome> = {
 	argTypes: chromeArgTypes,
 	args: { counterEl: true, zoomEl: true, shareEl: false, fullscreenEl: false },
 	render: (chrome) => renderPattern(PSWP_TEMPLATE, (root, register) => openGallery(root, 2, chrome, register)),
+};
+
+/* ── Chromatic galleries ────────────────────────────────────────────────────── */
+
+/**
+ * One of the two stories Chromatic photographs for Lightbox Image (light and dark): the
+ * thumbnails at rest and with keyboard focus. The open overlay is position:fixed over the
+ * whole viewport and cannot be tiled beside them, so it is `GalleryOpen` below. Playground,
+ * the Docs-page examples and `Overlay chrome` are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Focus is forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks): the ring is
+ * drawn on `.lightbox-item:focus-within` while `.lightbox-item a:focus-visible` clears the
+ * link's own focus style, so both are forced on the same thumbnail.
+ */
+export const Gallery: StoryObj = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			focusWithin: ['[data-pseudo="lightbox-focus-within"]'],
+			focusVisible: ['[data-pseudo="lightbox-focus-visible"]'],
+		},
+	},
+	render: () => {
+		const focused = thumbnailMarkup(IMAGES[1], 1, TRIP_PHOTOS[1], 220)
+			.replace('class="lightbox-item"', 'class="lightbox-item" data-pseudo="lightbox-focus-within"')
+			.replace('<a ', '<a data-pseudo="lightbox-focus-visible" ');
+		return renderStatic(
+			labeledBoard(
+				[
+					{ label: 'thumbnail', html: thumbnailMarkup(IMAGES[0], 0, TRIP_PHOTOS[0], 220) },
+					{ label: 'thumbnail · keyboard focus', html: focused },
+				],
+				{ direction: 'row', gap: 32, wrap: true }
+			).outerHTML
+		);
+	},
+};
+
+/**
+ * The second story Chromatic photographs for Lightbox Image (light and dark): the overlay open
+ * on image 3 of 4 with the chrome the design specifies (counter, zoom, close, prev/next), the
+ * real PhotoSwipe skin with the OUI icon overrides on top. Same render as `Overlay chrome`
+ * with its default options and the controls off.
+ */
+export const GalleryOpen: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderPattern(PSWP_TEMPLATE, (root, register) =>
+			openGallery(root, 2, { counterEl: true, zoomEl: true, shareEl: false, fullscreenEl: false }, register)
+		),
 };

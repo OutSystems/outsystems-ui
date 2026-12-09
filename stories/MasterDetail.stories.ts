@@ -17,7 +17,9 @@ import { labeledBoard } from './_helpers/showcase';
  * height via `--master-detail-height`; Height is a free-form CSS value wired here as
  * inline `height`.
  */
-const meta: Meta = { title: 'Patterns/Adaptive/Master Detail' };
+const meta: Meta = {
+	title: 'Patterns/Adaptive/Master Detail',
+};
 export default meta;
 
 type MasterDetailArgs = {
@@ -219,6 +221,75 @@ export const PhoneOpen: StoryObj = {
 					label: openedOnPhone ? 'OpenedOnPhone = True' : 'OpenedOnPhone = False',
 					html: `<div style="width:280px;">${masterDetailMarkup({ leftPercentage: 100, openedOnPhone, height: '280px' }, true)}</div>`,
 				})),
+				{ direction: 'row', wrap: true }
+			).outerHTML
+		),
+};
+
+/** A master list whose items carry the selected class or a `data-pseudo` hook, next to a detail pane. */
+function listStatesMarkup(): string {
+	const items: Array<[label: string, attrs: string]> = [
+		['Selected', ' class="list-item list-item-selected"'],
+		['Rest', ' class="list-item"'],
+		['Hover', ' class="list-item" data-pseudo="md-hover"'],
+		['Pressed', ' class="list-item" data-pseudo="md-active"'],
+		['Keyboard focus', ' class="list-item" data-pseudo="md-focus"'],
+	];
+	const list = items
+		.map(
+			([label, attrs]) =>
+				`<div data-list-item${attrs} tabindex="0"><div class="list-item-content"><div class="list-item-content-center"><div class="list-item-content-title">${label}</div></div></div></div>`
+		)
+		.join('');
+	return `
+		<div style="width:480px;">
+			<div class="${cls('split-screen-wrapper', 'is--full-height')}" style="--left-percentage:50%;display:flex;height:320px;border:1px solid var(--color-border-subtle);border-radius:8px;overflow:hidden;">
+				<div class="split-left OSInline" style="flex:0 0 50%;border-right:1px solid var(--color-border-subtle);">
+					<div class="list list-group">${list}</div>
+				</div>
+				<div class="split-right" style="flex:1;">
+					<div class="split-right-content" style="padding:24px;"><h2 style="margin:0;">Selected</h2><p>Detail of the selected item.</p></div>
+				</div>
+			</div>
+		</div>`;
+}
+
+/**
+ * The one story Chromatic photographs for Master Detail (light and dark): the master
+ * list's item states (selected, rest, hover, pressed, keyboard focus), `LeftPercentage`
+ * at 30 / 50 / 70, and the phone context with the detail pane closed and slid in
+ * (`.split-right.open`, inside a transformed frame that contains the fixed pane).
+ * Playground and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover, press and focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks): the list items style `:hover` (with a master-pane override),
+ * `:active` and `:focus-visible`.
+ */
+export const Gallery: StoryObj = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="md-hover"]'],
+			active: ['[data-pseudo="md-active"]'],
+			focusVisible: ['[data-pseudo="md-focus"]'],
+		},
+	},
+	render: () =>
+		renderStatic(
+			labeledBoard(
+				[
+					{ label: 'Master list · item states', html: listStatesMarkup() },
+					...[30, 50, 70].map((leftPercentage) => ({
+						label: `LeftPercentage ${leftPercentage}%`,
+						html: `<div style="width:480px;">${masterDetailMarkup({ leftPercentage, openedOnPhone: false, height: '220px' })}</div>`,
+					})),
+					...[false, true].map((openedOnPhone) => ({
+						label: `Phone · OpenedOnPhone = ${openedOnPhone ? 'True' : 'False'}`,
+						html: `<div style="width:280px;">${masterDetailMarkup({ leftPercentage: 100, openedOnPhone, height: '280px' }, true)}</div>`,
+					})),
+				],
 				{ direction: 'row', wrap: true }
 			).outerHTML
 		),
