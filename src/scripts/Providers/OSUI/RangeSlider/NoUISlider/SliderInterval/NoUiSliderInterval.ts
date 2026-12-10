@@ -144,10 +144,7 @@ namespace Providers.OSUI.RangeSlider.NoUISlider.IntervalSlider {
 				this.configs.StartingValueFrom = intervalStart;
 				this.configs.StartingValueTo = intervalEnd;
 				this.provider.set([intervalStart, intervalEnd]);
-			} else if (
-				intervalStart < this.configs.MinValue ||
-				intervalEnd > this.configs.MaxValue
-			) {
+			} else if (intervalStart < this.configs.MinValue || intervalEnd > this.configs.MaxValue) {
 				throw new Error(
 					`${OSFramework.OSUI.ErrorCodes.RangeSlider.FailSetValue}: The values must be within the specified range.`
 				);
