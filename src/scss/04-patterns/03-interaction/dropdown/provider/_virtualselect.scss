@@ -710,6 +710,30 @@ body {
 	}
 }
 
+// Body-portaled dropbox layer ----------------------------------------
+// The provider portals the dropbox to <body> (.vscomp-dropbox-wrapper) with an inline
+// z-index of 251, set by getProviderConfig() and historically "higher than Sidebar and
+// Popup" — unconditionally, since the classic layer scale topped out at ~15. The
+// token-based theme moved overlays to the token scale (Popup/Sidebar/BottomSheet at
+// --layer-global-off-canvas = 300, Notification at 400), so an open
+// DropdownSearch/DropdownTags inside one of them painted behind the overlay and its
+// options could not be clicked (ROU-13280). Restore the original contract on the new
+// scale: the dropbox, only ever visible while the dropdown is open, sits one local tier
+// above the tallest overlay layer.
+// The [style*='z-index: 251;'] guard matches only the library's inline default — a
+// custom zIndex set through SetProviderConfigs produces a different inline value, does
+// not match, and is preserved (the guard must track the default in
+// AbstractVirtualSelectConfig.getProviderConfig()). The !important is needed in order
+// to overwrite the inline style added by the library; scoping to the direct body child
+// leaves non-portaled dropboxes untouched. --osui-dropdown-dropbox-layer is the CSS API
+// knob for re-layering the default without touching provider configs.
+body > .vscomp-dropbox-wrapper .vscomp-dropbox-container[style*='z-index: 251;'] {
+	z-index: var(
+		--osui-dropdown-dropbox-layer,
+		calc(var(--layer-global-instant-interaction) + var(--layer-local-tier-1))
+	) !important;
+}
+
 // Layer Library Overrides
 .pop-comp-arrow,
 .pop-comp-wrapper,

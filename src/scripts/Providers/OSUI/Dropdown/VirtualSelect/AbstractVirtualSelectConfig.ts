@@ -232,7 +232,11 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 					: OSFramework.OSUI.GlobalEnum.Direction.LTR,
 				updatePositionThrottle: 0,
 				useGroupValue: true,
-				zIndex: 251, // Higher than Sidebar and Popup
+				// The new theme re-layers this default from CSS: _virtualselect.scss matches the
+				// inline `z-index: 251;` and lifts the body-portaled dropbox above the overlay
+				// layers (ROU-13280). If this default changes, update that [style*=…] guard too.
+				// A custom zIndex set through SetProviderConfigs bypasses the guard and is honored.
+				zIndex: 251, // Higher than Sidebar and Popup (classic scale)
 			};
 
 			return this._providerOptions;
