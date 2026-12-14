@@ -717,12 +717,8 @@ body {
 // tallest overlay layer, with !important to beat the inline style.
 // The [style*=…] guard matches only the library default — it must track the 251 in
 // AbstractVirtualSelectConfig — so a custom zIndex from SetProviderConfigs is preserved.
-// --osui-dropdown-dropbox-layer re-layers the default from CSS.
 body > .vscomp-dropbox-wrapper .vscomp-dropbox-container[style*='z-index: 251;'] {
-	z-index: var(
-		--osui-dropdown-dropbox-layer,
-		calc(var(--layer-global-instant-interaction) + var(--layer-local-tier-1))
-	) !important;
+	z-index: var(--layer-global-instant-interaction) !important;
 }
 
 // Layer Library Overrides
