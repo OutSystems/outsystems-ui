@@ -400,13 +400,16 @@ export function wireDuoReadout(root: HTMLElement): void {
 			['.main-content padding', pad('.main-content')],
 			['.bottom-bar-wrapper padding', pad('.bottom-bar-wrapper')],
 		];
-		out.innerHTML = `
-			<table>
-				${rows
-					.filter(([, value]) => value !== null)
-					.map(([label, value]) => `<tr><td>${label}</td><td><code>${value}</code></td></tr>`)
-					.join('')}
-			</table>`;
+		// DOM nodes and textContent only: the values are computed-style text, never markup.
+		const table = document.createElement('table');
+		rows.filter(([, value]) => value !== null).forEach(([label, value]) => {
+			const tr = table.insertRow();
+			tr.insertCell().textContent = label;
+			const code = document.createElement('code');
+			code.textContent = value;
+			tr.insertCell().appendChild(code);
+		});
+		out.replaceChildren(table);
 	});
 }
 

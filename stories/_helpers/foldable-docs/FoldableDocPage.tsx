@@ -1,6 +1,17 @@
 import React from 'react';
-import { PatternDocShell, PdDivider, PdExample, PdList, PdSection } from '../pattern-docs/PatternDocShell';
-import { DO_ITEMS, DONT_ITEMS, OFFICIAL_SOURCES, POSE_CLASS_ROWS, type SourceLink } from './foldable-data';
+import { RECIPE_FULL_BLEED, RECIPE_PINNED_CONTROLS, recipeCode } from '../duo';
+import { PatternDocShell, PdCodeBlock, PdDivider, PdExample, PdList, PdSection } from '../pattern-docs/PatternDocShell';
+import {
+	DO_ITEMS,
+	DONT_ITEMS,
+	FOLD_AWARE_CODE,
+	JS_PROBE_CODE,
+	MEASURED_SOURCES,
+	OFFICIAL_SOURCES,
+	POSE_CLASS_ROWS,
+	type SourceLink,
+	ZERO_INSET_ITEMS,
+} from './foldable-data';
 
 const JUMP_LINKS: Array<{ id: string; label: string }> = [
 	{ id: 'the-device', label: 'The device' },
@@ -230,10 +241,48 @@ export function FoldableDocPage({
 
 			<PdDivider />
 
+			<PdSection id="recipes" title="Recipes">
+				<div className="pd-examples">
+					<PdExample
+						title="Blank layout and the full-bleed opt-out"
+						description="A blank layout keeps the content inset. A deliberately full-bleed screen resets the two content side knobs on its layout."
+					>
+						{fullBleed}
+						<PdCodeBlock>{recipeCode(RECIPE_FULL_BLEED)}</PdCodeBlock>
+					</PdExample>
+					<PdExample
+						title="Pinned controls"
+						description="Compose the inset into the offset of a fixed control, so it pins to the free corner in every pose."
+					>
+						{pinnedControls}
+						<PdCodeBlock>{recipeCode(RECIPE_PINNED_CONTROLS)}</PdCodeBlock>
+					</PdExample>
+				</div>
+				<h3>Reading the insets in JavaScript</h3>
+				<p>
+					<code>getPropertyValue(&apos;--os-safe-area-top&apos;)</code> returns the unresolved{' '}
+					<code>max()</code> expression. To get pixels, resolve the four variables through a hidden probe
+					element:
+				</p>
+				<PdCodeBlock>{JS_PROBE_CODE}</PdCodeBlock>
+				<h3>Fold-aware layouts (progressive enhancement)</h3>
+				<p>
+					The fold itself is not an inset. The Device Posture and Viewport Segments APIs describe it; use them
+					only as an enhancement, because a layout must work without them:
+				</p>
+				<PdCodeBlock>{FOLD_AWARE_CODE}</PdCodeBlock>
+			</PdSection>
+
 			<PdDivider />
 
 			<PdSection id="do-dont" title="Do and don&rsquo;t">
 				<Guidance doItems={DO_ITEMS} dontItems={DONT_ITEMS} />
+			</PdSection>
+
+			<PdDivider />
+
+			<PdSection id="zero-insets" title="When insets read 0">
+				<PdList items={ZERO_INSET_ITEMS} />
 			</PdSection>
 
 			<PdDivider />
@@ -254,6 +303,9 @@ export function FoldableDocPage({
 			<PdSection id="sources" title="Sources">
 				<h3>Official</h3>
 				<SourceList sources={OFFICIAL_SOURCES} />
+				<h3>Measured (unofficial)</h3>
+				<p>Third-party measurements taken in the simulator; Apple does not publish these numbers.</p>
+				<SourceList sources={MEASURED_SOURCES} />
 			</PdSection>
 		</PatternDocShell>
 	);
