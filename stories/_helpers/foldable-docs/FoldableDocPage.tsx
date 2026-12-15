@@ -27,7 +27,7 @@ const JUMP_LINKS: Array<{ id: string; label: string }> = [
 	{ id: 'sources', label: 'Sources' },
 ];
 
-function JumpLink({ id, label }: { id: string; label: string }) {
+function JumpLink({ id, label }: Readonly<{ id: string; label: string }>) {
 	return (
 		<a
 			className="pd-btn pd-btn--ghost"
@@ -42,7 +42,7 @@ function JumpLink({ id, label }: { id: string; label: string }) {
 	);
 }
 
-function Guidance({ doItems, dontItems }: { doItems: string[]; dontItems: string[] }) {
+function Guidance({ doItems, dontItems }: Readonly<{ doItems: string[]; dontItems: string[] }>) {
 	return (
 		<div className="pd-guidance">
 			<div className="pd-guidance__card pd-guidance__card--do">
@@ -65,7 +65,7 @@ function Guidance({ doItems, dontItems }: { doItems: string[]; dontItems: string
 	);
 }
 
-function SourceList({ sources }: { sources: SourceLink[] }) {
+function SourceList({ sources }: Readonly<{ sources: SourceLink[] }>) {
 	return (
 		<ul className="pd-list">
 			{sources.map((s) => (
@@ -80,7 +80,7 @@ function SourceList({ sources }: { sources: SourceLink[] }) {
 	);
 }
 
-type FoldableDocPageProps = {
+type FoldableDocPageProps = Readonly<{
 	/** Canvas nodes — rendered from MDX so Storybook resolves `Canvas of={…}` as stories. */
 	outerDisplay: React.ReactNode;
 	rotation: React.ReactNode;
@@ -88,7 +88,7 @@ type FoldableDocPageProps = {
 	splitView: React.ReactNode;
 	fullBleed: React.ReactNode;
 	pinnedControls: React.ReactNode;
-};
+}>;
 
 /**
  * "Foldable devices" docs page: everything an app developer can get from the
