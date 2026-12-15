@@ -1,0 +1,12 @@
+# What in this repository needs a person before a change Agora wrote leaves it (Agora's user docs: "Gate rules").
+# Agora always sends a change to .agora/, AGENTS.md, CLAUDE.md, CODEOWNERS or .github/workflows/ to a person.
+schema_version: 1
+changes:
+  auto: allowed
+  default:                      # every file; without it, every change needs a person
+    checks:
+      - diff: { lines_changed: { gt: 200 } }
+  # Folders that always need a person, however small the change. Yours, for example:
+  # rules:
+  #   - paths: [src/Auth/]
+  #     escalate: always
