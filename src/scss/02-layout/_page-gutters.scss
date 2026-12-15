@@ -97,14 +97,18 @@
 	--osui-layout-max-width: none;
 }
 
-// Native: no content or footer padding. Compound selector so it out-ranks the breakpoint blocks.
-///
+// Native: no page gutter. The content side knobs (inset + gutter) resolve to the safe-area
+// inset alone.
+
 .layout.layout-native {
-	--osui-layout-content-padding-block-start: #{variables.$token-scale-0};
-	--osui-layout-content-padding-block-end: #{variables.$token-scale-0};
-	--osui-layout-content-padding-right: #{variables.$token-scale-0};
-	--osui-layout-content-padding-left: #{variables.$token-scale-0};
+	--osui-layout-gutter: #{variables.$token-scale-0};
 	--osui-layout-footer-padding-block: #{variables.$token-scale-0};
 	--osui-layout-footer-padding-right: #{variables.$token-scale-0};
 	--osui-layout-footer-padding-left: #{variables.$token-scale-0};
+}
+
+// The login screen pads its own four insets on the element that paints its background
+.layout.layout-native:has(.login-screen) {
+	--osui-layout-content-padding-right: #{variables.$token-scale-0};
+	--osui-layout-content-padding-left: #{variables.$token-scale-0};
 }
