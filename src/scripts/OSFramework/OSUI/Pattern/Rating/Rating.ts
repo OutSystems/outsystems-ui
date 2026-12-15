@@ -101,14 +101,6 @@ namespace OSFramework.OSUI.Patterns.Rating {
 			// Check if the e.target is a label with the Enum.RatingCssClass.RatingInput class
 			const isInput = Helper.Dom.Styles.ContainsClass(currentTarget, Enum.CssClass.RatingInput);
 			if (isInput) {
-				const _lastChosen = this.selfElement.querySelectorAll(GlobalEnum.HTMLElement.Input)[
-					this.configs.RatingValue
-				];
-				if (_lastChosen) {
-					_lastChosen.ariaChecked = Constants.A11YAttributes.States.False;
-					Helper.Dom.Attribute.Remove(_lastChosen, Constants.FocusableTabIndexDefault);
-				}
-
 				// If it is, then get the input:checked value
 				this.configs.RatingValue = this._getValue();
 				// And use that value to set a new Rating Value
@@ -250,6 +242,12 @@ namespace OSFramework.OSUI.Patterns.Rating {
 			this._isHalfValue = this._getIsHalfValue(this.configs.RatingValue);
 			// Get all inputs on rating, to properly add the :checked attribute on the correct one
 			const ratingItems = this.selfElement.querySelectorAll(GlobalEnum.HTMLElement.Input);
+
+			// Clear the previous semantic selection before marking the current radio.
+			for (const ratingItem of ratingItems) {
+				ratingItem.ariaChecked = Constants.A11YAttributes.States.False;
+				Helper.Dom.Attribute.Remove(ratingItem, Constants.FocusableTabIndexDefault);
+			}
 
 			// Reset the is-half class
 			if (Helper.Dom.Styles.ContainsClass(this.selfElement, Enum.CssClass.IsHalf)) {
