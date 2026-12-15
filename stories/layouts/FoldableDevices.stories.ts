@@ -113,11 +113,8 @@ function recipeStyles(args: Args): { styles: string; frameClass: string } {
 
 function playgroundMarkup(args: Args): string {
 	const { styles, frameClass } = recipeStyles(args);
-	// URL args reach here unchecked: fall back to a known pose and clamp the zoom.
-	const pose = DUO_POSE_BY_ID[args.pose] ?? DUO_POSES[0];
-	const zoom = Math.min(1, Math.max(0.3, Number(args.zoom) || 0.6));
 	const options: DuoFrameOptions = {
-		scale: zoom,
+		scale: args.zoom,
 		showInsets: args.showInsets,
 		showHardware: args.showHardware,
 		insetsOff: !args.simulateInsets,
@@ -126,7 +123,9 @@ function playgroundMarkup(args: Args): string {
 	};
 	const screen = () => duoNativeScreen({ screen: args.screen });
 	const device =
-		args.pose === 'split-view' ? duoSplitViewFrame(screen(), screen(), options) : duoFrame(pose, screen(), options);
+		args.pose === 'split-view'
+			? duoSplitViewFrame(screen(), screen(), options)
+			: duoFrame(DUO_POSE_BY_ID[args.pose], screen(), options);
 	return `${styles}<div class="osui-duo-board">${device}</div>`;
 }
 

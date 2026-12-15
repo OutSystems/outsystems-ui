@@ -2,7 +2,11 @@
  * Content data for the "Foldable devices" docs page. Prose lives in
  * FoldableDocPage.tsx; everything tabular or listed lives here so the page stays
  * readable. The inset numbers are shared with the stories through
- * `_helpers/duo.ts` (single source).
+ * `_helpers/duo.ts` (single source); the pattern table below was derived from a
+ * grep of `--os-safe-area-*` across `src/scss` on 2026-12-15 — re-run it when a
+ * pattern's safe-area rules change:
+ *
+ *   rg -n "os-safe-area" src/scss --glob '!**\/tokens/**'
  */
 
 /** Platform classes per pose — what `SetDeviceClass` + the breakpoints produce. */

@@ -98,8 +98,7 @@
 }
 
 // Native: no page gutter. The content side knobs (inset + gutter) resolve to the safe-area
-// inset alone. This rule ties `.tablet .layout` / `.phone .layout` at (0,2,0) and wins by
-// source order, so it must stay after that block (ADR-0027).
+// inset alone.
 
 .layout.layout-native {
 	--osui-layout-gutter: #{variables.$token-scale-0};
