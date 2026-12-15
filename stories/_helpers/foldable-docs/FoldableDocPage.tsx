@@ -1,19 +1,6 @@
 import React from 'react';
-import { PatternDocShell, PdCodeBlock, PdDivider, PdExample, PdList, PdSection } from '../pattern-docs/PatternDocShell';
-import { DUO_POSES, DUO_SPLIT_PANES, recipeCode } from '../duo';
-import { RECIPE_FULL_BLEED, RECIPE_PINNED_CONTROLS, RECIPE_PINNED_CONTROLS_WRONG } from '../duo';
-import {
-	DO_ITEMS,
-	DONT_ITEMS,
-	FOLD_AWARE_CODE,
-	JS_PROBE_CODE,
-	MEASURED_SOURCES,
-	OFFICIAL_SOURCES,
-	PATTERN_GATE_ROWS,
-	POSE_CLASS_ROWS,
-	ZERO_INSET_ITEMS,
-	type SourceLink,
-} from './foldable-data';
+import { PatternDocShell, PdDivider, PdExample, PdList, PdSection } from '../pattern-docs/PatternDocShell';
+import { DO_ITEMS, DONT_ITEMS, OFFICIAL_SOURCES, POSE_CLASS_ROWS, type SourceLink } from './foldable-data';
 
 const JUMP_LINKS: Array<{ id: string; label: string }> = [
 	{ id: 'the-device', label: 'The device' },
