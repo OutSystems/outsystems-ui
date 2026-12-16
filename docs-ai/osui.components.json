@@ -2123,6 +2123,7 @@
 				"SelectText": "osui-dropdown-serverside__text",
 				"SelectValuesWrapper": "osui-dropdown-serverside__selected-values-wrapper",
 				"FocusVisible": "osui-dropdown--focus-visible",
+				"HasCustomZIndex": "has--custom-z-index",
 				"OptionItemIcon": "osui-dropdown-option-icon",
 				"OptionItemImage": "osui-dropdown-option-image"
 			},
