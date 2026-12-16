@@ -713,11 +713,12 @@ body {
 // Body-portaled dropbox layer ----------------------------------------
 // The provider gives the body-portaled dropbox an inline z-index of 251 ("higher than
 // Sidebar and Popup" on the classic scale), but the new theme moved overlays to 300/400,
-// hiding the open options list behind them (ROU-13280). Lift it one tier above the
-// tallest overlay layer, with !important to beat the inline style.
-// The [style*=…] guard matches only the library default — it must track the 251 in
-// AbstractVirtualSelectConfig — so a custom zIndex from SetProviderConfigs is preserved.
-body > .vscomp-dropbox-wrapper .vscomp-dropbox-container[style*='z-index: 251;'] {
+// hiding the open options list behind them. Lift it to the
+// instant-interaction layer, with !important to beat the inline style.
+// When an app sets its own zIndex through SetProviderConfigs, the provider adds the
+// has--custom-z-index class (AbstractVirtualSelectConfig) and this rule backs off,
+// preserving the custom value.
+body > .vscomp-dropbox-wrapper .vscomp-dropbox-container:not(.has--custom-z-index) {
 	z-index: var(--layer-global-instant-interaction) !important;
 }
 
