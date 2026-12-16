@@ -232,7 +232,7 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 					: OSFramework.OSUI.GlobalEnum.Direction.LTR,
 				updatePositionThrottle: 0,
 				useGroupValue: true,
-				zIndex: 251, // Higher than Sidebar and Popup
+				zIndex: 251, // Higher than Sidebar and Popup (classic scale); re-layered by CSS in the new theme (ROU-13280)
 			};
 
 			return this._providerOptions;
