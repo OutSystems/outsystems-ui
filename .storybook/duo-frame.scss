@@ -1,0 +1,291 @@
+/* iPhone Duo device frames — stories/_helpers/duo.ts ("Foldable devices" stories + docs page).
+   The frame carries the device classes and the --os-safe-area-* overrides; the screen inside is
+   styled by the loaded OUI stylesheet. Everything here is chrome around it: bezel, scale box,
+   inset bands, hardware overlay, captions and the readout table. Colours lean on the library's
+   theme-layer vars (with literal fallbacks) so the frames follow the dark toggle. */
+
+.osui-duo-device {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	max-width: 100%;
+	vertical-align: top;
+}
+
+.osui-duo-bezel {
+	position: relative;
+	overflow: hidden;
+	border: 6px solid #1c1c1f;
+	border-radius: 28px;
+	background: var(--color-background-body, #fff);
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+	box-sizing: content-box;
+}
+
+/* The scaled box keeps the real px size so getComputedStyle readouts are unscaled.
+   The transform also makes it the containing block for position: fixed content. */
+.osui-duo-scaled {
+	transform-origin: top left;
+}
+
+.osui-duo-frame {
+	position: relative;
+	overflow: clip;
+	background: var(--color-background-body, #fff);
+	color: var(--color-text, #242424);
+}
+
+/* The native layout sizes itself to the viewport; here the frame is the viewport. */
+.osui-duo-frame .osui-duo-screen,
+.osui-duo-frame .osui-duo-screen .layout {
+	height: 100%;
+	min-height: 100%;
+}
+
+/* The flex column the new theme gives .main, declared here too so the CLASSIC theme
+   (whose sizing leans on html/body heights the frame does not provide) also pins the
+   bottom bar to the frame's bottom edge. */
+.osui-duo-frame .layout-native .main {
+	display: flex;
+	flex-direction: column;
+	max-height: 100%;
+	min-height: 100%;
+}
+
+.osui-duo-frame .layout-native .main > .content {
+	flex: 1 1 auto;
+	overflow-y: auto;
+}
+
+/* In a real app .content-bottom is sticky against the page scroll. Inside the frame the
+   content region above is the scroll container, so the flexed column already pins the bar
+   to the frame's bottom edge — and the sticky, resolved against the page instead of the
+   frame, mispositions the bar under the classic stylesheet. Demo chrome: make it static. */
+.osui-duo-frame .layout-native .content-bottom {
+	position: static;
+}
+
+/* Overlay scrollbars read as a defect inside a device mock — hide them (as phone-frame does). */
+.osui-duo-frame,
+.osui-duo-frame * {
+	scrollbar-width: none;
+}
+
+.osui-duo-frame ::-webkit-scrollbar {
+	display: none;
+}
+
+/* Demo bits inside the screen ------------------------------------------------- */
+
+/* Round header action — shows whether the header content cleared the camera column. */
+.osui-duo-frame .osui-duo-action {
+	display: inline-block;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: var(--color-neutral-3, #e1e1e1);
+}
+
+.osui-duo-frame .osui-duo-splash {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	height: 100%;
+	padding: 24px;
+	background: var(--color-neutral-2, #f1f1f1);
+	box-sizing: border-box;
+}
+
+.osui-duo-frame .osui-duo-splash__art {
+	width: 96px;
+	height: 96px;
+	border-radius: 24px;
+	background: var(--color-primary, #1a5fb4);
+	opacity: 0.85;
+}
+
+/* The pinned-control recipes style .my-fab themselves; this is only its glyph box
+   (the z-index keeps the demo control above the sticky bottom bar, below the overlays). */
+.osui-duo-frame .my-fab {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	padding: 0;
+	z-index: 300;
+}
+
+/* Inset bands + safe-area outline ---------------------------------------------- */
+/* The bands read the SAME --os-safe-area-* custom properties the library reads, so they
+   always show exactly what the layout received (including the "insets off" state). */
+
+/* Above everything the screen stacks (the native bottom bar sits at --layer-global-navigation,
+   overlays at --layer-global-instant-interaction = 400). */
+.osui-duo-insets {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1000;
+}
+
+.osui-duo-insets__band {
+	position: absolute;
+	background: rgba(224, 49, 49, 0.16);
+}
+
+.osui-duo-insets__band--top {
+	top: 0;
+	left: 0;
+	right: 0;
+	height: var(--os-safe-area-top);
+}
+
+.osui-duo-insets__band--bottom {
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: var(--os-safe-area-bottom);
+}
+
+/* physical sides on purpose: the value is a per-edge inset that never mirrors */
+.osui-duo-insets__band--right {
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: var(--os-safe-area-right);
+}
+
+.osui-duo-insets__band--left {
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: var(--os-safe-area-left);
+}
+
+.osui-duo-insets__safe {
+	position: absolute;
+	top: var(--os-safe-area-top);
+	right: var(--os-safe-area-right);
+	bottom: var(--os-safe-area-bottom);
+	left: var(--os-safe-area-left);
+	border: 1.5px dashed rgba(224, 49, 49, 0.55);
+}
+
+/* Hardware overlay --------------------------------------------------------------- */
+
+.osui-duo-hw {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1001;
+}
+
+.osui-duo-hw__camera {
+	position: absolute;
+	border-radius: 50%;
+	background: #101014;
+	box-shadow:
+		inset 0 0 0 4px #1e1e24,
+		0 0 0 2px rgba(0, 0, 0, 0.18);
+}
+
+/* Inner display: the top-right region the system reserves (status + hidden camera). */
+.osui-duo-hw__reserved {
+	position: absolute;
+	top: 0;
+	right: 0;
+	background: rgba(30, 30, 36, 0.1);
+	border-bottom-left-radius: 14px;
+}
+
+.osui-duo-hw__home {
+	position: absolute;
+	bottom: 8px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 34%;
+	height: 5px;
+	border-radius: 999px;
+	background: rgba(30, 30, 36, 0.45);
+}
+
+/* Split View --------------------------------------------------------------------- */
+
+.osui-duo-split {
+	display: flex;
+	align-items: stretch;
+}
+
+.osui-duo-split .osui-duo-frame {
+	flex: 0 0 auto;
+	height: 100%;
+}
+
+.osui-duo-split__fold {
+	flex: 0 0 auto;
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.22));
+}
+
+/* Caption + readout --------------------------------------------------------------- */
+
+.osui-duo-caption {
+	font-family:
+		'Inter',
+		-apple-system,
+		system-ui,
+		sans-serif;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: var(--color-text-subtle, #6b6b6b);
+	text-align: center;
+}
+
+.osui-duo-readout {
+	font-family:
+		'Inter',
+		-apple-system,
+		system-ui,
+		sans-serif;
+	font-size: 12px;
+}
+
+.osui-duo-readout table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.osui-duo-readout td {
+	padding: 4px 8px;
+	border-top: 1px solid var(--color-neutral-3, #e8e8e8);
+	color: var(--color-text-subtle, #555);
+}
+
+.osui-duo-readout code {
+	font-family: 'JetBrains Mono', ui-monospace, monospace;
+	font-size: 11px;
+	color: var(--color-text, #242424);
+}
+
+/* Boards ---------------------------------------------------------------------------- */
+
+.osui-duo-board {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 32px;
+}
+
+/* On a docs page the devices sit on a neutral backdrop, like the phone frame does. */
+.osui-pattern-doc .pd-example__canvas .innerZoomElementWrapper:has(.osui-duo-device) {
+	background: var(--color-neutral-2, #f1f1f1);
+	padding: 24px 16px;
+}
+
+.osui-pattern-doc .pd-example__canvas .innerZoomElementWrapper:has(.osui-duo-device) .osui-story-root {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 32px;
+}

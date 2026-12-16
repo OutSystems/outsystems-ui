@@ -16,6 +16,7 @@ import './theme-editor.scss';
 import './foundations.scss';
 import './pattern-docs.scss';
 import './phone-frame.scss';
+import './duo-frame.scss';
 import './accordion-demos.scss';
 import './blank-slate-demos.scss';
 import './carousel-demos.scss';
@@ -438,6 +439,8 @@ const preview: Preview = {
 					'Patterns',
 					['Content', 'Interaction', 'Navigation', 'Adaptive', 'Numbers', 'Utilities'],
 					'Widgets',
+					'Layouts',
+					['Layout', 'Layout Blank', 'Side Menu', 'Top Menu', 'Foldable devices'],
 				];
 				if (a.title === b.title) {
 					const rank = (e) => (e.type === 'docs' ? 0 : e.tags?.includes('docs-example') ? 1 : 2);

@@ -39,7 +39,7 @@ export type CssApiManifest = {
 
 export const CSS_API_MANIFEST: CssApiManifest = {
 	totals: {
-		properties: 638,
+		properties: 637,
 		components: 73,
 		categories: 9,
 	},
@@ -5623,34 +5623,6 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 							selector: '.layout.layout-native',
 							properties: [
 							{
-								name: '--osui-layout-content-padding-block-end',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-block-start',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-left',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-right',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
 								name: '--osui-layout-footer-padding-block',
 								default: '#{$token-scale-0}',
 								kind: 'spacing',
@@ -5666,6 +5638,32 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 							},
 							{
 								name: '--osui-layout-footer-padding-right',
+								default: '#{$token-scale-0}',
+								kind: 'spacing',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+							{
+								name: '--osui-layout-gutter',
+								default: '#{$token-scale-0}',
+								kind: 'other',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+						],
+					},
+						{
+							selector: '.layout.layout-native:has(.login-screen)',
+							properties: [
+							{
+								name: '--osui-layout-content-padding-left',
+								default: '#{$token-scale-0}',
+								kind: 'spacing',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+							{
+								name: '--osui-layout-content-padding-right',
 								default: '#{$token-scale-0}',
 								kind: 'spacing',
 								chain: 'token',
