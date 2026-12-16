@@ -12,6 +12,17 @@ namespace OSFramework.OSUI.Patterns {
 		constructor(config: JSON) {
 			const values = config as unknown as Record<string, unknown>;
 			for (const key in values) {
+				// Skip keys that would tamper with the configuration's prototype chain (prototype pollution),
+				// or shadow the hasOwnProperty method that changeProperty relies on. JSON.parse creates an own
+				// __proto__ key, and assigning it through this[key] runs the setter that replaces the prototype.
+				if (
+					key === '__proto__' ||
+					key === 'constructor' ||
+					key === 'prototype' ||
+					key === 'hasOwnProperty'
+				) {
+					continue;
+				}
 				if (values[key] !== undefined) {
 					(this as unknown as Record<string, unknown>)[key] = this.validateDefault(key, values[key]);
 				}
