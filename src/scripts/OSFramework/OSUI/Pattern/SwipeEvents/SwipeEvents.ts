@@ -47,14 +47,14 @@ namespace OSFramework.OSUI.Patterns.SwipeEvents {
 
 		// Method that triggers the SwipeDown event on the platform
 		private _triggerSwipeDown(): void {
-			if (this._swipeRightCallback) {
+			if (this._swipeDownCallback) {
 				Helper.AsyncInvocation(this._swipeDownCallback);
 			}
 		}
 
 		// Method that triggers the SwipeLeft event on the platform
 		private _triggerSwipeLeft(): void {
-			if (this._swipeRightCallback) {
+			if (this._swipeLeftCallback) {
 				Helper.AsyncInvocation(this._swipeLeftCallback);
 			}
 		}
@@ -68,7 +68,7 @@ namespace OSFramework.OSUI.Patterns.SwipeEvents {
 
 		// Method that triggers the SwipeUp event on the platform
 		private _triggerSwipeUp(): void {
-			if (this._swipeRightCallback) {
+			if (this._swipeUpCallback) {
 				Helper.AsyncInvocation(this._swipeUpCallback);
 			}
 		}
