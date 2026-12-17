@@ -40,20 +40,8 @@
   })();
 </script>
 <style>
-  /* Sidebar styling aligned with Mobile UI Storybook
-     (https://mobileui.outsystems.com)
-     Depth map (text start ≈):
-       root docs/stories ………… 12px   (Welcome-style, no icon)
-       root groups …………………  9px   (Patterns)
-       nested groups …………… 18px   (Content / Interaction / …)
-       components ……………… 28px   (Accordion under Content)
-       nested docs/stories …… 40px   (Docs / Default, with icon)
-  */
-
-  .css-wkfnut:hover a,
-  .css-wkfnut:focus a {
-    color: #00a2bb;
-  }
+  /* Sidebar styling aligned with Mobile UI Storybook (https://mobileui.outsystems.com).
+     The row rules and their depth map are under "Sidebar rows (Storybook 11 tree)" below. */
 
   /* Sidebar column — Storybook default is 300px */
   #root > div[style*="--nav-width"] {
@@ -191,134 +179,99 @@
     color: #c8c8c8 !important;
   }
 
-  .sidebar-item {
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    align-items: center !important;
-    overflow: hidden;
-    margin: 2px 8px !important;
-  }
-
-  /* Hide default Storybook type icons — keep expand chevrons on group buttons */
-  .sidebar-item a svg,
-  .sidebar-item button svg[type="component"],
-  .sidebar-item button svg[type="group"] {
-    display: none !important;
-  }
-
-  /* Skip-to-content link is rendered inside the selected leaf row — hide it in the sidebar */
-  #storybook-explorer-tree .sidebar-item > a[href="#storybook-preview-wrapper"] {
-    display: none !important;
-    visibility: hidden !important;
-    width: 0 !important;
-    height: 0 !important;
-    overflow: hidden !important;
-    pointer-events: none !important;
-  }
-
-  .sidebar-subheading {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-    height: 32px;
-  }
-
-  .sidebar-subheading button {
-    font-family: "Inter", sans-serif !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
+  /* ─── Sidebar rows (Storybook 11 tree) ───────────────────────────────────────
+     Storybook 11's sidebar is a virtualized react-aria tree. A row is
+     `.sidebar-item[role=row][data-level][data-nodetype]` > `[role=gridcell]` (display: contents)
+     > div > (chevron `button` | type `svg`) + label `span`. Rows sit 28px apart in absolutely
+     positioned wrappers whose `top` Storybook computes, so a row cannot be made taller with
+     CSS: the 32px rows + 2px gaps of Storybook 10 become a 26px background with 1px above
+     and below, which keeps the gap between stacked highlights. The background is the row's
+     ::before. `.sidebar-item.sidebar-item` outranks Storybook's emotion class.
+     Text start, measured from the row's left edge (as in Storybook 10):
+       root docs …………… 18px (no icon)       root groups ……… chevron 9px, text 23px
+       nested groups … chevron 18px, 32px  components ……… chevron 28px, text 42px
+       nested docs / stories … icon 36px, text 62px */
+  .sidebar-item.sidebar-item {
+    margin-inline: 8px;
+    padding-inline-start: 0;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: normal;
     color: #242424;
-    text-transform: capitalize;
-    letter-spacing: normal;
   }
 
-  /* Nav links + expand buttons only — exclude status/context chrome (display:flex !important
-     was beating [data-testid="tree-change-status-button"] { display:none !important }). */
-  .sidebar-item a,
-  .sidebar-item button:not([data-testid="tree-change-status-button"]):not([data-testid="tree-status-button"]):not([data-testid="context-menu"]):not([aria-label="Open context menu"]) {
-    font-family: "Inter", sans-serif !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    letter-spacing: normal;
-    box-sizing: border-box !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    max-height: 32px !important;
+  .sidebar-item.sidebar-item::before {
+    inset-block: 1px;
+  }
+
+  .sidebar-item [data-indent-line] {
+    display: none;
+  }
+
+  .sidebar-item > [role="gridcell"] > div {
+    padding-inline-start: 0;
+  }
+
+  .sidebar-item > [role="gridcell"] > div > span {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  /* Expand chevron always (Storybook 11 shows the type icon until hover) */
+  .sidebar-item .static-only {
+    display: none !important;
+  }
+
+  .sidebar-item .hover-only {
     display: flex !important;
-    align-items: center !important;
-    margin: 0 !important;
+    align-items: center;
   }
 
-  /* Root groups (Patterns) — flush like Mobile UI "Components" */
-  .sidebar-item[data-nodetype="group"]:not([data-parent-id]) button {
-    padding: 0 8px 0 9px !important;
+  .sidebar-item[data-has-child-items] > [role="gridcell"] > div {
+    padding-inline-start: 6px;
   }
 
-  /* Nested groups (Content, Interaction, … under Patterns) */
-  .sidebar-item[data-nodetype="group"][data-parent-id] button {
-    font-weight: 600;
-    padding: 0 8px 0 18px !important;
+  .sidebar-item [slot="chevron"] {
+    margin-inline-end: -3px;
   }
 
-  /* Default expandable button (components under a root group) */
-  .sidebar-item button {
-    font-weight: 600;
-    padding: 0 8px 0 18px;
+  .sidebar-item[data-level="2"] {
+    padding-inline-start: 9px;
   }
 
-  /* Components under a nested category (Patterns/Content/Accordion) */
-  .sidebar-item[data-nodetype="component"][data-parent-id*="-"] button {
-    padding: 0 8px 0 28px !important;
+  .sidebar-item[data-level="3"] {
+    padding-inline-start: 19px;
   }
 
-  .sidebar-item[data-parent-id] a {
-    font-size: 12px !important;
-    font-weight: 400 !important;
+  /* Root docs (Welcome, Getting Started, …): no icon */
+  .sidebar-item[data-level="1"]:not([data-has-child-items]) > [role="gridcell"] > div > svg {
+    display: none;
   }
 
-  .sidebar-item button[aria-expanded="true"] {
-    background-color: #f5f5f5;
+  .sidebar-item[data-level="1"]:not([data-has-child-items]) > [role="gridcell"] > div {
+    padding-inline-start: 12px;
   }
 
-  /* Top-level docs / stories — no icon, align with Mobile UI Welcome pages */
-  .sidebar-item[data-nodetype="document"]:not([data-parent-id]) a,
-  .sidebar-item[data-nodetype="story"]:not([data-parent-id]) a {
-    background-image: none !important;
-    padding: 0 12px !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
+  /* Nested docs / stories: the document / sample icon instead of Storybook's type icon */
+  .sidebar-item:not([data-level="1"]):is([data-nodetype="document"], [data-nodetype="story"]) {
+    font-size: 12px;
+    font-weight: 400;
   }
 
-  /* Nested docs/stories — icon on the row (::before), not the link. Storybook emotion
-     injects `background` on the selected <a> and wipes background-image.
-     Docs and stories sit at the same level under the component; the stories a Docs page
-     embeds (tag `docs-example`) are kept out of the sidebar by main.ts. */
-  .sidebar-item[data-nodetype="document"][data-parent-id],
-  .sidebar-item[data-nodetype="story"][data-parent-id] {
+  .sidebar-item:not([data-level="1"]):is([data-nodetype="document"], [data-nodetype="story"]) > [role="gridcell"] > div > svg {
+    display: none;
+  }
+
+  .sidebar-item:not([data-level="1"]):is([data-nodetype="document"], [data-nodetype="story"]) > [role="gridcell"] > div {
     position: relative;
+    padding-inline-start: 56px;
   }
 
-  .sidebar-item[data-nodetype="document"][data-parent-id]::before {
+  .sidebar-item:not([data-level="1"]):is([data-nodetype="document"], [data-nodetype="story"]) > [role="gridcell"] > div::before {
     content: "";
     position: absolute;
-    left: 36px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 15px;
-    height: 15px;
-    background-color: #242424;
-    -webkit-mask: url(/assets/document.svg) no-repeat center / contain;
-    mask: url(/assets/document.svg) no-repeat center / contain;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .sidebar-item[data-nodetype="story"][data-parent-id]::before {
-    content: "";
-    position: absolute;
-    left: 36px;
+    inset-inline-start: 36px;
     top: 50%;
     transform: translateY(-50%);
     width: 15px;
@@ -327,45 +280,75 @@
     -webkit-mask: url(/assets/sample.svg) no-repeat center / contain;
     mask: url(/assets/sample.svg) no-repeat center / contain;
     pointer-events: none;
-    z-index: 1;
   }
 
-  .sidebar-item[data-nodetype="document"][data-parent-id] a {
-    background-image: none !important;
-    padding: 0 8px 0 56px !important;
+  .sidebar-item:not([data-level="1"])[data-nodetype="document"] > [role="gridcell"] > div::before {
+    -webkit-mask-image: url(/assets/document.svg);
+    mask-image: url(/assets/document.svg);
   }
 
-  .sidebar-item[data-nodetype="story"][data-parent-id] a {
-    background-image: none !important;
-    padding: 0 8px 0 56px !important;
+  .sidebar-item.sidebar-item[aria-expanded="true"]::before {
+    background-color: #f5f5f5;
+    border-radius: 4px;
   }
 
-  /* Selected row — beat Storybook LeafNodeStyleWrapper (emotion injects after manager-head) */
-  #storybook-explorer-tree .sidebar-item[data-selected="true"] {
-    background-color: #f3f3f3 !important;
-    color: #242424 !important;
-    border-radius: 8px;
-    font-weight: 500 !important;
-    box-shadow: none !important;
-  }
-
-  #storybook-explorer-tree .sidebar-item[data-selected="true"] a,
-  #storybook-explorer-tree .sidebar-item[data-selected="true"] > button:not([data-testid="tree-change-status-button"]):not([data-testid="tree-status-button"]):not([data-testid="context-menu"]) {
-    color: #242424 !important;
-    background-color: transparent !important;
-    font-weight: 500 !important;
-    box-shadow: none !important;
-  }
-
-  #storybook-explorer-tree .sidebar-item:hover,
-  #storybook-explorer-tree .sidebar-item:focus,
-  #storybook-explorer-tree .sidebar-item[data-parent-id][data-selected="true"] {
-    background-color: #f3f3f3 !important;
+  .sidebar-item.sidebar-item:hover::before,
+  .sidebar-item.sidebar-item:focus-visible::before,
+  .sidebar-item.sidebar-item[data-selected="true"]::before {
+    background-color: #f3f3f3;
     border-radius: 8px;
   }
 
-  #storybook-explorer-tree .sidebar-item[data-parent-id][data-selected="true"] a {
-    color: #242424 !important;
+  .sidebar-item.sidebar-item[data-selected="true"] {
+    color: #242424;
+    font-weight: 500;
+  }
+
+  /* Sticky copy of an expanded parent, shown while its children scroll under it */
+  [data-testid="sticky-overlay"] button[data-sticky-item-id] {
+    position: relative;
+    isolation: isolate;
+    padding-inline-start: 14px;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #242424;
+  }
+
+  /* Same inset and background as the expanded row it copies (one indent line per level) */
+  [data-testid="sticky-overlay"] button[data-sticky-item-id]::before {
+    content: "";
+    position: absolute;
+    inset-block: 1px;
+    inset-inline: 8px;
+    z-index: -1;
+    border-radius: 4px;
+    background-color: #f5f5f5;
+  }
+
+  [data-testid="sticky-overlay"] button[data-sticky-item-id]:has([data-indent-line]) {
+    padding-inline-start: 23px;
+  }
+
+  [data-testid="sticky-overlay"] button[data-sticky-item-id]:has([data-indent-line] + [data-indent-line]) {
+    padding-inline-start: 33px;
+  }
+
+  [data-testid="sticky-overlay"] [data-indent-line] {
+    display: none;
+  }
+
+  [data-testid="sticky-overlay"] [data-testid="sticky-collapse"] {
+    margin-inline-end: -3px;
+  }
+
+  [data-testid="sticky-overlay"] .static-only {
+    display: none !important;
+  }
+
+  [data-testid="sticky-overlay"] .hover-only {
+    display: flex !important;
+    align-items: center;
   }
 
   /* Status chips (+), context menu, and their glow — hide completely */
@@ -412,55 +395,28 @@
     color: #ededed !important;
   }
 
-  html.osui-sb-dark .sidebar-subheading button {
-    color: #ededed !important;
+  html.osui-sb-dark .sidebar-item.sidebar-item,
+  html.osui-sb-dark [data-testid="sticky-overlay"] button[data-sticky-item-id] {
+    color: #c8c8c8;
   }
 
-  html.osui-sb-dark .sidebar-item a,
-  html.osui-sb-dark .sidebar-item button {
-    color: #c8c8c8 !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
+  html.osui-sb-dark [data-testid="sticky-overlay"] button[data-sticky-item-id]::before,
+  html.osui-sb-dark .sidebar-item.sidebar-item[aria-expanded="true"]::before,
+  html.osui-sb-dark .sidebar-item.sidebar-item:hover::before,
+  html.osui-sb-dark .sidebar-item.sidebar-item:focus-visible::before,
+  html.osui-sb-dark .sidebar-item.sidebar-item[data-selected="true"]::before {
+    background-color: #2a2a2a;
   }
 
-  html.osui-sb-dark .sidebar-item button[aria-expanded="true"] {
-    background-color: #2a2a2a !important;
+  html.osui-sb-dark .sidebar-item.sidebar-item[data-selected="true"] {
+    color: #ededed;
   }
 
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-selected="true"],
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-selected="true"]:hover,
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-selected="true"]:focus {
-    background-color: #2a2a2a !important;
-    color: #ededed !important;
-    box-shadow: none !important;
-  }
-
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item:hover,
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item:focus,
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-parent-id][data-selected="true"] {
-    background-color: #2a2a2a !important;
-    border-radius: 8px;
-  }
-
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-selected="true"] a,
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-selected="true"] > button:not([data-testid="tree-change-status-button"]):not([data-testid="tree-status-button"]):not([data-testid="context-menu"]),
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-parent-id][data-selected="true"] a {
-    color: #ededed !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-  }
-
-  html.osui-sb-dark .sidebar-item[data-nodetype="document"][data-parent-id]::before,
-  html.osui-sb-dark .sidebar-item[data-nodetype="story"][data-parent-id]::before {
+  html.osui-sb-dark .sidebar-item:not([data-level="1"]):is([data-nodetype="document"], [data-nodetype="story"]) > [role="gridcell"] > div::before {
     background-color: #c8c8c8;
   }
 
-  html.osui-sb-dark #storybook-explorer-tree .sidebar-item[data-parent-id][data-selected="true"]::before {
+  html.osui-sb-dark .sidebar-item:not([data-level="1"])[data-selected="true"] > [role="gridcell"] > div::before {
     background-color: #ededed;
-  }
-
-  html.osui-sb-dark .css-wkfnut:hover a,
-  html.osui-sb-dark .css-wkfnut:focus a {
-    color: #6ecfe0;
   }
 </style>
