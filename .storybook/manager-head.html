@@ -182,11 +182,11 @@
   /* ─── Sidebar rows (Storybook 11 tree) ───────────────────────────────────────
      Storybook 11's sidebar is a virtualized react-aria tree. A row is
      `.sidebar-item[role=row][data-level][data-nodetype]` > `[role=gridcell]` (display: contents)
-     > div > (chevron `button` | type `svg`) + label `span`. Rows sit 28px apart in absolutely
-     positioned wrappers whose `top` Storybook computes, so a row cannot be made taller with
-     CSS: the 32px rows + 2px gaps of Storybook 10 become a 26px background with 1px above
-     and below, which keeps the gap between stacked highlights. The background is the row's
-     ::before. `.sidebar-item.sidebar-item` outranks Storybook's emotion class.
+     > div > (chevron `button` | type `svg`) + label `span`. Rows sit in absolutely positioned
+     wrappers whose `top` Storybook computes, so CSS cannot change their pitch: Storybook's own 28px
+     is set to 34px by scripts/patch-storybook-sidebar.mjs (run before `storybook dev` / `build`).
+     The highlight is the row's ::before, inset 2px from the top, giving Storybook 10's 32px rows
+     and 2px gaps. `.sidebar-item.sidebar-item` outranks Storybook's emotion class.
      Text start, measured from the row's left edge (as in Storybook 10):
        root docs …………… 18px (no icon)       root groups ……… chevron 9px, text 23px
        nested groups … chevron 18px, 32px  components ……… chevron 28px, text 42px
@@ -201,8 +201,14 @@
     color: #242424;
   }
 
+  /* Storybook 10 put each row's 2px gap above it: keep the highlight and label there */
+  .sidebar-item > [role="gridcell"] > div {
+    position: relative;
+    inset-block-start: 1px;
+  }
+
   .sidebar-item.sidebar-item::before {
-    inset-block: 1px;
+    inset-block: 2px 0;
   }
 
   .sidebar-item [data-indent-line] {
@@ -308,6 +314,7 @@
   [data-testid="sticky-overlay"] button[data-sticky-item-id] {
     position: relative;
     isolation: isolate;
+    padding-block-start: 1px;
     padding-inline-start: 14px;
     font-family: "Inter", sans-serif;
     font-size: 13px;
@@ -319,7 +326,7 @@
   [data-testid="sticky-overlay"] button[data-sticky-item-id]::before {
     content: "";
     position: absolute;
-    inset-block: 1px;
+    inset-block: 2px 0;
     inset-inline: 8px;
     z-index: -1;
     border-radius: 4px;
