@@ -14,6 +14,8 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 		private _eventOnOrientationChange: OSFramework.OSUI.GlobalCallbacks.Generic;
 		// Store the onResize event
 		private _eventOnWindowResize: OSFramework.OSUI.GlobalCallbacks.Generic;
+		// Store a flag to know if a custom zIndex was set through the extensibility configs
+		private _hasCustomZindex = false;
 		// Store a Flag property to know if the last user interaction was made by keyboard, in order to show the focus ring
 		private _isKeyboardInteraction = false;
 		// Dropdown callback events
@@ -219,6 +221,13 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 				OSFramework.OSUI.Helper.Dom.Styles.AddClass(
 					this.provider.$dropboxContainer,
 					OSFramework.OSUI.Constants.HasAccessibilityClass
+				);
+			}
+
+			if (this._hasCustomZindex) {
+				OSFramework.OSUI.Helper.Dom.Styles.AddClass(
+					this.provider.$dropboxContainer,
+					Enum.CssClass.HasCustomZIndex
 				);
 			}
 
@@ -547,6 +556,8 @@ namespace Providers.OSUI.Dropdown.VirtualSelect {
 		 * @param newConfigs Provider options to merge into the current configuration
 		 */
 		public setProviderConfigs(newConfigs: VirtualSelectOpts): void {
+			// Flag a custom zIndex before the redraw
+			this._hasCustomZindex = newConfigs.zIndex !== undefined;
 			this.configs.setExtensibilityConfigs(newConfigs);
 			this.redraw();
 			super.setProviderConfigs(newConfigs);
