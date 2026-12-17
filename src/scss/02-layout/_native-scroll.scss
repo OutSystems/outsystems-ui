@@ -28,14 +28,10 @@
 			}
 		}
 
-		// Sticky, not relative: `.main` does not scroll, so the header never moves, but iOS 26+
-		// colors the status bar of an installed PWA from a sticky or fixed element at the top of
-		// the page (it no longer reads `theme-color`). A relative header leaves the bar on the body
-		// background, white, until the first screen change (ROU-13310). The header already has a
-		// `z-index`, so it was its own stacking context before and the stacking order is unchanged.
+		// Sticky, not relative: iOS 26+ colors an installed PWA's status bar from a sticky or fixed
+		// element at the top of the page (ROU-13310, see ADR-0028).
 		.header {
 			grid-area: header;
-			position: -webkit-sticky; //Fix for older iPhones
 			position: sticky;
 			top: 0;
 		}
