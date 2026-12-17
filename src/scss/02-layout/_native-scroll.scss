@@ -28,9 +28,12 @@
 			}
 		}
 
+		// Sticky, not relative: iOS 26+ colors an installed PWA's status bar from a sticky or fixed
+		// element at the top of the page (ROU-13310, see ADR-0028).
 		.header {
 			grid-area: header;
-			position: relative;
+			position: sticky;
+			top: 0;
 		}
 
 		[data-block='Private.PullToRefresh'] {
