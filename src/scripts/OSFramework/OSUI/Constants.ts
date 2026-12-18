@@ -187,7 +187,7 @@ namespace OSFramework.OSUI.Constants {
 	export const OSPlatform = '<->platformType<->';
 
 	/* OSUI Version */
-	export const OSUIVersion = '3.1.1';
+	export const OSUIVersion = '3.1.2';
 
 	/* Constant to be used across project as the zero value*/
 	export const ZeroValue = 0;
