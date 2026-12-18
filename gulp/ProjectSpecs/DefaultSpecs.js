@@ -39,7 +39,7 @@ const constants = {
 
 // Store the default project specifications
 const specs = {
-    "version": "3.1.1",
+    "version": "3.1.2",
     "name": "OutSystems UI",
     "description": "",
     "url": "Website:\n • https://outsystems-ui.outsystems.com",
