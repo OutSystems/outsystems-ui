@@ -1,8 +1,9 @@
 name: Apex pull request review
 
 # Posts a pr.review event so the deployed Apex agent reviews this pull request.
-# The trigger filter must allow OutSystems/outsystems-ui and include osui-pr-reviewer
-# in payload.data.agents.
+# The publisher lives in this repository: a public repository cannot call the
+# reusable workflow in the internal atlas-agentic-platform repository.
+# The trigger filter must allow OutSystems/outsystems-ui.
 # Run it by hand from the Actions tab with a pull request number.
 
 on:
@@ -54,8 +55,14 @@ jobs:
         name: Request Apex review
         needs: prepare
         if: needs.prepare.result == 'success'
-        uses: OutSystems/atlas-agentic-platform/.github/workflows/call-apex-agent.yml@99eab8f267c51533247fc7f327e75094c5174294
-        secrets: inherit
-        with:
-            event_type: pr.review
-            data: '{"repo":"${{ github.repository }}","pr_number":"${{ needs.prepare.outputs.pr_number }}","head_sha":"${{ needs.prepare.outputs.head_sha }}","agents":["osui-pr-reviewer"]}'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+            - name: Publish the review event
+              env:
+                  APEX_WEBHOOK_TOKEN: ${{ secrets.APEX_WEBHOOK_TOKEN }}
+                  APEX_EVENT_TYPE: pr.review
+                  APEX_DATA: '{"repo":"${{ github.repository }}","pr_number":"${{ needs.prepare.outputs.pr_number }}","head_sha":"${{ needs.prepare.outputs.head_sha }}","agents":["osui-pr-reviewer"]}'
+              run: python3 .github/scripts/publish-apex-event.py
