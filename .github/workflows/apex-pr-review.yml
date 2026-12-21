@@ -1,0 +1,68 @@
+name: Apex pull request review
+
+# Posts a pr.review event so the deployed Apex agent reviews this pull request.
+# The publisher lives in this repository: a public repository cannot call the
+# reusable workflow in the internal atlas-agentic-platform repository.
+# The trigger filter must allow OutSystems/outsystems-ui.
+# Run it by hand from the Actions tab with a pull request number.
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened]
+    workflow_dispatch:
+        inputs:
+            pr_number:
+                description: Pull request number to review
+                required: true
+                type: string
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    prepare:
+        name: Resolve pull request
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        outputs:
+            pr_number: ${{ steps.pr.outputs.pr_number }}
+            head_sha: ${{ steps.pr.outputs.head_sha }}
+        steps:
+            - name: Resolve the pull request
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  PR_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.pr_number || github.event.pull_request.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+                      if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+                          echo "pr_number must be a number" >&2
+                          exit 1
+                      fi
+                      HEAD_SHA=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+                  fi
+                  if [ -z "$PR_NUMBER" ] || [ -z "$HEAD_SHA" ]; then
+                      echo "Could not resolve the pull request" >&2
+                      exit 1
+                  fi
+                  echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+                  echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+    review:
+        name: Request Apex review
+        needs: prepare
+        if: needs.prepare.result == 'success'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+            - name: Publish the review event
+              env:
+                  APEX_WEBHOOK_TOKEN: ${{ secrets.APEX_WEBHOOK_TOKEN }}
+                  APEX_EVENT_TYPE: pr.review
+                  APEX_DATA: '{"repo":"${{ github.repository }}","pr_number":"${{ needs.prepare.outputs.pr_number }}","head_sha":"${{ needs.prepare.outputs.head_sha }}","agents":["osui-pr-reviewer"]}'
+              run: python3 .github/scripts/publish-apex-event.py
