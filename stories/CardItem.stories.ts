@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { detailItemMarkup, metricDetailItemMarkup } from './_helpers/card-markup';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Card Item — list row with left, center and right slots. Controls mirror the low-code
@@ -56,4 +57,21 @@ export const MetricRow: Story = {
 		},
 	},
 	render: () => renderStatic(metricDetailItemMarkup()),
+};
+
+/**
+ * The one story Chromatic photographs for Card Item (light and dark): the avatar row
+ * and the metric row on one canvas. Playground and the Docs-page examples above are
+ * not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025). The
+ * row has no interactive states of its own.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard([
+				{ label: 'Avatar row', html: detailItemMarkup() },
+				{ label: 'Metric row', html: metricDetailItemMarkup() },
+			]).outerHTML
+		),
 };

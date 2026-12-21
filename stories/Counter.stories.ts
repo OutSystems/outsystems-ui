@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, COLOR_OPTIONS, extendedClassArgType } from './_helpers/lowcode';
-import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard, SWATCH_COLORS } from './_helpers/showcase';
 
 /**
  * Counter — shipped: `.counter.card.background-{color}` > `.center-align.flex-direction-{row|column}` > value + label + icon.
@@ -13,7 +13,9 @@ import { labeledBoard, SWATCH_COLORS } from './_helpers/showcase';
  *   ExtendedClass   → extra classes on the root
  * Class mappings from src/scss/04-patterns/05-numbers/_counter.scss.
  */
-const meta: Meta = { title: 'Patterns/Numbers/Counter' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Counter',
+};
 export default meta;
 
 type CounterArgs = { backgroundColor: string; isVertical: boolean; height: number; extendedClass: string };
@@ -120,17 +122,40 @@ export const BackgroundColors: StoryObj = {
 		),
 };
 
-/** Every BackgroundColor swatch (solid; the Counter has no IsLight parameter). */
-export const Colors: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Counter (light and dark): the
+ * horizontal and vertical content layouts, and every BackgroundColor swatch
+ * (the Counter has no IsLight parameter), on one canvas, so a regression
+ * anywhere in the pattern shows up as a diff here. Playground and the Docs-page
+ * examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025). The counter has no interactive states, so no
+ * pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			labeledBoard(
-				SWATCH_COLORS.map((color) => ({
-					label: color,
-					html: counterMarkup({ ...baseArgs, backgroundColor: color }),
-				})),
-				{ direction: 'row', wrap: true }
-			).outerHTML
+			sectionedBoard([
+				{
+					title: 'Orientation',
+					board: labeledBoard(
+						[
+							{ label: 'horizontal', html: counterMarkup({ ...baseArgs }) },
+							{ label: 'vertical', html: counterMarkup({ ...baseArgs, isVertical: true }) },
+						],
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Background colors',
+					board: labeledBoard(
+						SWATCH_COLORS.map((color) => ({
+							label: color,
+							html: counterMarkup({ ...baseArgs, backgroundColor: color }),
+						})),
+						{ direction: 'row', wrap: true }
+					),
+				},
+			]).outerHTML
 		),
 };

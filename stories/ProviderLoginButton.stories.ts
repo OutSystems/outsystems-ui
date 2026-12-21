@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Provider Login Button — controls mirror the low-code input parameters of the
@@ -159,4 +160,87 @@ export const Shapes: Story = {
 			<div style="display:flex; flex-wrap:wrap; align-items:center; gap:24px;">
 				${(['soft', 'rounded', 'none'] as Shape[]).map((shape) => button({ ...args, shape })).join('')}
 			</div>`),
+};
+
+const PROVIDERS: Provider[] = ['google', 'facebook', 'apple'];
+const GALLERY_DEFAULTS: ProviderLoginButtonArgs = {
+	identityProvider: 'google',
+	iconOnly: false,
+	shape: 'soft',
+	extendedClass: '',
+};
+
+/** Wraps a button in a `data-pseudo` hook so the addon can force a state on its `.btn`. */
+const withPseudo = (html: string, pseudo: string) =>
+	html.replace('<button data-button=""', `<button data-button="" data-pseudo="${pseudo}"`);
+
+/**
+ * The one story Chromatic photographs for Provider Login Button (light and dark):
+ * every IdentityProvider with and without IconOnly, the three Shape records, the
+ * `.btn-small` / `.btn-large` sizes reached through ExtendedClass, and the hover,
+ * active and keyboard-focus states on one canvas. Playground and the Docs-page
+ * examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025).
+ *
+ * Hover, active and focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks): a static canvas cannot hold a pointer. The `.btn` hover rule
+ * is scoped to the `.desktop` body class, which preview.ts sets; the focus ring is
+ * `:focus-visible`.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="plb-hover"]'],
+			active: ['[data-pseudo="plb-active"]'],
+			focusVisible: ['[data-pseudo="plb-focus"]'],
+		},
+	},
+	render: () => {
+		const row = (cells: Array<{ label: string; args: Partial<ProviderLoginButtonArgs>; pseudo?: string }>) =>
+			labeledBoard(
+				cells.map(({ label, args, pseudo }) => {
+					const html = button({ ...GALLERY_DEFAULTS, ...args });
+					return { label, html: pseudo ? withPseudo(html, pseudo) : html };
+				}),
+				{ direction: 'row', wrap: true }
+			);
+		return renderStatic(
+			sectionedBoard([
+				{
+					title: 'IdentityProvider',
+					board: row(PROVIDERS.map((p) => ({ label: p, args: { identityProvider: p } }))),
+				},
+				{
+					title: 'IconOnly',
+					board: row(PROVIDERS.map((p) => ({ label: p, args: { identityProvider: p, iconOnly: true } }))),
+				},
+				{
+					title: 'Shape',
+					board: row(
+						(['soft', 'rounded', 'none'] as Shape[]).map((shape) => ({ label: shape, args: { shape } }))
+					),
+				},
+				{
+					title: 'Size (ExtendedClass)',
+					board: row([
+						{ label: 'btn-small', args: { extendedClass: 'btn-small' } },
+						{ label: 'default', args: {} },
+						{ label: 'btn-large', args: { extendedClass: 'btn-large' } },
+						{ label: 'btn-small · IconOnly', args: { extendedClass: 'btn-small', iconOnly: true } },
+						{ label: 'btn-large · IconOnly', args: { extendedClass: 'btn-large', iconOnly: true } },
+					]),
+				},
+				{
+					title: 'States',
+					board: row([
+						{ label: 'hover', args: {}, pseudo: 'plb-hover' },
+						{ label: 'active', args: {}, pseudo: 'plb-active' },
+						{ label: 'focus', args: {}, pseudo: 'plb-focus' },
+					]),
+				},
+			]).outerHTML
+		);
+	},
 };

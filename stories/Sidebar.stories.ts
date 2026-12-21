@@ -250,30 +250,75 @@ export const DirectionLeft: Story = {
 		}),
 };
 
+// ─── Gallery ─────────────────────────────────────────────────────────────────
+
+interface SidebarCell {
+	label: string;
+	direction: 'left' | 'right';
+	hasOverlay: boolean;
+	focus?: boolean;
+}
+
 /**
- * Pinned open from the right (`StartsOpen` + `Direction: 'right'`) so the
- * slid-in panel gets photographed. The aside is a fixed overlay covering the
- * preview, so one open sidebar per story.
+ * One open sidebar inside its own frame. The frame's `transform` makes it the containing
+ * block of the `position: fixed` aside and of its `::before` backdrop, so several open
+ * sidebars can sit side by side on one canvas; `overflow: hidden` clips the 200vw backdrop.
  */
-export const OpenRight: Story = {
-	...Playground,
-	tags: [],
-	args: { direction: 'right', startsOpen: true },
+function sidebarCell(id: string, cell: SidebarCell): string {
+	const pseudo = cell.focus ? ' data-pseudo="sidebar-focus"' : '';
+	return `
+		<figure style="margin:0;">
+			<figcaption style="font: 12px/1.4 monospace; margin-bottom: 8px;">${cell.label}</figcaption>
+			<div style="position:relative;transform:translateZ(0);overflow:hidden;width:560px;height:320px;border:1px solid var(--color-neutral-4, #d9dbe0);background:var(--color-background-body, #fff);">
+				<p style="margin:16px;">Page content behind the sidebar.</p>
+				<aside ${osuiRoot(id)} class="osui-sidebar"${pseudo} role="complementary" aria-haspopup="true" tabindex="-1" aria-hidden="true">
+					<div class="osui-sidebar__header" style="padding: 16px;"><strong>Navigation</strong></div>
+					<div class="osui-sidebar__content" style="padding: 16px;">${NAV_LINKS}</div>
+				</aside>
+			</div>
+		</figure>`;
+}
+
+/**
+ * The one story Chromatic photographs for Sidebar (light and dark): the open panel from
+ * the right and from the left, with and without the backdrop, and the keyboard focus
+ * ring of an open panel. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Each sidebar is built with `StartsOpen` inside a transformed frame, which contains
+ * the fixed aside and its backdrop so the open states tile. The focus ring shows only
+ * on `.osui-sidebar--is-open:focus-visible`, forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hook). The open-state slide-in is a
+ * transition, so the snapshot waits it out.
+ */
+export const Gallery: Story = {
 	parameters: {
+		chromatic: { disableSnapshot: false, delay: 500 },
 		controls: { disable: true },
-		// Slide-in transition; wait it out so the snapshot is not mid-animation.
-		chromatic: { delay: 500 },
+		pseudo: { focusVisible: ['[data-pseudo="sidebar-focus"]'] },
 	},
-};
+	render: () => {
+		const cells: SidebarCell[] = [
+			{ label: 'Open · direction right · with overlay', direction: 'right', hasOverlay: true },
+			{ label: 'Open · direction left · with overlay', direction: 'left', hasOverlay: true },
+			{ label: 'Open · direction left · no overlay', direction: 'left', hasOverlay: false },
+			{ label: 'Open · keyboard focus (no overlay)', direction: 'right', hasOverlay: false, focus: true },
+		];
+		const ids = cells.map(() => uid('sidebar'));
+		const template = `<div style="display:grid;grid-template-columns:repeat(2, max-content);gap:24px;">${cells
+			.map((cell, i) => sidebarCell(ids[i], cell))
+			.join('')}</div>`;
 
-/** Pinned open from the left (`StartsOpen` + `Direction: 'left'`). */
-export const OpenLeft: Story = {
-	...OpenRight,
-	args: { direction: 'left', startsOpen: true },
-};
-
-/** Pinned open without the backdrop (`HasOverlay: false`) — the page behind stays fully visible. */
-export const OpenNoOverlay: Story = {
-	...OpenRight,
-	args: { direction: 'left', startsOpen: true, hasOverlay: false },
+		return renderPattern(template, (_root, register) => {
+			const P = Patterns();
+			cells.forEach((cell, i) => {
+				P.SidebarAPI.Create(
+					ids[i],
+					cfg({ Direction: cell.direction, Width: '280px', HasOverlay: cell.hasOverlay, StartsOpen: true })
+				);
+				P.SidebarAPI.Initialize(ids[i]);
+			});
+			register(() => ids.forEach((id) => P.SidebarAPI.Dispose?.(id)));
+		});
+	},
 };

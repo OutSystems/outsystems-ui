@@ -35,7 +35,9 @@ import { renderStatic } from '../_helpers/osui';
  * the widget does not emit, so the sizes are not represented. If a future package
  * version starts emitting a size class, re-capture and extend this story.
  */
-const meta: Meta = { title: 'Widgets/Icon' };
+const meta: Meta = {
+	title: 'Widgets/Icon',
+};
 export default meta;
 type Story = StoryObj;
 
@@ -51,6 +53,21 @@ const row = (label: string, icons: string) => `
 	</div>`;
 
 export const Default: Story = {
+	render: () =>
+		renderStatic(`
+			<div style="display:flex;flex-direction:column;gap:16px;">
+				${row('fa fa-*', ['star', 'bell', 'check', 'cog'].map(faIcon).join('\n\t\t\t\t'))}
+				${row('ph ph-*', ['star', 'bell', 'check', 'gear'].map(phIcon).join('\n\t\t\t\t'))}
+			</div>`),
+};
+
+/**
+ * The one story Chromatic photographs for the Icon widget (light and dark). The widget
+ * emits no size class and has no states, so this is the Default render: the FontAwesome
+ * row it actually emits and the Phosphor row an app on that library renders (ADR-0025).
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(`
 			<div style="display:flex;flex-direction:column;gap:16px;">

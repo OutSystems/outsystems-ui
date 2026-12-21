@@ -132,27 +132,36 @@ export const FixedHeight: Story = {
 	render: () =>
 		renderStatic(
 			labeledBoard(
-				[160, 280].map((height) => ({
-					label: `Height = ${height}`,
-					html: `
-						<div style="width: 320px; max-width: 100%; border: 1px dashed var(--color-border); border-radius: var(--border-radius-soft);">
-							<div class="center-content" style="height: ${height}px;">
-								<div class="center-content-container">
-									<div style="text-align: center;">
-										<span class="tag background-primary">${height}px tall</span>
-									</div>
-								</div>
-							</div>
-						</div>`,
-				})),
+				[160, 280].map((height) => ({ label: `Height = ${height}`, html: fixedHeightMarkup(height) })),
 				{ direction: 'row', gap: 24, wrap: true }
 			).outerHTML
 		),
 };
 
-/** Every slot combination: both, header only, bottom only, neither. */
-export const Slots: Story = {
-	parameters: { controls: { disable: true } },
+/** A Center Content block that sizes itself with a fixed `Height` instead of filling a parent. */
+function fixedHeightMarkup(height: number): string {
+	return `
+		<div style="width: 320px; max-width: 100%; border: 1px dashed var(--color-border); border-radius: var(--border-radius-soft);">
+			<div class="center-content" style="height: ${height}px;">
+				<div class="center-content-container">
+					<div style="text-align: center;">
+						<span class="tag background-primary">${height}px tall</span>
+					</div>
+				</div>
+			</div>
+		</div>`;
+}
+
+/**
+ * The one story Chromatic photographs for Center Content (light and dark): every slot
+ * combination (header + bottom, header only, bottom only, neither), the empty-state
+ * composition with filled Top and Bottom slots, and the two fixed heights. Playground and the
+ * Docs-page examples are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025). The block has no interactive state of its own, so there is no pseudo-state to
+ * force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
 			labeledBoard(
@@ -161,6 +170,15 @@ export const Slots: Story = {
 					{ label: 'header only', html: centerContentMarkup(true, false) },
 					{ label: 'bottom only', html: centerContentMarkup(false, true) },
 					{ label: 'no slots', html: centerContentMarkup(false, false) },
+					{
+						label: 'empty state · Top and Bottom filled',
+						html: centerContentDemo({
+							top: '<div style="padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-weight: 600;">Inbox</div>',
+							bottom: '<div style="padding: 12px 16px; border-top: 1px solid var(--color-border); text-align: center;"><button class="btn btn-primary" type="button">Compose message</button></div>',
+						}),
+					},
+					{ label: 'Height = 160', html: fixedHeightMarkup(160) },
+					{ label: 'Height = 280', html: fixedHeightMarkup(280) },
 				],
 				{ direction: 'row', gap: 24, wrap: true }
 			).outerHTML

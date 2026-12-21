@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { createAndInit, osuiRoot, renderPattern, renderStatic, uid } from './_helpers/osui';
+import { createAndInit, dataPseudo, osuiRoot, renderPattern, uid } from './_helpers/osui';
 import { extendedClassArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Search — a lightweight wrapper; its build() is a no-op stub, the markup is the search input itself.
@@ -23,7 +24,7 @@ type SearchArgs = { extendedClass: string };
 
 function searchField(id: string, value = '', pseudo = ''): string {
 	const valueAttr = value ? ` value="${value}"` : '';
-	const pseudoAttr = pseudo ? ` data-pseudo="${pseudo}"` : '';
+	const pseudoAttr = dataPseudo(pseudo);
 	return `
 		<div ${osuiRoot(id)} class="osui-search"${pseudoAttr} style="width:280px;">
 			<div class="osui-search__input">
@@ -91,53 +92,43 @@ export const RoundShape: Story = {
 };
 
 /**
- * Resting, filled-and-blurred, hovered, and clicked (focused), side by side.
+ * The one story Chromatic photographs for Search (light and dark): resting, filled,
+ * hovered and keyboard-focused fields, plus the round shape, on one canvas. Playground
+ * and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
  *
- * Hover and the clicked focus ring are forced, because a static gallery can't hold a
- * pointer or a caret and Chromatic can't either. The pseudo-states addon rewrites
- * `:hover` / `:focus` in the compiled CSS, and the story also sets those looks from
- * the same `--osui-input-*` variables the input widget's rules read.
- * "With text, unfocused" is a value with no focus: Search adds no class of its own.
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks on the `.osui-search` root): a static canvas cannot hold a pointer or a caret.
+ * Both looks are the Input widget's own rules (`.form-control[data-input]:hover` and
+ * `:focus-visible`); Search adds no state class of its own, so "filled" is just a value.
  */
-export const States: Story = {
+export const Gallery: Story = {
 	parameters: {
+		chromatic: { disableSnapshot: false },
 		controls: { disable: true },
 		pseudo: {
 			hover: ['[data-pseudo="search-hover"] .form-control[data-input]'],
-			focus: ['[data-pseudo="search-active"] .form-control[data-input]'],
+			focusVisible: ['[data-pseudo="search-focus"] .form-control[data-input]'],
 		},
 	},
 	render: () => {
-		const cells: ReadonlyArray<{ label: string; value?: string; pseudo?: string }> = [
+		const cells: ReadonlyArray<{ label: string; value?: string; pseudo?: string; extendedClass?: string }> = [
 			{ label: 'Default' },
-			{ label: 'With text, unfocused', value: 'Invoices' },
-			{ label: 'Hovered', pseudo: 'search-hover' },
-			{ label: 'Active', pseudo: 'search-active' },
+			{ label: 'Filled, unfocused', value: 'Invoices' },
+			{ label: 'Hover', pseudo: 'search-hover' },
+			{ label: 'Focus', pseudo: 'search-focus' },
+			{ label: 'Round shape (shape-round)', extendedClass: 'shape-round' },
+			{ label: 'Round shape, filled', value: 'Invoices', extendedClass: 'shape-round' },
 		];
-		// Built in the DOM, not a template literal, so the docs skeleton stays the single field.
-		const style = document.createElement('style');
-		style.textContent = `
-			[data-pseudo="search-hover"] .form-control[data-input] {
-				border-color: var(--osui-input-hover-border-color);
-			}
-			[data-pseudo="search-active"] .form-control[data-input] {
-				border-color: var(--osui-input-focus-border-color);
-				box-shadow: 0 0 0 var(--token-border-size-050, 2px) var(--osui-input-focus-ring-color);
-				outline: none;
-			}`;
-		const board = document.createElement('div');
-		board.style.cssText = 'align-items:flex-start;display:flex;flex-wrap:wrap;gap:32px 48px;';
-		board.append(style);
-		for (const cell of cells) {
-			const item = document.createElement('div');
-			const label = document.createElement('div');
-			label.textContent = cell.label;
-			label.style.cssText =
-				'color:var(--color-text-subtle);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
-			item.append(label);
-			item.insertAdjacentHTML('beforeend', searchField(uid('search'), cell.value ?? '', cell.pseudo ?? ''));
-			board.append(item);
-		}
-		return renderStatic(board.outerHTML);
+		const instances = cells.map((cell) => ({ ...cell, id: uid('search') }));
+		const board = labeledBoard(
+			instances.map((cell) => ({ label: cell.label, html: searchField(cell.id, cell.value, cell.pseudo) })),
+			{ direction: 'row', gap: 32, wrap: true }
+		);
+		return renderPattern(board.outerHTML, (_root, register) =>
+			instances.forEach((cell) =>
+				createAndInit('SearchAPI', cell.id, { ExtendedClass: cell.extendedClass ?? '' }, register)
+			)
+		);
 	},
 };

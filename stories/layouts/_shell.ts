@@ -29,6 +29,7 @@
  */
 import { renderPattern, type Register } from '../_helpers/osui';
 import { cls } from '../_helpers/lowcode';
+import { labeledBoard } from '../_helpers/showcase';
 
 export type Device = 'desktop' | 'tablet' | 'phone';
 export type MenuBehavior = 'Visible' | 'Overlay' | 'Expandable';
@@ -331,6 +332,72 @@ export function renderLayout(template: string, opts: ShellOptions): HTMLElement 
 	);
 	setBodyDevice(opts.device);
 	return root;
+}
+
+/** One labeled frame of a layout gallery. */
+export interface LayoutGalleryCell {
+	label: string;
+	template: string;
+}
+
+/**
+ * Render several layouts of the SAME device as labeled frames on one canvas, for the
+ * Chromatic gallery stories (ADR-0025). The device is a body class, so a gallery holds one
+ * device only; each frame is its own containing block (`transform: translateZ(0)`), so a
+ * fixed menu or overlay stays inside its frame. Desktop frames get a fixed width so the
+ * capture does not depend on the canvas width. Each frame's menu is wired as in
+ * {@link renderLayout}.
+ *
+ * @param cells the labeled layout templates
+ * @param opts the device shared by every frame, and whether frames stack or sit side by side
+ * @returns the story root
+ */
+export function renderLayoutGallery(
+	cells: readonly LayoutGalleryCell[],
+	opts: ShellOptions & { direction?: 'row' | 'column' }
+): HTMLElement {
+	const width = opts.device === 'desktop' ? ' width: 1100px;' : '';
+	const board = labeledBoard(
+		cells.map((c) => ({
+			label: c.label,
+			html: `<div class="osui-layout-frame" style="${frameStyle(opts.device)}${width}">${c.template}</div>`,
+		})),
+		{ direction: opts.direction ?? 'column', gap: 32 }
+	);
+	const root = renderPattern(board.outerHTML, (mounted, register) => {
+		register(() => setBodyDevice('desktop'));
+		mounted.querySelectorAll<HTMLElement>('.osui-layout-frame').forEach((frame) => wireMenu(frame, register));
+	});
+	setBodyDevice(opts.device);
+	return root;
+}
+
+/**
+ * Mark one menu link of a layout template with a `data-pseudo` hook, so a gallery can force
+ * its hover or focus through `storybook-addon-pseudo-states`.
+ *
+ * @param template the layout markup
+ * @param label the link text, one of {@link MENU_LINKS}
+ * @param hook the `data-pseudo` value the story's `pseudo` parameter selects
+ * @returns the markup with the hook on that link
+ */
+export function pseudoMenuLink(template: string, label: string, hook: string): string {
+	return template.replace(
+		`onclick="return false">${label}</a>`,
+		`onclick="return false" data-pseudo="${hook}">${label}</a>`
+	);
+}
+
+/**
+ * Mark the layout's skip link with a `data-pseudo` hook, so a gallery can force the focused
+ * skip link (it only shows on `:focus-visible` / `:active`).
+ *
+ * @param template the layout markup
+ * @param hook the `data-pseudo` value the story's `pseudo` parameter selects
+ * @returns the markup with the hook on the skip link
+ */
+export function pseudoSkipNav(template: string, hook: string): string {
+	return template.replace('class="skip-nav"', `class="skip-nav" data-pseudo="${hook}"`);
 }
 
 function setBodyDevice(device: Device): void {

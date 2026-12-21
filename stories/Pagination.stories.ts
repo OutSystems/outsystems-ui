@@ -154,33 +154,44 @@ const meta: Meta<PaginationArgs> = {
 		},
 		extendedClass: extendedClassArgType,
 	},
-	render: ({ startIndex, maxRecords, totalCount, showGoToPage, extendedClass }) => {
-		const max = Math.max(1, maxRecords);
-		const p = paginate(Math.max(0, startIndex), max, Math.max(0, totalCount));
-		const rangeEnd = Math.min(max + startIndex, totalCount);
+	render: (args) => renderPagination(args),
+};
+export default meta;
 
-		const counter = `
+/** Renders the block's DOM for the given inputs (see the file comment). */
+function renderPagination({
+	startIndex,
+	maxRecords,
+	totalCount,
+	showGoToPage,
+	extendedClass,
+}: PaginationArgs): HTMLElement {
+	const max = Math.max(1, maxRecords);
+	const p = paginate(Math.max(0, startIndex), max, Math.max(0, totalCount));
+	const rangeEnd = Math.min(max + startIndex, totalCount);
+
+	const counter = `
 			<div data-container="" class="pagination-counter OSInline" role="status" aria-live="polite" aria-atomic="true">
 				<span data-expression="" data-testid="Pagination.RecordNumberFrom">${startIndex + 1}</span><span data-trans="6c08ff2e-126f-45fe-9737-83cf5de0970f" data-testid="Pagination.To"> to </span><span data-expression="" data-testid="Pagination.RecordNumberTo">${rangeEnd}</span><span data-trans="f3606a4b-4ae9-4147-bbb5-1f016314d425" data-testid="Pagination.Of.Items"> of </span><span data-expression="" data-testid="Pagination.RecordsNumber">${totalCount}</span><span data-trans="7daeb8e1-4b0e-4831-b7ad-c9895d4f2d60" data-testid="Pagination.Items"> items</span>
 			</div>`;
 
-		const hasPages = p.totalPages > 0;
-		const prev = hasPages ? arrowButton('previous', 'left', startIndex > 0) : '';
-		const next = hasPages ? arrowButton('next', 'right', p.selected < p.totalPages + 1) : '';
-		const pageNav = pageNavigation(p);
+	const hasPages = p.totalPages > 0;
+	const prev = hasPages ? arrowButton('previous', 'left', startIndex > 0) : '';
+	const next = hasPages ? arrowButton('next', 'right', p.selected < p.totalPages + 1) : '';
+	const pageNav = pageNavigation(p);
 
-		const goToPage = `
+	const goToPage = `
 			<div data-container="" class="pagination-input">
 				<label data-label="" class="wcag-hide-text OSFillParent" for="pagination-goto"><span data-expression="">Current page ${p.goToValue} of ${p.lastPage} pages. Insert the page number to go to...</span></label>
 				<input data-input="" class="form-control" type="number" value="${p.goToValue}" id="pagination-goto">
 				<div data-container="" class="pagination-counter OSInline"><span data-trans="b207f5ee-aead-4d0c-bbbd-2bc9a6361e2c" data-testid="Pagination.Of.Pages">of </span><span data-expression="" data-testid="Pagination.Counter">${p.totalPages + 1}</span><span data-trans="04fc28b2-d8a4-409b-847f-ebf28e962f60" data-testid="Pagination.Pages"> pages</span></div>
 			</div>`;
 
-		const nav = showGoToPage ? goToPage : pageNav;
-		// TotalCount = 0 hides the whole wrapper (IsVisible = False).
-		const body =
-			totalCount > 0
-				? `<div data-container="" class="${cls('pagination', extendedClass)}" data-maxrecords="${max}" data-selectedpage="${p.selected}" data-totalpages="${p.totalPages}">
+	const nav = showGoToPage ? goToPage : pageNav;
+	// TotalCount = 0 hides the whole wrapper (IsVisible = False).
+	const body =
+		totalCount > 0
+			? `<div data-container="" class="${cls('pagination', extendedClass)}" data-maxrecords="${max}" data-selectedpage="${p.selected}" data-totalpages="${p.totalPages}">
 						${counter}
 						<nav data-advancedhtml="" class="pagination-container" aria-label="Pagination">
 							${prev}
@@ -188,12 +199,10 @@ const meta: Meta<PaginationArgs> = {
 							${next}
 						</nav>
 					</div>`
-				: '';
+			: '';
 
-		return renderStatic(`<div data-block="Navigation.Pagination" class="OSBlockWidget">${body}</div>`);
-	},
-};
-export default meta;
+	return renderStatic(`<div data-block="Navigation.Pagination" class="OSBlockWidget">${body}</div>`);
+}
 
 type Story = StoryObj<PaginationArgs>;
 
@@ -248,10 +257,60 @@ export const ShowGoToPage: Story = {
 	args: { showGoToPage: true },
 };
 
+const PAGINATION_DEFAULTS: PaginationArgs = {
+	startIndex: 0,
+	maxRecords: 10,
+	totalCount: 100,
+	showGoToPage: false,
+	extendedClass: '',
+};
+
 /**
- * Everything fits on one page — only the record counter renders, the navigation is empty
- * (the case on a live app with 14 records and MaxRecords = 50).
+ * The one story Chromatic photographs for Pagination (light and dark): first, middle
+ * and last page (both arrows' disabled ends), five pages (no ellipsis), the go-to-page
+ * input, a single page (counter only), and the page-button states (hovered, keyboard
+ * focus) on the first-page row. Playground and the Docs-page examples above are not
+ * snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks): `.desktop .pagination-button:not(.is--ellipsis):not(.is--active):hover`
+ * and `.pagination-button:focus-visible`.
  */
-export const SinglePage: Story = {
-	args: { maxRecords: 50, totalCount: 14 },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="page-hover"]'],
+			focusVisible: ['[data-pseudo="page-focus"]'],
+		},
+	},
+	render: () => {
+		const cells: Array<[label: string, args: Partial<PaginationArgs>]> = [
+			['First page of 10 · page 2 hovered, page 3 focused', {}],
+			['Middle page (5 of 10)', { startIndex: 40 }],
+			['Last page (10 of 10)', { startIndex: 90 }],
+			['Five pages', { totalCount: 50, startIndex: 20 }],
+			['ShowGoToPage', { showGoToPage: true, startIndex: 30 }],
+			['Single page (counter only)', { maxRecords: 50, totalCount: 14 }],
+		];
+		const board = document.createElement('div');
+		board.style.cssText = 'display:flex;flex-direction:column;gap:24px;';
+		cells.forEach(([label, args], i) => {
+			const item = document.createElement('div');
+			const caption = document.createElement('div');
+			caption.textContent = label;
+			caption.style.cssText =
+				'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+			const pagination = renderPagination({ ...PAGINATION_DEFAULTS, ...args });
+			if (i === 0) {
+				const pages = pagination.querySelectorAll('.list .pagination-button');
+				pages[0]?.setAttribute('data-pseudo', 'page-hover');
+				pages[1]?.setAttribute('data-pseudo', 'page-focus');
+			}
+			item.append(caption, pagination);
+			board.append(item);
+		});
+		return board;
+	},
 };

@@ -117,13 +117,16 @@ export const Horizontal: Story = {
 };
 
 /**
- * One card per low-code control, each flipped from the defaults: the baseline
- * (vertical, padded, padded image), `IsVertical: false`, `UsePadding: false`
- * (removes ALL padding, including the image's), and `ImagePadding: false`.
- * ExtendedClass has no visual of its own.
+ * The one story Chromatic photographs for Card Sectioned (light and dark): one card
+ * per low-code control, each flipped from the defaults — the baseline (vertical,
+ * padded, padded image), `IsVertical: false`, `UsePadding: false` (removes ALL
+ * padding, including the image's) and `ImagePadding: false` — followed by the three
+ * Docs-page compositions. ExtendedClass has no visual of its own. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true`
+ * in preview.ts, ADR-0025). The card has no interactive states of its own.
  */
-export const Variants: StoryObj = {
-	parameters: { controls: { disable: true } },
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () => {
 		const defaults: SectionedArgs = { usePadding: true, isVertical: true, imagePadding: true, extendedClass: '' };
 		const variants: Array<{ label: string; overrides: Partial<SectionedArgs> }> = [
@@ -133,10 +136,18 @@ export const Variants: StoryObj = {
 			{ label: 'ImagePadding: false', overrides: { imagePadding: false } },
 		];
 		const board = labeledBoard(
-			variants.map(({ label, overrides }) => ({
-				label,
-				html: sectionedCardMarkup({ ...defaults, ...overrides }),
-			})),
+			[
+				...variants.map(({ label, overrides }) => ({
+					label,
+					html: sectionedCardMarkup({ ...defaults, ...overrides }),
+				})),
+				{
+					label: 'Property listing (UsePadding, no ImagePadding)',
+					html: propertySectionedCardMarkup({ usePadding: true, isVertical: true, imagePadding: false }),
+				},
+				{ label: 'Profile (UsePadding, ImagePadding)', html: profileSectionedCardMarkup() },
+				{ label: 'Article (horizontal)', html: articleSectionedCardMarkup() },
+			],
 			{ direction: 'row', gap: 24, wrap: true }
 		);
 		return renderStatic(board.outerHTML);

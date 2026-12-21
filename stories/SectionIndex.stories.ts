@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 
 /**
  * SectionIndex — anchor-nav whose items (SectionIndexItem) smooth-scroll to a
@@ -44,6 +44,21 @@ type SectionIndexConfigs = { SmoothScrolling: boolean; IsFixed: boolean };
  * (`position: sticky` only works inside the element that scrolls).
  */
 function sectionIndexDemo(sections: readonly SectionCopy[], configs: SectionIndexConfigs, layout: 'split' | 'scroll') {
+	const { template, init } = sectionIndexParts(sections, configs, layout);
+	return renderPattern(template, (_root, register) => init(register));
+}
+
+/**
+ * Markup and init of one index + its targets (see `sectionIndexDemo`). `pseudos[i]`
+ * puts a `data-pseudo` hook on item `i`, for the gallery's forced states.
+ */
+function sectionIndexParts(
+	sections: readonly SectionCopy[],
+	configs: SectionIndexConfigs,
+	layout: 'split' | 'scroll',
+	pseudos: readonly string[] = [],
+	maxHeight = 480
+): { template: string; init: (register: Register) => void } {
 	const id = uid('section-index');
 	const itemIds = sections.map(() => uid('section-index-item'));
 	const targetIds = sections.map(() => uid('section-target'));
@@ -54,7 +69,9 @@ function sectionIndexDemo(sections: readonly SectionCopy[], configs: SectionInde
 	const items = sections
 		.map(
 			({ title }, i) =>
-				`<div ${osuiRoot(itemIds[i])} class="osui-section-index-item" data-item="${targetIds[i]}">${title}</div>`
+				`<div ${osuiRoot(itemIds[i])} class="osui-section-index-item" data-item="${targetIds[i]}"${dataPseudo(
+					pseudos[i]
+				)}>${title}</div>`
 		)
 		.join('');
 	const targets = sections
@@ -70,17 +87,17 @@ function sectionIndexDemo(sections: readonly SectionCopy[], configs: SectionInde
 			? `
 			<div style="display:flex;gap:24px;" class="osui-main-content">
 				${nav}
-				<div style="flex:1;max-height:480px;overflow:auto;">${targets}</div>
+				<div style="flex:1;max-height:${maxHeight}px;overflow:auto;">${targets}</div>
 			</div>`
 			: `
-			<div style="max-height:480px;overflow:auto;" class="osui-main-content">
+			<div style="max-height:${maxHeight}px;overflow:auto;" class="osui-main-content">
 				<div style="display:flex;gap:24px;align-items:flex-start;">
 					${nav}
 					<div style="flex:1;">${targets}</div>
 				</div>
 			</div>`;
 
-	return renderPattern(template, (_root, register: Register) => {
+	const init = (register: Register) => {
 		const P = Patterns();
 		P.SectionIndexAPI.Create(id, cfg(configs));
 		itemIds.forEach((itemId, i) => P.SectionIndexItemAPI.Create(itemId, cfg({ ScrollToWidgetId: targetIds[i] })));
@@ -90,7 +107,8 @@ function sectionIndexDemo(sections: readonly SectionCopy[], configs: SectionInde
 			itemIds.forEach((itemId) => P.SectionIndexItemAPI.Dispose?.(itemId));
 			P.SectionIndexAPI.Dispose?.(id);
 		});
-	});
+	};
+	return { template, init };
 }
 
 const meta: Meta<SectionIndexArgs> = {
@@ -158,4 +176,75 @@ export const InstantScrolling: Story = {
 		},
 	},
 	render: () => sectionIndexDemo(SETTINGS_SECTIONS, { SmoothScrolling: false, IsFixed: false }, 'split'),
+};
+
+/**
+ * The one story Chromatic photographs for Section Index (light and dark): the item
+ * states (active, hovered, pressed, keyboard focus, resting) in a static index, and
+ * the sticky (`IsFixed`) index with its active item hovered. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true`
+ * in preview.ts, ADR-0025).
+ *
+ * Hover, press and focus are forced through `storybook-addon-pseudo-states`
+ * (`data-pseudo` hooks on the items, which are static markup). The runtime marks an
+ * item active only on click or scroll, so the gallery pins the first one with the
+ * class the runtime would add.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="item-hover"]'],
+			active: ['[data-pseudo="item-pressed"]'],
+			focusVisible: ['[data-pseudo="item-focus"]'],
+		},
+	},
+	render: () => {
+		const sections: SectionCopy[] = ['Active', 'Hover', 'Pressed', 'Focus', 'Default'].map((title) => ({
+			title,
+			body: `${title} item target.`,
+		}));
+		const cells = [
+			{
+				label: 'IsFixed False · items: active, hover, pressed, focus, default',
+				parts: sectionIndexParts(
+					sections,
+					{ SmoothScrolling: true, IsFixed: false },
+					'split',
+					['', 'item-hover', 'item-pressed', 'item-focus', ''],
+					280
+				),
+			},
+			{
+				label: 'IsFixed True (--is-sticky) · active item hovered',
+				parts: sectionIndexParts(
+					SETTINGS_SECTIONS,
+					{ SmoothScrolling: true, IsFixed: true },
+					'scroll',
+					['item-hover'],
+					280
+				),
+			},
+		];
+		const board = cells
+			.map(
+				({ label, parts }) => `
+				<div>
+					<div style="color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;">${label}</div>
+					${parts.template}
+				</div>`
+			)
+			.join('');
+		return renderPattern(
+			`<div style="display:flex;flex-direction:column;gap:32px;max-width:720px;">${board}</div>`,
+			(root, register) => {
+				cells.forEach(({ parts }) => parts.init(register));
+				// The runtime marks an item active only on click or scroll; pin the first one.
+				root.querySelectorAll('.osui-section-index').forEach((nav) =>
+					nav.querySelector('.osui-section-index-item')?.classList.add('osui-section-index-item--is-active')
+				);
+			}
+		);
+	},
 };

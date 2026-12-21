@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 
 /**
@@ -81,7 +81,7 @@ function mirrorSelectionToTrigger(root: HTMLElement, textEl: HTMLElement, placeh
 	);
 }
 
-function serverSideMarkup(id: string, itemIds: string[]): string {
+function serverSideMarkup(id: string, itemIds: string[], minHeight = 320, pseudo = ''): string {
 	const items = OPTIONS.map(
 		(o, i) => `
 			<div ${osuiRoot(itemIds[i])} class="osui-dropdown-serverside-item" tabindex="0">
@@ -90,7 +90,7 @@ function serverSideMarkup(id: string, itemIds: string[]): string {
 	).join('');
 
 	return `
-		<div style="max-width: 280px; min-height: 320px;">
+		<div style="max-width: 280px; min-height: ${minHeight}px;"${dataPseudo(pseudo)}>
 			<div ${osuiRoot(id)} class="osui-dropdown-serverside">
 				<div class="osui-dropdown-serverside__selected-values-wrapper" tabindex="0">
 					<div class="osui-dropdown-serverside__selected-values">
@@ -224,39 +224,86 @@ export const States: Story = {
 };
 
 /**
- * Selection states: single mode with one option selected next to
- * `AllowMultipleSelection` with two selected. The items are pre-selected via
- * their `IsSelected` config, the trigger text mirrors the selection (the
- * platform's OnSelected action would do this), and the balloons are opened so
- * the `--is-selected` highlight is visible.
+ * The one story Chromatic photographs for Dropdown Server Side (light and dark): the
+ * closed trigger at rest, hovered, with a selection, disabled and not valid, then the
+ * balloon opened with no selection (one item hovered, one keyboard-focused), with one
+ * option selected and, in multiple mode, with two. Playground and the Docs-page examples
+ * above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025).
+ *
+ * The balloons are opened with the public `Open` API; each is positioned by FloatingUI
+ * next to its own trigger, so several open balloons tile on one canvas. Items are
+ * pre-selected through their `IsSelected` config and the trigger text mirrors the
+ * selection (the platform's OnSelected action would re-render it). Hover
+ * (`.…__selected-values-wrapper:hover`, `.osui-dropdown-serverside-item:hover`) and the
+ * item's keyboard focus (`:focus-visible`) are forced through
+ * `storybook-addon-pseudo-states`; the not-valid cell goes through `SetValidation`.
  */
-export const Selection: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: [
+				'[data-pseudo="dss-hover"] .osui-dropdown-serverside__selected-values-wrapper',
+				'[data-pseudo="dss-open-states"] .osui-dropdown-serverside-item:first-child',
+			],
+			focusVisible: ['[data-pseudo="dss-open-states"] .osui-dropdown-serverside-item:last-child'],
+		},
+	},
 	render: () => {
-		const entries = [
-			{ label: 'single (one selected)', multiple: false, selected: ['banana'] },
-			{ label: 'multiple (two selected)', multiple: true, selected: ['apple', 'cherry'] },
-		].map((v) => ({ ...v, id: uid('dropdown-ss'), itemIds: OPTIONS.map(() => uid('dropdown-ss-item')) }));
+		type Variant = {
+			label: string;
+			multiple?: boolean;
+			disabled?: boolean;
+			invalid?: boolean;
+			selected?: string[];
+			open?: boolean;
+			pseudo?: string;
+		};
+		const variants: Variant[] = [
+			// Open cells first: FloatingUI flips a balloon above its trigger when the space
+			// below runs out, so the open row sits at the top of the canvas.
+			{ label: 'open · item hover (Apple), item focus (Cherry)', open: true, pseudo: 'dss-open-states' },
+			{ label: 'open · single, one selected', open: true, selected: ['banana'] },
+			{ label: 'open · multiple, two selected', open: true, multiple: true, selected: ['apple', 'cherry'] },
+			{ label: 'default (placeholder)' },
+			{ label: 'hover', pseudo: 'dss-hover' },
+			{ label: 'one selected', selected: ['banana'] },
+			{ label: 'disabled', disabled: true },
+			{ label: 'not valid (SetValidation)', invalid: true },
+		];
+		const entries = variants.map((v) => ({
+			...v,
+			id: uid('dropdown-ss'),
+			itemIds: OPTIONS.map(() => uid('dropdown-ss-item')),
+		}));
 		const board = labeledBoard(
-			entries.map(({ label, id, itemIds }) => ({ label, html: serverSideMarkup(id, itemIds) })),
-			{ direction: 'row', wrap: true }
+			entries.map(({ label, id, itemIds, open, pseudo }) => ({
+				label,
+				html: `<div style="width:280px;">${serverSideMarkup(id, itemIds, open ? 260 : 0, pseudo)}</div>`,
+			})),
+			{ direction: 'row', gap: 32, wrap: true }
 		);
 		return renderPattern(board.outerHTML, (root, register) => {
 			const P = Patterns();
-			for (const { id, itemIds, multiple, selected } of entries) {
+			for (const { id, itemIds, multiple, disabled, selected } of entries) {
 				initServerSide(
 					id,
 					itemIds,
-					{ allowMultipleSelection: multiple, isDisabled: false },
+					{ allowMultipleSelection: !!multiple, isDisabled: !!disabled },
 					register,
-					selected
+					selected ?? []
 				);
 			}
-			for (const { id, selected } of entries) {
-				const labels = OPTIONS.filter((o) => selected.includes(o.value)).map((o) => o.label);
-				const textEl = root.querySelector<HTMLElement>(`[name="${id}"] .osui-dropdown-serverside__text`);
-				if (textEl) textEl.textContent = labels.join(', ');
-				P.DropdownAPI.Open(id);
+			for (const { id, selected, invalid, open } of entries) {
+				if (selected?.length) {
+					const labels = OPTIONS.filter((o) => selected.includes(o.value)).map((o) => o.label);
+					const textEl = root.querySelector<HTMLElement>(`[name="${id}"] .osui-dropdown-serverside__text`);
+					if (textEl) textEl.textContent = labels.join(', ');
+				}
+				if (invalid) P.DropdownAPI.SetValidation(id, false, 'Select at least one option.');
+				if (open) P.DropdownAPI.Open(id);
 			}
 		});
 	},

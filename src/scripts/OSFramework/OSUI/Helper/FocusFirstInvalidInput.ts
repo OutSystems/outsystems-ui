@@ -33,7 +33,7 @@ namespace OSFramework.OSUI.Helper {
 			}
 		}
 
-		// Method to call Utils API > ScrollToElement
+		// Method to scroll the invalid input into view and focus it
 		private static _scrollToInvalidInput(
 			element: HTMLElement,
 			isSmooth: boolean,
@@ -41,10 +41,10 @@ namespace OSFramework.OSUI.Helper {
 		): void {
 			const browser = OSFramework.OSUI.Helper.DeviceInfo.GetBrowser();
 
-			OutSystems.OSUI.Utils.ScrollToElement(element.id, isSmooth, 0, elementParentClass);
-
 			// Set the element focus directly because the event scrollend isn't supported by safari or iOS
 			if (browser === GlobalEnum.Browser.safari || OSFramework.OSUI.Helper.DeviceInfo.IsIos) {
+				OutSystems.OSUI.Utils.ScrollToElement(element.id, isSmooth, 0, elementParentClass);
+
 				if (isSmooth) {
 					console.warn(
 						'Due to the unsupported scrollend event on Safari/iOS, the smooth transition is disabled and the invalid input will be focused directly.'
@@ -52,20 +52,32 @@ namespace OSFramework.OSUI.Helper {
 				}
 				element.focus();
 			} else {
-				// Set the scrollable element to add the ScrollEnd event
-				const activeScreenElement = Helper.Dom.ClassSelector(
-					document.body,
-					GlobalEnum.CssClassElements.ActiveScreen
-				);
+				const scrollBehavior = isSmooth ? GlobalEnum.ScrollBehavior.Smooth : GlobalEnum.ScrollBehavior.Auto;
 
-				// Set the temporary function for event of ScrollEnd, to focus on element after the scroll occur
-				const focusOnScrollEnd = () => {
-					element.focus();
-					activeScreenElement.removeEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
-				};
+				// Scroll in a timeout, as ScrollToElement does, so the layout has settled
+				Helper.AsyncInvocation(() => {
+					// The same container and position ScrollToElement uses (the iOS case is handled above)
+					const target = Helper.ScrollTarget.Get(element, 0, elementParentClass);
+					const container = target.container;
 
-				// Add event on scrollable element, to focus on target element
-				activeScreenElement.addEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+					// scrollend fires only when the container moves: decide that before scrolling, rather than
+					// guessing from whether it has moved after some time (a smooth scroll can start late)
+					if (container === undefined || Helper.ScrollTarget.WillScroll(container, target.top) === false) {
+						// Nothing moves, so scrollend would never fire
+						element.focus();
+					} else {
+						// Set the temporary function for event of ScrollEnd, to focus on element after the scroll occur
+						const focusOnScrollEnd = () => {
+							container.removeEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+							element.focus();
+						};
+
+						// Add event on scrollable element, to focus on target element
+						container.addEventListener(GlobalEnum.HTMLEvent.ScrollEnd, focusOnScrollEnd);
+
+						container.scrollTo({ top: target.top, left: 0, behavior: scrollBehavior });
+					}
+				});
 			}
 		}
 

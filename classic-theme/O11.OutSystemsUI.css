@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
-OutSystems UI Classic 3.1.0 • O11 Platform
+OutSystems UI Classic 3.1.1 • O11 Platform
 Website:
  • https://www.outsystems.com/outsystems-ui
 GitHub:
@@ -1283,8 +1283,8 @@ body,
 .layout-native .menu-icon{
   margin-right:0;
 }
-.landscape .layout.layout-native .header, .landscape .layout.layout-native:not(.blank) .main-content,
-.landscape .layout.layout-native .bottom-bar-wrapper{
+.layout.layout-native:not(.blank) .header,
+.layout.layout-native:not(.blank) .bottom-bar-wrapper{
   padding-left:var(--os-safe-area-left);
   padding-right:var(--os-safe-area-right);
 }
@@ -1961,6 +1961,10 @@ body .app-menu-content .app-menu-links{
 }
 .layout-native .main-content.ThemeGrid_Container{
   padding:var(--space-none);
+}
+.layout.layout-native:not(:has(.login-screen)) .main-content{
+  padding-left:var(--os-safe-area-left);
+  padding-right:var(--os-safe-area-right);
 }
 .android .main:has(.footer:empty) .content{
   padding-bottom:var(--safe-area-inset-bottom, 0px);
@@ -13212,27 +13216,22 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
   height:48px;
 }
 .phone.android.landscape .osui-dropdown-serverside__balloon-container{
-  max-height:90vh;
+  max-height:calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 }
 .phone.android .osui-dropdown-serverside__balloon-container{
-  max-height:calc(85vh - var(--header-size));
+  max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
-.phone.ios .osui-dropdown-serverside__search-input--is-focused .osui-dropdown-serverside__balloon-container{
-  max-height:calc(100vw - 5vh - var(--header-size));
-}
-.phone.portrait .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
-  --ballon-top-margin-value:calc(var(--header-size) + var(--header-size-content) + 5vw);
+.phone.ios.portrait .osui-dropdown-serverside__search-input--is-focused .osui-dropdown-serverside__balloon-container{
+  max-height:calc(100vw - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
 }
 .phone.landscape .osui-dropdown-serverside__balloon-container{
   max-height:50vh;
 }
 .phone.landscape .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{
-  max-height:90vh;
-}
-.phone.landscape .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
-  --ballon-top-margin-value:10px;
+  max-height:calc(90vh - var(--osui-dropdown-ss-balloon-safe-area-top));
 }
 .phone .osui-dropdown-serverside__balloon{
+  --osui-dropdown-ss-balloon-safe-area-top:var(--os-safe-area-top);
   -webkit-box-align:center;
       -ms-flex-align:center;
           align-items:center;
@@ -13272,8 +13271,8 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
       -ms-flex-direction:column;
           flex-direction:column;
   height:auto;
-  margin-top:5vh;
-  max-height:calc(85vh - var(--header-size));
+  margin-top:calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top));
+  max-height:calc(85vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
   overflow:hidden;
   width:85vw;
 }
@@ -13288,9 +13287,12 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
   max-height:unset;
 }
 .phone .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{
-  margin-top:5vh;
-  max-height:calc(var(--viewport-height, 100vh) - 5vh - var(--header-size));
-  max-height:calc(var(--viewport-height, 100dvh) - 5vh - var(--header-size));
+  margin-top:calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top));
+  max-height:calc(var(--viewport-height, 100vh) - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
+  max-height:calc(var(--viewport-height, 100dvh) - 5vh - var(--osui-dropdown-ss-balloon-safe-area-top) - var(--header-size));
+}
+.phone .osui-dropdown-serverside__balloon--has-not-search .osui-dropdown-serverside__balloon-container{
+  -servicestudio-margin-top:initial;
 }
 .phone .osui-dropdown-serverside--is-opened.osui-dropdown-serverside__balloon{
   min-height:100vh;
@@ -13314,6 +13316,7 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
           transform:translateY(0);
 }
 .phone .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container{
+  --ballon-top-margin-value:calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top));
   margin-top:var(--ballon-top-margin-value);
   position:relative;
   -webkit-transform:translateY(calc(0.5 * var(--ballon-top-margin-value)));
@@ -13338,6 +13341,9 @@ html[data-uieditorversion^="1"] .osui-tabs__preview--is-active::after{
 }
 .phone .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-content::-webkit-scrollbar-thumb:hover{
   background-color:var(--background-color-neutral-8, var(--color-neutral-8));
+}
+.phone.android .osui-dropdown-serverside__balloon{
+  --osui-dropdown-ss-balloon-safe-area-top:max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px));
 }
 /*! 6.7.2. Dropdown ServerSide Item */
 .osui-dropdown-serverside-item{

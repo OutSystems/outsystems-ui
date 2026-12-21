@@ -115,10 +115,12 @@ namespace OSFramework.OSUI.GlobalEnum {
 	 */
 	export enum CssProperties {
 		Auto = 'auto',
+		Clip = 'clip',
 		Initial = 'initial',
 		MaxContent = 'max-content',
 		None = 'none',
 		PaddingTop = 'padding-top',
+		Visible = 'visible',
 	}
 
 	/**

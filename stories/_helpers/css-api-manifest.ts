@@ -3458,6 +3458,18 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 						],
 					},
 						{
+							selector: '.phone',
+							properties: [
+							{
+								name: '--osui-dropdown-ss-balloon-safe-area-top',
+								default: 'var(--os-safe-area-top)',
+								kind: 'other',
+								chain: 'theme-role',
+								hint: 'var(--os-safe-area-top)',
+							},
+						],
+					},
+						{
 							selector: '.osui-dropdown-serverside__balloon.osui-balloon',
 							properties: [
 							{
@@ -5611,34 +5623,6 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 							selector: '.layout.layout-native',
 							properties: [
 							{
-								name: '--osui-layout-content-padding-block-end',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-block-start',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-left',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
-								name: '--osui-layout-content-padding-right',
-								default: '#{$token-scale-0}',
-								kind: 'spacing',
-								chain: 'token',
-								hint: '#{$token-scale-0}',
-							},
-							{
 								name: '--osui-layout-footer-padding-block',
 								default: '#{$token-scale-0}',
 								kind: 'spacing',
@@ -5654,6 +5638,32 @@ export const CSS_API_MANIFEST: CssApiManifest = {
 							},
 							{
 								name: '--osui-layout-footer-padding-right',
+								default: '#{$token-scale-0}',
+								kind: 'spacing',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+							{
+								name: '--osui-layout-gutter',
+								default: '#{$token-scale-0}',
+								kind: 'other',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+						],
+					},
+						{
+							selector: '.layout.layout-native:has(.login-screen)',
+							properties: [
+							{
+								name: '--osui-layout-content-padding-left',
+								default: '#{$token-scale-0}',
+								kind: 'spacing',
+								chain: 'token',
+								hint: '#{$token-scale-0}',
+							},
+							{
+								name: '--osui-layout-content-padding-right',
 								default: '#{$token-scale-0}',
 								kind: 'spacing',
 								chain: 'token',

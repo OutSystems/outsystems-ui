@@ -16,6 +16,7 @@ import './theme-editor.scss';
 import './foundations.scss';
 import './pattern-docs.scss';
 import './phone-frame.scss';
+import './duo-frame.scss';
 import './accordion-demos.scss';
 import './blank-slate-demos.scss';
 import './carousel-demos.scss';
@@ -68,6 +69,15 @@ const THEME_HREF = {
  * with whatever is in effect than to show nothing.
  */
 const THEME_CSS_TIMEOUT_MS = 5000;
+
+/**
+ * Whether Chromatic photographs the dark mode in this build. Read at `build-storybook`
+ * time: `.github/workflows/chromatic.yaml` sets `STORYBOOK_CHROMATIC_DARK=false` on a PR
+ * build unless the PR carries the `chromatic-dark` label, and `true` on push builds, so
+ * the `dev` baseline always has both modes. Anything but an explicit `false` (local
+ * runs, `npm run chromatic`) keeps dark in, so the default fails safe (ADR-0025).
+ */
+const SNAPSHOT_DARK_MODE = import.meta.env.STORYBOOK_CHROMATIC_DARK !== 'false';
 
 /**
  * Resolves once the theme `<link>` has a parsed stylesheet. Needed because
@@ -252,6 +262,13 @@ const withAppShell: Decorator = (storyFn, context) => {
 	// on every run (see `setUidScope`). Must run before `storyFn()`, which is what
 	// calls `uid()`.
 	setUidScope(context.id);
+	// Gallery* stories (ids `…--gallery`, `…--gallery-phone`, …) may be taller than the
+	// viewport: let the canvas scroll (rule in preview-head.html). Story view only — a
+	// docs page already scrolls on <body>.
+	document.documentElement.classList.toggle(
+		'sb-gallery-canvas',
+		context.viewMode === 'story' && /--gallery(-|$)/.test(context.id)
+	);
 	applyPreviewGlobals(context.globals);
 	applyAppAppearance(resolveAppearance());
 	// Channel may not be ready at preview module load — wire docs sync from the decorator too.
@@ -294,7 +311,6 @@ const preview: Preview = {
 	globalTypes: {
 		theme: {
 			description: 'Switch between the new token-based theme and the classic pre-migration CSS',
-			defaultValue: 'new',
 			toolbar: {
 				title: 'Theme',
 				icon: 'paintbrush',
@@ -307,7 +323,6 @@ const preview: Preview = {
 		},
 		iconLibrary: {
 			description: 'OutSystems UI icon font',
-			defaultValue: 'Phosphor',
 			toolbar: {
 				title: 'Icons',
 				icon: 'star',
@@ -320,7 +335,6 @@ const preview: Preview = {
 		},
 		accessibleFeatures: {
 			description: 'Toggle the `has-accessible-features` body class (focus rings / a11y affordances)',
-			defaultValue: 'off',
 			toolbar: {
 				title: 'A11y features',
 				icon: 'accessibility',
@@ -333,7 +347,6 @@ const preview: Preview = {
 		},
 		direction: {
 			description: 'Toggle the `is-rtl` body class + `dir` attribute (right-to-left layout)',
-			defaultValue: 'ltr',
 			toolbar: {
 				title: 'Direction',
 				icon: 'mirror',
@@ -347,7 +360,6 @@ const preview: Preview = {
 		colorScheme: {
 			description:
 				'Appearance. Dark adds the `.os-dark-theme` class to `<html>`; Light removes it (the default). Manual only — no OS detection. Note: `.os-dark-mode` is a separate signal-only class that reflects the system preference (`prefers-color-scheme: dark`) with no CSS effect.',
-			defaultValue: 'light',
 			toolbar: {
 				title: 'Appearance',
 				icon: 'contrast',
@@ -362,18 +374,29 @@ const preview: Preview = {
 	parameters: {
 		layout: 'padded',
 		chromatic: {
-			// Snapshot every story under the new theme, light AND dark appearance.
-			// The keys inside each mode are Storybook globals — `theme` drives the
+			// Allow-list: no story is snapshotted unless it opts in with
+			// `chromatic: { disableSnapshot: false }` (ADR-0025, ROU-13257). Chromatic
+			// bills a disabled story at zero, so the bill is the opted-in set × modes.
+			// Each story file opts in only its `Gallery` story (plus a `Gallery*`
+			// story per state that cannot share its canvas, e.g. the layouts'
+			// tablet / phone galleries). Playground and the Docs-page examples
+			// (`docs-example`) stay in Storybook for controls and documentation but
+			// are not photographed. Storybook tags cannot drive Chromatic parameters,
+			// which is why this is a parameter and not a tag.
+			disableSnapshot: true,
+			// Snapshot every opted-in story under the new theme, light AND dark
+			// appearance. The keys inside each mode are Storybook globals — `theme` drives the
 			// `#osui-theme` <link> swap above and `colorScheme` toggles
 			// `.os-dark-theme` on `<html>` (same mechanism as the Appearance
 			// toolbar). The classic pre-migration theme is NOT snapshotted — it is
 			// a frozen baseline, so Chromatic runs against it only produced noise;
 			// it stays available locally through the Theme toolbar toggle. The
 			// remaining globals (direction, icons) keep their defaults, so this
-			// doubles the snapshot count rather than crossing a matrix.
+			// doubles the snapshot count rather than crossing a matrix. PR builds
+			// drop the dark mode unless labelled `chromatic-dark` (SNAPSHOT_DARK_MODE).
 			modes: {
 				new: { theme: 'new' },
-				'new dark': { theme: 'new', colorScheme: 'dark' },
+				...(SNAPSHOT_DARK_MODE ? { 'new dark': { theme: 'new', colorScheme: 'dark' } } : {}),
 			},
 		},
 		controls: {
@@ -382,63 +405,13 @@ const preview: Preview = {
 				date: /Date$/i,
 			},
 		},
-		options: {
-			// Plain JavaScript and self-contained on purpose — Storybook evaluates this
-			// function from the preview SOURCE (no TypeScript syntax, no outer references). Same algorithm as
-			// the built-in `order` sort; within one component, the Docs page comes first, then
-			// the stories its page embeds (tagged `docs-example` — hidden from the sidebar by
-			// main.ts, so this only orders the index), then the remaining stories in file order.
-			storySort: (a, b) => {
-				const ORDER = [
-					'Welcome',
-					'Getting Started',
-					'Migration',
-					'llms.txt',
-					'Component Library',
-					'Design system',
-					[
-						'Colors',
-						'Typography',
-						'Spacing',
-						'Borders',
-						'Shape',
-						'Elevation',
-						'Transitions',
-						'CSS Architecture',
-						'CSS API Reference',
-						'Theme Editor',
-					],
-					'Patterns',
-					['Content', 'Interaction', 'Navigation', 'Adaptive', 'Numbers', 'Utilities'],
-					'Widgets',
-				];
-				if (a.title === b.title) {
-					const rank = (e) => (e.type === 'docs' ? 0 : e.tags?.includes('docs-example') ? 1 : 2);
-					return rank(a) - rank(b);
-				}
-				let order = ORDER;
-				const pathA = a.title.trim().split(/\s*\/\s*/);
-				const pathB = b.title.trim().split(/\s*\/\s*/);
-				for (let depth = 0; pathA[depth] || pathB[depth]; depth++) {
-					if (!pathA[depth]) return -1;
-					if (!pathB[depth]) return 1;
-					const nameA = pathA[depth];
-					const nameB = pathB[depth];
-					if (nameA !== nameB) {
-						let indexA = order.indexOf(nameA);
-						let indexB = order.indexOf(nameB);
-						if (indexA === -1 && indexB === -1) return 0;
-						if (indexA === -1) indexA = order.length;
-						if (indexB === -1) indexB = order.length;
-						return indexA - indexB;
-					}
-					const index = order.indexOf(nameA);
-					const next = index !== -1 ? order[index + 1] : undefined;
-					order = Array.isArray(next) ? next : [];
-				}
-				return 0;
-			},
-		},
+	},
+	initialGlobals: {
+		theme: 'new',
+		iconLibrary: 'Phosphor',
+		accessibleFeatures: 'off',
+		direction: 'ltr',
+		colorScheme: 'light',
 	},
 };
 

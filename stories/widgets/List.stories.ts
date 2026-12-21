@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderStatic } from '../_helpers/osui';
 
 /**
  * List + List Item — the two OutSystems platform **widgets** rendered together,
@@ -21,7 +21,9 @@ import { renderStatic } from '../_helpers/osui';
  * Hover, pressed and selected styling key off the `.desktop` body class set by
  * the Storybook preview decorator.
  */
-const meta: Meta = { title: 'Widgets/List' };
+const meta: Meta = {
+	title: 'Widgets/List',
+};
 export default meta;
 type Story = StoryObj;
 
@@ -45,8 +47,8 @@ const avatar = (title: string): string => `
 
 const caretRight = `<i class="icon ph ph-caret-right" aria-hidden="true"></i>`;
 
-const item = (selected: boolean, title: string, text: string): string => `
-	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}">
+const item = (selected: boolean, title: string, text: string, pseudo = ''): string => `
+	<div data-list-item class="list-item ${selected ? 'list-item-selected' : ''}"${dataPseudo(pseudo)}>
 		<div class="list-item-content">
 			<div class="list-item-content-left">${avatar(title)}</div>
 			<div class="list-item-content-center">
@@ -64,5 +66,32 @@ export const Default: Story = {
 				${item(false, 'First item', 'A tappable row with a title and supporting text.')}
 				${item(true, 'Selected item', 'This row is selected.')}
 				${item(false, 'Third item', 'Another row.')}
+			</div>`),
+};
+
+/**
+ * The one story Chromatic photographs for the List (light and dark): rows at rest,
+ * hovered, pressed and selected.
+ *
+ * Hover (`.desktop .list .list-item:hover:not(…)`) and pressed (`.list .list-item:active`)
+ * are forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks); the preview
+ * sets the `.desktop` body class those rules key off.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="list-hover"]'],
+			active: ['[data-pseudo="list-active"]'],
+		},
+	},
+	render: () =>
+		renderStatic(`
+			<div data-list="" class="list list-group" style="max-width:420px;">
+				${item(false, 'Resting item', 'A tappable row with a title and supporting text.')}
+				${item(false, 'Hovered item', 'This row is hovered.', 'list-hover')}
+				${item(false, 'Pressed item', 'This row is pressed.', 'list-active')}
+				${item(true, 'Selected item', 'This row is selected.')}
 			</div>`),
 };

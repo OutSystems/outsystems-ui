@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderStatic } from './_helpers/osui';
+import { dataPseudo, renderStatic } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 
 /** Table — shipped: `table.table` (role=grid) > thead > `tr.table-header` > `th.sortable` (+ `.sortable-icon`); tbody > `tr.table-row` > `td[data-header]`. */
@@ -113,48 +113,78 @@ const miniTable = (headerCells: string, bodyRows: string) => `
 		<tbody>${bodyRows}</tbody>
 	</table>`;
 
-const th = (label: string, sorted = false) =>
-	`<th class="sortable ${sorted ? 'sorted' : ''}" tabindex="0">${label}<div class="sortable-icon"></div></th>`;
+const th = (label: string, sorted = false, pseudo = '') =>
+	`<th class="sortable ${sorted ? 'sorted' : ''}" tabindex="0"${dataPseudo(pseudo)}>${label}<div class="sortable-icon"></div></th>`;
 
-const miniRow = (name: string, status: string, rowClass = '') =>
-	`<tr class="table-row ${rowClass}"><td data-header="Name">${name}</td><td data-header="Status">${status}</td></tr>`;
+const miniRow = (name: string, status: string, rowClass = '', pseudo = '') =>
+	`<tr class="table-row ${rowClass}"${dataPseudo(pseudo)}><td data-header="Name">${name}</td><td data-header="Status">${status}</td></tr>`;
 
 /**
- * Each row/cell/header state in isolation: `.table-row-selected`,
- * `.table-row-stripping`, `th.sortable.sorted`, `td.table-cell-secondary`.
+ * The one story Chromatic photographs for Table (light and dark): the default table,
+ * then each row / cell / header state in isolation — `.table-row-selected`, a hovered
+ * row, `.table-row-stripping` with a hovered even row, `th.sortable.sorted`, a hovered
+ * and a keyboard-focused sortable header, and `td.table-cell-secondary`. Playground
+ * and the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks): a static canvas cannot hold a pointer. The sortable header hover rule is
+ * scoped to `.desktop` (the body device class), the focus ring is `:focus-visible`.
  */
-export const RowStates: Story = {
-	parameters: { controls: { disable: true } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="table-hover"]'],
+			focusVisible: ['[data-pseudo="table-focus"]'],
+		},
+	},
 	render: () =>
 		renderStatic(
-			labeledBoard([
-				{
-					label: 'table-row-selected',
-					html: miniTable(
-						`${th('Name')}${th('Status')}`,
-						miniRow('John Doe', 'Active') + miniRow('Jane Smith', 'Inactive', 'table-row-selected')
-					),
-				},
-				{
-					label: 'table-row-stripping',
-					html: miniTable(
-						`${th('Name')}${th('Status')}`,
-						['John Doe', 'Jane Smith', 'Bob Johnson']
-							.map((name, i) => miniRow(name, i % 2 ? 'Inactive' : 'Active', 'table-row-stripping'))
-							.join('')
-					),
-				},
-				{
-					label: 'sortable sorted',
-					html: miniTable(`${th('Name', true)}${th('Status')}`, miniRow('John Doe', 'Active')),
-				},
-				{
-					label: 'table-cell-secondary',
-					html: miniTable(
-						`${th('Name')}<th>Email</th>`,
-						`<tr class="table-row"><td data-header="Name">John Doe</td><td data-header="Email" class="table-cell-secondary">john@example.com</td></tr>`
-					),
-				},
-			]).outerHTML
+			labeledBoard(
+				[
+					{ label: 'default', html: tableMarkup() },
+					{
+						label: 'table-row-selected · row hover',
+						html: miniTable(
+							`${th('Name')}${th('Status')}`,
+							miniRow('John Doe', 'Active', '', 'table-hover') +
+								miniRow('Jane Smith', 'Inactive', 'table-row-selected')
+						),
+					},
+					{
+						label: 'table-row-stripping · even row hover',
+						html: miniTable(
+							`${th('Name')}${th('Status')}`,
+							['John Doe', 'Jane Smith', 'Bob Johnson', 'Alice Brown']
+								.map((name, i) =>
+									miniRow(
+										name,
+										i % 2 ? 'Inactive' : 'Active',
+										'table-row-stripping',
+										i === 3 ? 'table-hover' : ''
+									)
+								)
+								.join('')
+						),
+					},
+					{
+						label: 'sortable: sorted · hover · focus',
+						html: miniTable(
+							`${th('Sorted', true)}${th('Hover', false, 'table-hover')}${th('Focus', false, 'table-focus')}`,
+							`<tr class="table-row"><td data-header="Sorted">John Doe</td><td data-header="Hover">Active</td><td data-header="Focus">Admin</td></tr>`
+						),
+					},
+					{
+						label: 'table-cell-secondary',
+						html: miniTable(
+							`${th('Name')}<th>Email</th>`,
+							`<tr class="table-row"><td data-header="Name">John Doe</td><td data-header="Email" class="table-cell-secondary">john@example.com</td></tr>`
+						),
+					},
+				],
+				{ gap: 32 }
+			).outerHTML
 		),
 };

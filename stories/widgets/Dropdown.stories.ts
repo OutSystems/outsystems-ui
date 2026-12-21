@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { renderPattern, renderStatic } from '../_helpers/osui';
+import { dataPseudo, renderPattern, renderStatic } from '../_helpers/osui';
 
 /**
  * Dropdown — the OutSystems platform **widget**, transcribed to static markup
@@ -40,16 +40,24 @@ import { renderPattern, renderStatic } from '../_helpers/osui';
  *      It is invisible (the platform base layer gives it z-index and nothing
  *      else), but it is only added while expanded, exactly as the widget does it.
  */
-const meta: Meta = { title: 'Widgets/Dropdown' };
+const meta: Meta = {
+	title: 'Widgets/Dropdown',
+};
 export default meta;
 type Story = StoryObj;
 
 const OPTIONS = ['Apple', 'Banana', 'Cherry'];
 const EMPTY_LABEL = '-- Select --';
 
-const nativeSelect = (id: string, selectedIndex: number) => `
-	<div id="${id}-container" class="dropdown-container" data-dropdown="">
-		<select class="dropdown-display " aria-disabled="false" id="${id}">
+const nativeSelect = (
+	id: string,
+	selectedIndex: number,
+	opts: { invalid?: boolean; disabled?: boolean; pseudo?: string } = {}
+) => `
+	<div id="${id}-container" class="dropdown-container${opts.invalid ? ' not-valid' : ''}" data-dropdown="">
+		<select class="dropdown-display " aria-disabled="${opts.disabled ? 'true' : 'false'}" id="${id}"${
+			opts.disabled ? ' disabled=""' : ''
+		}${dataPseudo(opts.pseudo)}>
 			<option value="-1">${EMPTY_LABEL}</option>
 			${OPTIONS.map((o, i) => `<option value="${i}"${i === selectedIndex ? ' selected=""' : ''}>${o}</option>`).join(
 				'\n\t\t\t'
@@ -57,23 +65,24 @@ const nativeSelect = (id: string, selectedIndex: number) => `
 		</select>
 	</div>`;
 
-const customDisplay = (value: string) => `
-	<div data-dropdown="" class="dropdown-container">
-		<div class="dropdown-display" tabindex="0">
+const customDisplay = (value: string, opts: { invalid?: boolean; pseudo?: string } = {}) => `
+	<div data-dropdown="" class="dropdown-container${opts.invalid ? ' not-valid' : ''}">
+		<div class="dropdown-display" tabindex="0"${dataPseudo(opts.pseudo)}>
 			<div class="dropdown-display-content">${value}</div>
 		</div>
 	</div>`;
 
 /** The two nodes the widget appends while expanded, in the order it appends them. */
-const customList = (selected: string) => `
+const customList = (selected: string, rowPseudo: Record<string, string> = {}) => `
 	<div class="dropdown-list" style="left: 0px; top: 0px;">
 		<div class="scrollable-list scrollable-list-with-scroll">
 			<div class="dropdown-popup-row drowpdown-empty-value-row " tabindex="0"><span>${EMPTY_LABEL}</span></div>
-			${OPTIONS.map((o) =>
-				o === selected
-					? `<div class="dropdown-popup-row dropdown-popup-row-selected" tabindex="0">${o}</div>`
-					: `<div class="dropdown-popup-row">${o}</div>`
-			).join('\n\t\t\t')}
+			${OPTIONS.map((o) => {
+				const pseudo = dataPseudo(rowPseudo[o]);
+				return o === selected
+					? `<div class="dropdown-popup-row dropdown-popup-row-selected" tabindex="0"${pseudo}>${o}</div>`
+					: `<div class="dropdown-popup-row"${pseudo}>${o}</div>`;
+			}).join('\n\t\t\t')}
 		</div>
 	</div>
 	<div class="dropdown-background-window" style="width: 100%; height: 100%; position: fixed; top: 0px; left: 0px;"></div>`;
@@ -135,21 +144,69 @@ export const Default: Story = {
 		),
 };
 
+/** One labelled gallery cell. */
+const cell = (label: string, inner: string): string => `
+	<div style="display:flex;flex-direction:column;gap:8px;min-width:240px;">
+		<code style="font:12px/1.4 monospace;opacity:.7;">${label}</code>
+		${inner}
+	</div>`;
+
+/** Lays the cells out as a wrapping grid. */
+const grid = (cells: string[]): string =>
+	`<div style="display:flex;flex-wrap:wrap;gap:24px 32px;align-items:flex-start;">${cells.join('')}</div>`;
+
 /**
- * Custom mode pinned open. Chromatic photographs the initial render, so without
- * this story the expanded DOM — `.dropdown-list`, `.dropdown-popup-row(-selected)`,
- * `.scrollable-list`, i.e. the bulk of `_dropdown.scss` — would never be
- * snapshotted, which was true even while this story mounted the live widget.
+ * The one story Chromatic photographs for the Dropdown widget (light and dark), both
+ * modes. Collapsed: resting, hover, keyboard focus and invalid (`not-valid` on the
+ * container), plus a disabled native `<select>`. Custom mode pinned open, the state that
+ * carries the bulk of `_dropdown.scss` (`.dropdown-list`, `.dropdown-popup-row(-selected)`,
+ * `.scrollable-list`), with one row hovered and one keyboard-focused. The former
+ * `CustomExpanded` story is folded in here (ADR-0025).
+ *
+ * Hover and focus are forced through `storybook-addon-pseudo-states` (`data-pseudo`
+ * hooks) on `.dropdown-display:hover` / `:focus-visible` and
+ * `.dropdown-popup-row:hover` / `:focus-visible`. The open list's
+ * `.dropdown-background-window` is kept as the widget appends it: it is transparent.
  */
-export const CustomExpanded: Story = {
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="dropdown-hover"]'],
+			focusVisible: ['[data-pseudo="dropdown-focus"]'],
+		},
+	},
 	render: () =>
 		renderStatic(`
-			<div style="padding:20px;position:relative;height:260px;">
-				<div data-dropdown="" class="dropdown-container dropdown-expanded dropdown-expanded-down">
-					<div class="dropdown-display" tabindex="0">
-						<div class="dropdown-display-content">Banana</div>
-					</div>
-					${customList('Banana')}
-				</div>
+			<div style="display:flex;flex-direction:column;gap:32px;">
+				${grid([
+					cell('Custom · resting', customDisplay('Banana')),
+					cell('Custom · hover', customDisplay('Banana', { pseudo: 'dropdown-hover' })),
+					cell('Custom · keyboard focus', customDisplay('Banana', { pseudo: 'dropdown-focus' })),
+					cell('Custom · invalid', customDisplay(EMPTY_LABEL, { invalid: true })),
+				])}
+				${grid([
+					cell('Native · selected', nativeSelect('dd-gallery-native', 1)),
+					cell('Native · empty value', nativeSelect('dd-gallery-native-empty', -1)),
+					cell('Native · hover', nativeSelect('dd-gallery-native-hover', 1, { pseudo: 'dropdown-hover' })),
+					cell(
+						'Native · keyboard focus',
+						nativeSelect('dd-gallery-native-focus', 1, { pseudo: 'dropdown-focus' })
+					),
+					cell('Native · disabled', nativeSelect('dd-gallery-native-disabled', 1, { disabled: true })),
+					cell('Native · invalid', nativeSelect('dd-gallery-native-invalid', -1, { invalid: true })),
+				])}
+				${cell(
+					'Custom · expanded (row hover on Apple, keyboard focus on Cherry)',
+					`<div style="position:relative;height:220px;width:280px;">
+						<div data-dropdown="" class="dropdown-container dropdown-expanded dropdown-expanded-down">
+							<div class="dropdown-display" tabindex="0">
+								<div class="dropdown-display-content">Banana</div>
+							</div>
+							${customList('Banana', { Apple: 'dropdown-hover', Cherry: 'dropdown-focus' })}
+						</div>
+					</div>`
+				)}
 			</div>`),
 };

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
 import { labeledBoard } from './_helpers/showcase';
 import { phoneFrame, phoneList } from './_helpers/phone';
 
@@ -51,9 +51,10 @@ type Story = StoryObj<BottomSheetArgs>;
  * the markup (for the galleries) instead of calling `Open()`, which also moves focus
  * into the sheet and would scroll a docs page to it on load.
  */
-function sheetMarkup(id: string, title: string, content: string, open = false): string {
+function sheetMarkup(id: string, title: string, content: string, open = false, pseudo = ''): string {
+	const pseudoAttr = dataPseudo(pseudo);
 	return `
-		<div ${osuiRoot(id)} class="osui-bottom-sheet${open ? ' osui-bottom-sheet--is-open' : ''}" aria-hidden="${!open}" tabindex="-1">
+		<div ${osuiRoot(id)} class="osui-bottom-sheet${open ? ' osui-bottom-sheet--is-open' : ''}"${pseudoAttr} aria-hidden="${!open}" tabindex="-1">
 			<div class="osui-bottom-sheet__header">
 				<div class="osui-bottom-sheet__header__top-bar"><strong>${title}</strong></div>
 			</div>
@@ -152,7 +153,7 @@ export const BasicUsage: Story = {
 };
 
 /** Small phone screens, one per variant, each with its sheet already open. */
-function sheetGallery(cells: ReadonlyArray<{ id: string; label: string }>): string {
+function sheetGallery(cells: ReadonlyArray<{ id: string; label: string; closed?: boolean; pseudo?: string }>): string {
 	return labeledBoard(
 		cells.map((cell) => ({
 			label: cell.label,
@@ -162,7 +163,13 @@ function sheetGallery(cells: ReadonlyArray<{ id: string; label: string }>): stri
 					['Order #4821', 'Shipped'],
 					['Order #4817', 'Processing'],
 				]),
-				overlay: sheetMarkup(cell.id, 'Sheet title', '<p>Content slides up from the bottom edge.</p>', true),
+				overlay: sheetMarkup(
+					cell.id,
+					'Sheet title',
+					'<p>Content slides up from the bottom edge.</p>',
+					!cell.closed,
+					cell.pseudo
+				),
 				width: 220,
 				height: 300,
 			}),
@@ -225,6 +232,42 @@ export const Handler: Story = {
 		return renderPattern(sheetGallery(cells), (_root, register) => {
 			for (const cell of cells) {
 				initSheet(cell.id, { ShowHandler: cell.showHandler, Shape: 'soft' }, register);
+			}
+		});
+	},
+};
+
+/**
+ * The one story Chromatic photographs for Bottom Sheet (light and dark): the closed
+ * screen, every `Shape` (including the unknown-value fallback) with the drag handler,
+ * the sheet without the handler, and the keyboard focus ring of an open sheet. Each
+ * sheet sits in its own small phone screen, the containing block of the fixed sheet
+ * and overlay, so the open states tile. Playground and the Docs-page examples above
+ * are not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The focus ring is on `.osui-bottom-sheet:focus-visible`, forced through
+ * `storybook-addon-pseudo-states` (`data-pseudo` hook).
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: { focusVisible: ['[data-pseudo="bottom-sheet-focus"]'] },
+	},
+	render: () => {
+		const variants = [
+			{ label: 'Closed', shape: 'soft', showHandler: true, closed: true },
+			{ label: 'Default shape (fallback)', shape: '', showHandler: true },
+			{ label: 'SoftRounded', shape: 'soft', showHandler: true },
+			{ label: 'Rounded', shape: 'rounded', showHandler: true },
+			{ label: 'Sharp', shape: 'none', showHandler: true },
+			{ label: 'Without handler', shape: 'soft', showHandler: false },
+			{ label: 'Keyboard focus', shape: 'soft', showHandler: true, pseudo: 'bottom-sheet-focus' },
+		];
+		const cells = variants.map((variant) => ({ ...variant, id: uid('bottom-sheet') }));
+		return renderPattern(sheetGallery(cells), (_root, register) => {
+			for (const cell of cells) {
+				initSheet(cell.id, { ShowHandler: cell.showHandler, Shape: cell.shape }, register);
 			}
 		});
 	},

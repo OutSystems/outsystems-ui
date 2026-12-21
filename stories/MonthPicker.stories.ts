@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
-import { cfg, osuiRoot, Patterns, renderPattern, uid, type Register } from './_helpers/osui';
-import { labeledBoard } from './_helpers/showcase';
+import { cfg, dataPseudo, osuiRoot, Patterns, renderPattern, type Register, uid } from './_helpers/osui';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * MonthPicker — Flatpickr provider. `Create(id, configs, 'flatpickr')`.
@@ -132,20 +132,76 @@ export const MinMaxMonth: Story = {
 };
 
 /**
- * The month-grid calendar rendered inline (flatpickr `inline: true` via the
- * `SetProviderConfigs` extensibility API), with the selection pinned to
- * March 2024 so the snapshot is deterministic.
+ * The one story Chromatic photographs for Month Picker (light and dark): the closed field
+ * (empty, MM/YYYY, MMM YYYY) and the month grid rendered inline (flatpickr
+ * `inline: true` via the `SetProviderConfigs` extensibility API) with a selection, with
+ * MinMonth / MaxMonth bounds (disabled months), and with a hovered month. The selection is
+ * pinned to 2024 so the snapshot is deterministic. Playground and the Docs-page examples
+ * above are not snapshotted (project-wide `disableSnapshot: true` in preview.ts, ADR-0025).
+ *
+ * The month hover (`.flatpickr-monthSelect-month:hover`) is forced through
+ * `storybook-addon-pseudo-states` on one month of the "hover" grid, since a static canvas
+ * cannot hold a pointer.
  */
-export const Open: Story = {
-	parameters: { controls: { disable: true }, chromatic: { delay: 300 } },
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false, delay: 300 },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="monthpicker-hover"] .flatpickr-monthSelect-month:nth-child(6)'],
+		},
+	},
 	render: () => {
-		const id = uid('monthpicker');
-		const board = labeledBoard([
-			{ label: 'open', html: `<div style="width:340px;">${monthPickerMarkup(id)}</div>` },
+		type Variant = {
+			label: string;
+			dateFormat: string;
+			initialMonth: MonthYear;
+			limits?: { MinMonth?: MonthYear; MaxMonth?: MonthYear };
+			pseudo?: string;
+		};
+		const MARCH_2024: MonthYear = { Month: 'March', Year: 2024 };
+		const closed: Variant[] = [
+			{ label: 'empty', dateFormat: 'MM/YYYY', initialMonth: UNSET_MONTH },
+			{ label: 'filled, MM/YYYY', dateFormat: 'MM/YYYY', initialMonth: MARCH_2024 },
+			{ label: 'filled, MMM YYYY', dateFormat: 'MMM YYYY', initialMonth: MARCH_2024 },
+		];
+		const open: Variant[] = [
+			{ label: 'selected (March 2024)', dateFormat: 'MM/YYYY', initialMonth: MARCH_2024 },
+			{
+				label: 'min March / max September 2024',
+				dateFormat: 'MM/YYYY',
+				initialMonth: { Month: 'June', Year: 2024 },
+				limits: { MinMonth: MARCH_2024, MaxMonth: { Month: 'September', Year: 2024 } },
+			},
+			{ label: 'hover (June)', dateFormat: 'MM/YYYY', initialMonth: MARCH_2024, pseudo: 'monthpicker-hover' },
+		];
+		const closedEntries = closed.map((v) => ({ ...v, id: uid('monthpicker') }));
+		const openEntries = open.map((v) => ({ ...v, id: uid('monthpicker') }));
+		const cell = (id: string, pseudo = ''): string =>
+			`<div style="width:300px;"${dataPseudo(pseudo)}>${monthPickerMarkup(id)}</div>`;
+		const root = sectionedBoard([
+			{
+				title: 'Closed',
+				board: labeledBoard(
+					closedEntries.map(({ label, id }) => ({ label, html: cell(id) })),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			},
+			{
+				title: 'Open (month grid inline)',
+				board: labeledBoard(
+					openEntries.map(({ label, id, pseudo }) => ({ label, html: cell(id, pseudo) })),
+					{ direction: 'row', gap: 24, wrap: true }
+				),
+			},
 		]);
-		return renderPattern(board.outerHTML, (_root, register) => {
-			initMonthPicker(id, 'MM/YYYY', { Month: 'March', Year: 2024 }, register);
-			Patterns().MonthPickerAPI.SetProviderConfigs(id, { inline: true });
+		return renderPattern(root.outerHTML, (_root, register) => {
+			for (const { id, dateFormat, initialMonth, limits } of closedEntries)
+				initMonthPicker(id, dateFormat, initialMonth, register, limits);
+			for (const { id, dateFormat, initialMonth, limits } of openEntries) {
+				initMonthPicker(id, dateFormat, initialMonth, register, limits);
+				Patterns().MonthPickerAPI.SetProviderConfigs(id, { inline: true });
+			}
 		});
 	},
 };

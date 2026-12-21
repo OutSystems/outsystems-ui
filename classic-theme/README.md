@@ -1,4 +1,4 @@
-# OutSystems UI · 3.1.0
+# OutSystems UI · 3.1.1
 
 Compiled CSS output of the pre-token-migration codebase — the **old theme** snapshot,
 kept for reference and visual regression comparison only (served at /classic-theme in
@@ -122,6 +122,24 @@ Procedure: `/port-to-classic` (see `.claude/skills/osui-classic-theme/SKILL.md`)
   from outside this bundle outranked the unweighted rule; the same `!important` fixed it in the new theme (ROU-13128, v3.0.0).
   Pre-existing since at least 2.27.0 (not a 3.0 regression). Mapping: none (no token values).
   Approximations: none. Not visually compared against a running build; verify in Service Studio phone view.
+
+- **2026-11-30 — ROU-13249 "Dropdown Server Side balloon cut by the Dynamic Island"** — added `--osui-dropdown-ss-balloon-safe-area-top` on `.phone .osui-dropdown-serverside__balloon` (`var(--os-safe-area-top)`) and on `.phone.android .osui-dropdown-serverside__balloon` (`max(var(--status-bar-height, 0px), var(--safe-area-inset-top, 0px))`, the `android-safe-area-top()` expression); `margin-top:5vh` became `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))` and the inset is subtracted from every phone `max-height` that already subtracted the 5vh (`.phone`, `.phone.android`, `.phone.ios` focused search, `--has-not-search`, both `100vh`/`100dvh` lines), in both bundles; after review, the two landscape `90vh` caps subtract the inset too, both iOS focused-search rules are scoped to `.phone.ios.portrait` (in landscape `100vw` is the long side, so the `50vh` landscape cap applies instead), and the no-search container gets `-servicestudio-margin-top:initial` (the `--at-content` `margin-top` was already physical in the snapshot); and the `--at-content` balloon (Bottom Sheet, Notification, Sidebar) shares the page offset: `--ballon-top-margin-value` is declared once on `.phone .osui-dropdown-serverside--at-content .osui-dropdown-serverside__balloon-container` as `calc(5vh + var(--osui-dropdown-ss-balloon-safe-area-top))`, and the `.phone.portrait` (header-based margin plus `85vh` cap), `.phone.landscape` (`10px`) and `.phone.ios.portrait` focused-search `--at-content` rules are removed. After the fourth review the `.phone.android .osui-dropdown-serverside__balloon` rule moves to the end of the `.phone` dropdown rules (after the `--at-content` scrollbar rules), so the generic `.phone` declaration comes first as in the compiled new theme; same cascade. Mapping: none needed — safe-area and layout variables are spelled the same in both themes. Approximations: none.
+
+- **2026-12-15 — iPhone Duo: native layout side insets in every orientation (working tree)** — the
+  `.landscape .layout.layout-native .header, … :not(.blank) .main-content, … .bottom-bar-wrapper`
+  rule became `.layout.layout-native:not(.blank) .header, .layout.layout-native:not(.blank)
+  .bottom-bar-wrapper` (same declarations, no orientation gate — the Duo's closed display reports
+  a side inset in portrait, and `env()` swaps the padded side on rotation by itself), and a new
+  `.layout.layout-native:not(:has(.login-screen)) .main-content` rule with the same two
+  `padding-left/right:var(--os-safe-area-*)` declarations was added immediately after
+  `.layout-native .main-content.ThemeGrid_Container{padding:var(--space-none)}`, which it
+  out-ranks at (0,4,0) — that ThemeGrid rule had zeroed the inset along with the gutter. The
+  `:has()` carve-out mirrors the new theme's: `.layout-native .login-screen` already pads all four
+  insets itself, so the layout must not pad the content a second time. In both bundles.
+  Mapping: none needed — `--os-safe-area-*` is spelled the same in both themes, no token values.
+  Approximations: the new theme routes the content inset through the `--osui-layout-content-padding-*`
+  knobs (which classic does not have), so classic uses a direct rule and a per-screen opt-out is an
+  ordinary CSS override at (0,4,0) or more, not a knob. Not compared on a device.
 
 ### Refresh log
 

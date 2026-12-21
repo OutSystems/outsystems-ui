@@ -147,3 +147,23 @@ export const LongLabels: Story = {
 	},
 	render: () => renderStatic(bottomBarMarkup(LONG_LABEL_ITEMS, 0)),
 };
+
+const GALLERY_LABEL =
+	'color:var(--color-text-subtle, #5c6470);font-family:monospace;font-size:0.8125rem;margin-bottom:8px;';
+
+/**
+ * The one story Chromatic photographs for Bottom Bar (light and dark): a phone with
+ * a middle item active, and one with labels long enough to ellipsize. Playground and
+ * the Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The items are plain containers
+ * (the block renders no link), so the bar has no hover or focus state to force.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(`
+			<div style="display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;">
+				<div><div style="${GALLERY_LABEL}">Active item 2</div>${bottomBarMarkup(ITEMS, 2)}</div>
+				<div><div style="${GALLERY_LABEL}">Long labels (ellipsis), item 0 active</div>${bottomBarMarkup(LONG_LABEL_ITEMS, 0)}</div>
+			</div>`),
+};

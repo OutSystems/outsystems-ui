@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { backgroundClass, cls, COLOR_OPTIONS, extendedClassArgType, lightTextClass } from './_helpers/lowcode';
-import { colorBoard, labeledBoard } from './_helpers/showcase';
+import { colorBoard, labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Tag — low-code input parameters from the library OML wired as Storybook controls.
@@ -36,7 +36,9 @@ function tagMarkupDoc(
 
 type Story = StoryObj;
 
-const meta: Meta = { title: 'Patterns/Content/Tag' };
+const meta: Meta = {
+	title: 'Patterns/Content/Tag',
+};
 export default meta;
 
 type TagArgs = {
@@ -125,32 +127,51 @@ export const ColourVariants: Story = {
 		),
 };
 
-/** Every Color swatch as a solid and an IsLight tag. */
-export const Colors: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () => renderStatic(colorBoard((color, isLight) => tagMarkup({ ...baseArgs, color, isLight })).outerHTML),
-};
+/** The semantic status colors the Docs page shows next to the palette swatches. */
+const STATUS_COLORS = ['success', 'warning', 'error', 'info'] as const;
 
-/** Default (compact), small and medium sizes side by side. */
-export const Sizes: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Tag (light and dark): the three sizes,
+ * the four shapes, the semantic status colors (solid, as the Docs page shows
+ * them) and every Color swatch as a solid and an IsLight tag, on one canvas, so a
+ * regression anywhere in the pattern shows up as a diff here. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The tag has no interactive
+ * states, so no pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			labeledBoard(
-				SIZE_OPTIONS.map((size) => ({ label: size || 'default', html: tagMarkup({ ...baseArgs, size }) })),
-				{ direction: 'row' }
-			).outerHTML
-		),
-};
-
-/** The four border-radius shapes at the same size and color. */
-export const Shapes: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
-			labeledBoard(
-				SHAPE_OPTIONS.map((shape) => ({ label: shape, html: tagMarkup({ ...baseArgs, shape }) })),
-				{ direction: 'row' }
-			).outerHTML
+			sectionedBoard([
+				{
+					title: 'Sizes',
+					board: labeledBoard(
+						SIZE_OPTIONS.map((size) => ({
+							label: size || 'default',
+							html: tagMarkup({ ...baseArgs, size }),
+						})),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Shapes',
+					board: labeledBoard(
+						SHAPE_OPTIONS.map((shape) => ({ label: shape, html: tagMarkup({ ...baseArgs, shape }) })),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Status colors',
+					board: labeledBoard(
+						STATUS_COLORS.map((color) => ({ label: color, html: tagMarkup({ ...baseArgs, color }) })),
+						{ direction: 'row' }
+					),
+				},
+				{
+					title: 'Colors',
+					board: colorBoard((color, isLight) => tagMarkup({ ...baseArgs, color, isLight })),
+				},
+			]).outerHTML
 		),
 };

@@ -6,7 +6,10 @@ import {
 	enableA11yArgType,
 	layoutNoHeader,
 	menuVisibleArgType,
+	pseudoMenuLink,
+	pseudoSkipNav,
 	renderLayout,
+	renderLayoutGallery,
 } from './_shell';
 
 /**
@@ -50,18 +53,77 @@ const render = (args: Args) => renderLayout(layoutNoHeader(args), { device: args
 
 export const Playground: Story = { render };
 
-export const Tablet: Story = {
-	args: { device: 'tablet' },
-	render,
+const base: Args = meta.args as Args;
+
+/**
+ * The desktop story Chromatic photographs for Layout (light and dark): the always-visible
+ * side menu with its active, hovered and keyboard-focused links, then the focused skip link.
+ * Playground is not snapshotted (project-wide `disableSnapshot: true` in preview.ts,
+ * ADR-0025).
+ *
+ * The device is a body class, so tablet and phone have their own galleries below. Hover and
+ * focus are forced through `storybook-addon-pseudo-states` (`data-pseudo` hooks): a static
+ * canvas cannot hold a pointer or focus, the link ring is the global `a:focus-visible` one,
+ * and the skip link only shows on `:focus-visible` / `:active`.
+ */
+export const Gallery: Story = {
+	parameters: {
+		chromatic: { disableSnapshot: false },
+		controls: { disable: true },
+		pseudo: {
+			hover: ['[data-pseudo="layout-link-hover"]'],
+			focusVisible: ['[data-pseudo="layout-link-focus"]', '[data-pseudo="layout-skip-focus"]'],
+		},
+	},
+	render: () =>
+		renderLayoutGallery(
+			[
+				{
+					label: 'Links: active, hover (Orders), focus (Reports)',
+					template: pseudoMenuLink(
+						pseudoMenuLink(layoutNoHeader(base), 'Orders', 'layout-link-hover'),
+						'Reports',
+						'layout-link-focus'
+					),
+				},
+				{ label: 'Skip link focused', template: pseudoSkipNav(layoutNoHeader(base), 'layout-skip-focus') },
+			],
+			{ device: 'desktop' }
+		),
 };
 
-export const Phone: Story = {
-	args: { device: 'phone' },
-	render,
+/**
+ * The tablet story Chromatic photographs for Layout (light and dark): the menu closed
+ * behind the hamburger, then open. Its own story because the device is a body class shared
+ * by the whole canvas.
+ */
+export const GalleryTablet: Story = {
+	name: 'Gallery, tablet',
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderLayoutGallery(
+			[
+				{ label: 'Tablet · menu closed', template: layoutNoHeader(base) },
+				{ label: 'Tablet · menu open', template: layoutNoHeader({ ...base, menuVisible: true }) },
+			],
+			{ device: 'tablet' }
+		),
 };
 
-export const PhoneMenuOpen: Story = {
-	name: 'Phone, menu open',
-	args: { device: 'phone', menuVisible: true },
-	render,
+/**
+ * The phone story Chromatic photographs for Layout (light and dark): the menu closed and
+ * open, side by side. Its own story because the device is a body class shared by the whole
+ * canvas.
+ */
+export const GalleryPhone: Story = {
+	name: 'Gallery, phone',
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderLayoutGallery(
+			[
+				{ label: 'Phone · menu closed', template: layoutNoHeader(base) },
+				{ label: 'Phone · menu open', template: layoutNoHeader({ ...base, menuVisible: true }) },
+			],
+			{ device: 'phone', direction: 'row' }
+		),
 };

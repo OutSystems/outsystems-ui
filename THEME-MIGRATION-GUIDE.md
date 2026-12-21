@@ -594,14 +594,21 @@ For each hit, find the replacement by searching the new bundle for the component
 
 `menu-icon-line` turns up in that diff for most older apps, and it's worth calling out because the fix isn't a rename.
 
-The current App Template builds the hamburger from an Icon Widget. Older apps build it from markup — a `<button class="menu-icon">` wrapping three `<div class="menu-icon-line">` bars — and the framework styled those bars for you. The new theme drops the `.menu-icon-line` rule, because the template it ships for no longer produces that element. `.menu-icon` itself still exists and is still styled, so nothing in your CSS looks wrong.
+Older apps build the hamburger from markup: a `menu-icon` element wrapping three `<div class="menu-icon-line">` bars. The framework used to style those bars for you. The new theme drops the `.menu-icon-line` rule, because the menu icon is now built from the platform's Icon widget. `.menu-icon` itself still exists and is still styled, so nothing in your CSS looks wrong.
 
-If your app still has the old markup, two things change:
+If your app still has the old markup, the menu icon is gone:
 
-- **The three bars disappear.** Nothing styles `.menu-icon-line` any more, so the button renders empty while staying clickable.
-- **The button shows native browser chrome.** Classic set `background-color: transparent; border: none` on `.menu-icon`. The new rule sets neither, so a `<button>` falls back to the platform's default grey fill and border.
+- **The three bars disappear.** Nothing gives `.menu-icon-line` a size any more. When the menu icon is a container, it collapses to zero height, so there is nothing to tap and users can't open the menu.
+- **A `<button>` shows native browser chrome.** Classic set `background-color: transparent; border: none` on `.menu-icon`. The new rule sets neither, so a `<button>` falls back to the platform's default grey fill and border.
 
-The durable fix is to replace the markup with the Icon Widget the current template uses. To keep the old markup working in the meantime:
+**To fix it, replace the bars with an Icon widget:**
+
+1. In Service Studio, open the block that renders the menu icon (`MenuIcon`, in the `Common` flow of apps created from the App Template).
+2. Inside the `menu-icon` container, delete the three containers with the `menu-icon-line` style class.
+3. Add the platform's Icon widget in their place and pick the menu icon: `bars` in OutSystems 11, `list` in ODC.
+4. Publish and open the app on a phone: the icon shows in the header and opens the side menu.
+
+If you can't change the markup yet, this CSS brings the bars back in the meantime:
 
 ```css
 .menu-icon {

@@ -52,6 +52,18 @@ export function setUidScope(scope: string): void {
 }
 
 /**
+ * The ` data-pseudo="<name>"` attribute a gallery cell uses as a `storybook-addon-pseudo-states`
+ * hook (the story's `parameters.pseudo` selects `[data-pseudo="<name>"]`), or `''` without one.
+ * A function rather than an inline conditional so templates do not nest template literals.
+ *
+ * @param name the hook name; falsy for no hook
+ * @returns the attribute with its leading space, or an empty string
+ */
+export function dataPseudo(name?: string | false | null): string {
+	return name ? ` data-pseudo="${name}"` : '';
+}
+
+/**
  * Stable-per-render unique id. Fresh ids avoid "already registered" throws.
  *
  * Deterministic in a built Storybook, random in dev — because the two

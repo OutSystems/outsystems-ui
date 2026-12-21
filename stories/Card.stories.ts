@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/html-vite';
 import { basicCardMarkup, composedCardMarkup } from './_helpers/card-markup';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType, usePaddingArgType } from './_helpers/lowcode';
+import { labeledBoard } from './_helpers/showcase';
 
 /**
  * Card — simple bordered surface. Controls mirror the low-code input parameters of
@@ -53,4 +54,26 @@ export const CardComposition: Story = {
 		},
 	},
 	render: () => renderStatic(composedCardMarkup()),
+};
+
+/**
+ * The one story Chromatic photographs for Card (light and dark): the padded and
+ * `UsePadding: false` surfaces and the composed docs example on one canvas, so a
+ * regression anywhere in the pattern shows up as a diff here. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide `disableSnapshot: true`
+ * in preview.ts, ADR-0025). The card has no interactive states of its own.
+ */
+export const Gallery: Story = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
+	render: () =>
+		renderStatic(
+			labeledBoard(
+				[
+					{ label: 'UsePadding: true (default)', html: basicCardMarkup() },
+					{ label: 'UsePadding: false', html: basicCardMarkup(false) },
+					{ label: 'Composition', html: composedCardMarkup() },
+				],
+				{ direction: 'row', gap: 24, wrap: true }
+			).outerHTML
+		),
 };

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { cls, extendedClassArgType } from './_helpers/lowcode';
-import { labeledBoard } from './_helpers/showcase';
+import { labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * Chat Message family. Controls mirror the low-code input parameters of the
@@ -17,7 +17,9 @@ import { labeledBoard } from './_helpers/showcase';
  *     Hidden   → `.chat-message-status.hidden` (display:none)
  *     (none)   → plain timestamp text node
  */
-const meta: Meta = { title: 'Patterns/Content/Chat Message' };
+const meta: Meta = {
+	title: 'Patterns/Content/Chat Message',
+};
 export default meta;
 
 // ─── Shared status markup ─────────────────────────────────────────────────────
@@ -154,27 +156,31 @@ export const ReadStatus: Story = {
 	render: () => renderStatic(chatMessageMarkupDoc(true, 'Yes — see you then 👍', 'HS', '10:24', 'Read')),
 };
 
-/** Received (left) next to sent (right) alignment. */
-export const Direction: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Chat Message (light and dark): received
+ * (left) and sent (right) alignment, and every MessageStatus value on both sides,
+ * from the plain timestamp to the hidden status area, on one canvas, so a
+ * regression anywhere in the pattern shows up as a diff here. Playground and the
+ * Docs-page examples above are not snapshotted (project-wide
+ * `disableSnapshot: true` in preview.ts, ADR-0025). The message has no
+ * hover or focus styling, so no pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
 		renderStatic(
-			labeledBoard([
-				{ label: 'left (received)', html: chatMessageMarkup({ ...baseArgs, displayOnRight: false }) },
-				{ label: 'right (sent)', html: chatMessageMarkup({ ...baseArgs, displayOnRight: true }) },
-			]).outerHTML
-		),
-};
-
-/** Every MessageStatus value, from the plain timestamp to the hidden status area. */
-export const Statuses: StoryObj = {
-	parameters: { controls: { disable: true } },
-	render: () =>
-		renderStatic(
-			labeledBoard(
-				MESSAGE_STATUS_OPTIONS.map((messageStatus) => ({
-					label: messageStatus,
-					html: chatMessageMarkup({ ...baseArgs, messageStatus }),
+			sectionedBoard(
+				[false, true].map((displayOnRight) => ({
+					title: displayOnRight
+						? 'Right (sent) · every MessageStatus'
+						: 'Left (received) · every MessageStatus',
+					board: labeledBoard(
+						MESSAGE_STATUS_OPTIONS.map((messageStatus) => ({
+							label: messageStatus,
+							html: `<div style="width:460px;">${chatMessageMarkup({ ...baseArgs, displayOnRight, messageStatus })}</div>`,
+						})),
+						{ direction: 'row', wrap: true }
+					),
 				}))
 			).outerHTML
 		),

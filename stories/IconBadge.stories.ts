@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/html-vite';
 import { renderStatic } from './_helpers/osui';
 import { backgroundClass, cls, COLOR_OPTIONS, extendedClassArgType } from './_helpers/lowcode';
-import { colorBoard, labeledBoard } from './_helpers/showcase';
+import { colorBoard, labeledBoard, sectionedBoard } from './_helpers/showcase';
 
 /**
  * IconBadge — low-code input parameters from the library OML wired as Storybook controls.
@@ -11,7 +11,9 @@ import { colorBoard, labeledBoard } from './_helpers/showcase';
  *   Color    → background-{value} on the inner .badge (or background-{value}-lightest when IsLight=true)
  *   IsLight  → appends -lightest to the background class (`transparent` has no variant)
  */
-const meta: Meta = { title: 'Patterns/Numbers/Icon Badge' };
+const meta: Meta = {
+	title: 'Patterns/Numbers/Icon Badge',
+};
 export default meta;
 
 type IconBadgeArgs = {
@@ -118,9 +120,34 @@ export const LightStyle: StoryObj = {
 		),
 };
 
-/** Every Color swatch on the inner badge, solid and IsLight. */
-export const Colors: StoryObj = {
-	parameters: { controls: { disable: true } },
+/**
+ * The one story Chromatic photographs for Icon Badge (light and dark): the badge
+ * growing with one-, two- and three-digit counts, and every Color swatch on the
+ * inner badge as a solid and an IsLight badge, on one canvas, so a regression
+ * anywhere in the pattern shows up as a diff here. Playground and the Docs-page
+ * examples above are not snapshotted (project-wide `disableSnapshot: true` in
+ * preview.ts, ADR-0025). The pattern has no interactive states, so no
+ * pseudo-state is forced.
+ */
+export const Gallery: StoryObj = {
+	parameters: { chromatic: { disableSnapshot: false }, controls: { disable: true } },
 	render: () =>
-		renderStatic(colorBoard((color, isLight) => iconBadgeMarkup({ ...baseArgs, color, isLight })).outerHTML),
+		renderStatic(
+			sectionedBoard([
+				{
+					title: 'Counts',
+					board: labeledBoard(
+						[7, 42, 128].map((number) => ({
+							label: String(number),
+							html: iconBadgeMarkup({ ...baseArgs, number }),
+						})),
+						{ direction: 'row', gap: 32 }
+					),
+				},
+				{
+					title: 'Colors',
+					board: colorBoard((color, isLight) => iconBadgeMarkup({ ...baseArgs, color, isLight })),
+				},
+			]).outerHTML
+		),
 };
