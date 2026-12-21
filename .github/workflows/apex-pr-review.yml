@@ -3,20 +3,59 @@ name: Apex pull request review
 # Posts a pr.review event so the deployed Apex agent reviews this pull request.
 # The trigger filter must allow OutSystems/outsystems-ui and include osui-pr-reviewer
 # in payload.data.agents.
+# Run it by hand from the Actions tab with a pull request number.
 
 on:
     pull_request:
         types: [opened, synchronize, reopened]
+    workflow_dispatch:
+        inputs:
+            pr_number:
+                description: Pull request number to review
+                required: true
+                type: string
 
 permissions:
     contents: read
+    pull-requests: read
 
 jobs:
+    prepare:
+        name: Resolve pull request
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        outputs:
+            pr_number: ${{ steps.pr.outputs.pr_number }}
+            head_sha: ${{ steps.pr.outputs.head_sha }}
+        steps:
+            - name: Resolve the pull request
+              id: pr
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  PR_NUMBER: ${{ github.event_name == 'workflow_dispatch' && inputs.pr_number || github.event.pull_request.number }}
+                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+              run: |
+                  if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+                      if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+                          echo "pr_number must be a number" >&2
+                          exit 1
+                      fi
+                      HEAD_SHA=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+                  fi
+                  if [ -z "$PR_NUMBER" ] || [ -z "$HEAD_SHA" ]; then
+                      echo "Could not resolve the pull request" >&2
+                      exit 1
+                  fi
+                  echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+                  echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
     review:
         name: Request Apex review
-        if: github.event.pull_request.head.repo.full_name == github.repository
+        needs: prepare
+        if: needs.prepare.result == 'success'
         uses: OutSystems/atlas-agentic-platform/.github/workflows/call-apex-agent.yml@99eab8f267c51533247fc7f327e75094c5174294
         secrets: inherit
         with:
             event_type: pr.review
-            data: '{"repo":"${{ github.repository }}","pr_number":"${{ github.event.pull_request.number }}","head_sha":"${{ github.event.pull_request.head.sha }}","agents":["osui-pr-reviewer"]}'
+            data: '{"repo":"${{ github.repository }}","pr_number":"${{ needs.prepare.outputs.pr_number }}","head_sha":"${{ needs.prepare.outputs.head_sha }}","agents":["osui-pr-reviewer"]}'
