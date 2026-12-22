@@ -64,7 +64,7 @@ jobs:
             - name: 🌐 Publish the public Storybook to Chromatic
               if: env.HAS_CHROMATIC_TOKEN == 'true'
               id: chromatic
-              uses: chromaui/action@e8cc4c31775280b175a3c440076c00d19a9014d7 # v11.28.2
+              uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
               env:
                   # Read by .storybook/main.ts: drops the `Gallery*` stories from the index.
                   STORYBOOK_PUBLIC: 'true'

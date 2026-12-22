@@ -1,0 +1,22 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as FoldableStories from './FoldableDevices.stories';
+import { FoldableDocPage } from '../_helpers/foldable-docs/FoldableDocPage';
+
+<Meta
+	of={FoldableStories}
+	tags={['!ui-pending']}
+	parameters={{
+		layout: 'fullscreen',
+		options: { showPanel: true },
+		docs: { source: { disable: true }, canvas: { sourceState: 'none' } },
+	}}
+/>
+
+<FoldableDocPage
+	outerDisplay={<Canvas of={FoldableStories.OuterDisplay} />}
+	rotation={<Canvas of={FoldableStories.Rotation} />}
+	innerDisplay={<Canvas of={FoldableStories.InnerDisplay} />}
+	splitView={<Canvas of={FoldableStories.SplitView} />}
+	fullBleed={<Canvas of={FoldableStories.FullBleed} />}
+	pinnedControls={<Canvas of={FoldableStories.PinnedControls} />}
+/>

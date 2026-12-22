@@ -1,6 +1,6 @@
 @charset "UTF-8";
 /*!
-OutSystems UI Classic 3.1.1 • ODC Platform
+OutSystems UI Classic 3.1.2 • ODC Platform
 Website:
  • https://www.outsystems.com/outsystems-ui
 GitHub:
@@ -1481,8 +1481,8 @@ body,
 .layout-native .menu-icon{
   margin-right:0;
 }
-.landscape .layout.layout-native .header, .landscape .layout.layout-native:not(.blank) .main-content,
-.landscape .layout.layout-native .bottom-bar-wrapper{
+.layout.layout-native:not(.blank) .header,
+.layout.layout-native:not(.blank) .bottom-bar-wrapper{
   padding-left:var(--os-safe-area-left);
   padding-right:var(--os-safe-area-right);
 }
@@ -2159,6 +2159,10 @@ body .app-menu-content .app-menu-links{
 }
 .layout-native .main-content.ThemeGrid_Container{
   padding:var(--space-none);
+}
+.layout.layout-native:not(:has(.login-screen)) .main-content{
+  padding-left:var(--os-safe-area-left);
+  padding-right:var(--os-safe-area-right);
 }
 .android .main:has(.footer:empty) .content{
   padding-bottom:var(--safe-area-inset-bottom, 0px);

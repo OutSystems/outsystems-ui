@@ -53,8 +53,8 @@ watchSystemAppearance(() => {
 addons.setConfig({
 	theme: isDarkAppearance(resolveAppearance(currentPreference)) ? darkTheme : lightTheme,
 	sidebar: { showRoots: false },
-	panelPosition: 'right',
 	layout: {
+		panelPosition: 'right',
 		navSize: SIDEBAR_NAV_SIZE,
 		recentVisibleSizes: {
 			navSize: SIDEBAR_NAV_SIZE,
