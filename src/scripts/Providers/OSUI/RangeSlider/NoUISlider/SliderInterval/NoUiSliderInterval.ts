@@ -136,11 +136,15 @@ namespace Providers.OSUI.RangeSlider.NoUISlider.IntervalSlider {
 		 * @param intervalEnd Value of the upper handle
 		 */
 		public setValue(intervalStart: number, intervalEnd: number): void {
-			if (intervalStart < intervalEnd) {
+			if (
+				intervalStart < intervalEnd &&
+				intervalStart >= this.configs.MinValue &&
+				intervalEnd <= this.configs.MaxValue
+			) {
 				this.configs.StartingValueFrom = intervalStart;
 				this.configs.StartingValueTo = intervalEnd;
 				this.provider.set([intervalStart, intervalEnd]);
-			} else if (intervalStart > this.configs.MinValue && intervalEnd < this.configs.MaxValue) {
+			} else if (intervalStart < this.configs.MinValue || intervalEnd > this.configs.MaxValue) {
 				throw new Error(
 					`${OSFramework.OSUI.ErrorCodes.RangeSlider.FailSetValue}: The values must be within the specified range.`
 				);
