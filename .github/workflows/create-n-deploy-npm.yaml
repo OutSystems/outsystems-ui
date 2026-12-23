@@ -353,7 +353,7 @@ jobs:
 
             # npm trusted publishing (OIDC) needs a recent npm.
             - name: 🔄 Ensure Latest npm
-              run: npm install -g npm@latest
+              run: npm install -g npm@11.18.0 --ignore-scripts
               shell: bash
               
             - name: 📋 List package content
