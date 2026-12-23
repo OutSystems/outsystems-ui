@@ -352,8 +352,14 @@ jobs:
                   registry-url: https://registry.npmjs.org/
 
             # npm trusted publishing (OIDC) needs a recent npm.
-            - name: 🔄 Ensure Latest npm
-              run: npm install -g npm@11.18.0 --ignore-scripts
+            - name: ⬆️ Match the npm the tag pins
+              run: |
+                  pinnedNpmVersion=$(node -p "require('./package.json').volta?.npm ?? ''")
+                  if [[ -z "$pinnedNpmVersion" ]]; then
+                      echo "The tag pins no npm version. Keeping the npm bundled with Node."
+                      exit 0
+                  fi
+                  npm install -g "npm@$pinnedNpmVersion" --ignore-scripts
               shell: bash
               
             - name: 📋 List package content
